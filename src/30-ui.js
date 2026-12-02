@@ -56,9 +56,23 @@ function initUI() {
   $('#sheet-backdrop').addEventListener('click', () => closeSheets());
 
   const search = $('#search');
-  search.addEventListener('input', () => { S.search = search.value; });
+  const searchBox = $('#search-box');
+  if (searchBox) searchBox.addEventListener('click', () => search.focus());
+  search.addEventListener('focus', () => searchBox && searchBox.classList.add('open'));
+  search.addEventListener('blur', () => {
+    if (searchBox && !search.value) searchBox.classList.remove('open');
+  });
+  search.addEventListener('input', () => {
+    S.search = search.value;
+    if (searchBox) searchBox.classList.toggle('open', !!search.value);
+  });
   search.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { search.value = ''; S.search = ''; search.blur(); }
+    if (e.key === 'Escape') {
+      search.value = '';
+      S.search = '';
+      if (searchBox) searchBox.classList.remove('open');
+      search.blur();
+    }
   });
 
   document.addEventListener('click', onDocClick);

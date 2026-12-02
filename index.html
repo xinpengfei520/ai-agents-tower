@@ -152,30 +152,35 @@ html[data-theme="dark"] .brand-mark{background:linear-gradient(145deg,#2b3854,#1
 .kpi .spend-ico{width:13px;height:13px;display:grid;place-items:center;border-radius:50%;background:var(--soft-violet);color:var(--accent)}
 .kpi.spend[data-active="true"] .spend-ico{background:var(--accent);color:#fff}
 .search{
-  margin-left:auto;display:flex;align-items:center;gap:7px;height:32px;width:190px;padding:0 9px;
-  border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.24);
-  color:var(--ink-3);transition:width .25s ease,border-color .2s ease,background .2s ease;
+  margin-left:auto;margin-right:-10px;display:flex;align-items:center;justify-content:center;gap:0;height:32px;width:32px;padding:0;
+  border:1px solid var(--line-strong);border-radius:9px;background:rgba(255,255,255,.18);
+  color:var(--ink-3);transition:width .25s ease,padding .25s ease,border-color .2s ease,background .2s ease;
+  cursor:text;overflow:hidden;
 }
-.search:focus-within{width:220px;border-color:var(--line-strong);background:rgba(255,255,255,.5)}
+.search:focus-within,.search.open{width:200px;padding:0 9px;gap:7px;justify-content:flex-start;border-color:var(--line-strong);background:rgba(255,255,255,.5)}
 html[data-theme="dark"] .search{background:rgba(255,255,255,.035)}
+html[data-theme="dark"] .search:focus-within,html[data-theme="dark"] .search.open{background:rgba(255,255,255,.06)}
 .search svg{opacity:.7;flex:none}
-#search{border:0;background:none;outline:none;width:100%;font-size:12px;color:var(--ink)}
+#search{border:0;background:none;outline:none;width:0;min-width:0;opacity:0;pointer-events:none;padding:0;font-size:12px;color:var(--ink);transition:width .2s ease,opacity .15s ease}
+.search:focus-within #search,.search.open #search{width:100%;opacity:1;pointer-events:auto}
 #search::placeholder{color:var(--ink-3)}
 .search kbd{
   font-family:var(--font-mono);font-size:9.5px;color:var(--ink-3);border:1px solid var(--line);
-  border-radius:5px;padding:1px 5px;background:rgba(255,255,255,.35);flex:none;
+  border-radius:5px;padding:1px 5px;background:rgba(255,255,255,.35);flex:none;display:none;
 }
+.search:focus-within kbd,.search.open kbd{display:block}
 html[data-theme="dark"] .search kbd{background:rgba(255,255,255,.05)}
 .top-actions{display:flex;align-items:center;gap:8px}
 .icon-btn{
-  width:32px;height:32px;border-radius:9px;border:1px solid transparent;display:grid;place-items:center;flex:none;
-  color:var(--ink-2);transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+  width:32px;height:32px;border-radius:9px;border:1px solid var(--line-strong);display:grid;place-items:center;flex:none;
+  background:rgba(255,255,255,.18);color:var(--ink-2);
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
   font-family:var(--font-display);font-size:13px;font-weight:600;
 }
-.icon-btn:hover{background:var(--chip);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .icon-btn{background:rgba(255,255,255,.035)}
+.icon-btn:hover{background:var(--chip);color:var(--ink);border-color:var(--line-strong)}
 .icon-btn:active{transform:scale(.94)}
-.lang-btn{font-family:var(--font-body);font-size:10px;font-weight:600;letter-spacing:.02em;color:var(--ink-2);border:1px solid var(--line);background:rgba(255,255,255,.18)}
-html[data-theme="dark"] .lang-btn{background:rgba(255,255,255,.035)}
+.lang-btn{font-family:var(--font-body);font-size:10px;font-weight:600;letter-spacing:.02em;color:var(--ink-2)}
 .lang-btn:hover{color:var(--ink)}
 #btn-theme .moon{display:none}
 html[data-theme="dark"] #btn-theme .sun{display:none}
@@ -670,7 +675,6 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
   .brand-text span{display:none}
   .handle{display:none}
   .account{padding:0 4px}
-  .search{width:160px}
   #panel-left{width:282px}
   #panel-right{width:330px}
 }
@@ -681,7 +685,6 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
   .clock{display:none}
   .kpi span{display:none}
   .kpi{padding:0 8px}
-  .search{width:150px}
   #panel-left{width:268px}
   #panel-right{width:312px}
 }
@@ -776,7 +779,7 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
   </div>
   <div class="kpis" id="kpis" role="group" aria-label="Live agent stats"></div>
   <div class="mobile-live" id="mobile-live" aria-label="Live agent counts"></div>
-  <label class="search" for="search">
+  <label class="search" id="search-box" for="search">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
     <input id="search" type="search" placeholder="搜索智能体" data-i18n-ph="Search agents" autocomplete="off" spellcheck="false" aria-label="搜索智能体">
     <kbd>/</kbd>
@@ -5461,9 +5464,23 @@ function initUI() {
   $('#sheet-backdrop').addEventListener('click', () => closeSheets());
 
   const search = $('#search');
-  search.addEventListener('input', () => { S.search = search.value; });
+  const searchBox = $('#search-box');
+  if (searchBox) searchBox.addEventListener('click', () => search.focus());
+  search.addEventListener('focus', () => searchBox && searchBox.classList.add('open'));
+  search.addEventListener('blur', () => {
+    if (searchBox && !search.value) searchBox.classList.remove('open');
+  });
+  search.addEventListener('input', () => {
+    S.search = search.value;
+    if (searchBox) searchBox.classList.toggle('open', !!search.value);
+  });
   search.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { search.value = ''; S.search = ''; search.blur(); }
+    if (e.key === 'Escape') {
+      search.value = '';
+      S.search = '';
+      if (searchBox) searchBox.classList.remove('open');
+      search.blur();
+    }
   });
 
   document.addEventListener('click', onDocClick);
