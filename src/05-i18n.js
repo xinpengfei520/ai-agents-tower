@@ -95,6 +95,17 @@ const ZH_UI = {
   'Read-only view — actions are not enabled yet.': '只读视图 — 暂未开放操作。',
   'Bridge offline': '桥接服务离线',
   'Cost not reported': '成本未上报',
+  'Cancel run': '取消运行',
+  'Resolve': '结案',
+  'Answer sent': '已提交选择',
+  'Card resolved': '卡片已结案',
+  'Run cancelled': '已取消运行',
+  'Rule updated': '规则已更新',
+  'Action failed': '操作失败',
+  'Answer this card?': '确认提交这个选择？',
+  'Reason for resolving?': '结案原因？',
+  'Choice required': '请选择一个选项或输入回复。',
+  'Recommended': '推荐',
 
   // statuses / counts
   'working': '工作中',

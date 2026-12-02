@@ -264,7 +264,9 @@ function renderWaiting() {
       <div class="fix-hint"><b>${t('Fix:')}</b> ${esc(tr(s.fix))}</div>
       <div class="card-actions">
         ${S.live
-          ? `<span class="live-note">${t('Read-only')}</span>`
+          ? (a.task
+            ? `<button class="btn danger" data-act="live-cancel" data-agent="${a.id}">${t('Cancel run')}</button>`
+            : `<span class="live-note">${t('live')}</span>`)
           : (s.fixing
             ? `<button class="btn" disabled><span class="spin"></span>${fixer ? esc(fixer.name) + ' ' + t('en route') : t('en route')}</button>`
             : `<button class="btn danger" data-act="fix" data-agent="${a.id}">${t('Fix')}</button>`)}
@@ -285,9 +287,16 @@ function renderWaiting() {
       </div>
       <p class="qtext">${esc(tr(q.text))}</p>
       ${S.live ? `
-        <div class="live-options">${(q.replies || []).map(r => `<span>${esc(tr(r))}</span>`).join('')}</div>
+        <div class="live-options">${(q.replies || []).map((r, i) => `<button class="suggestion" data-act="live-answer" data-card="${q.id}" data-choice="${i}">${esc(tr(r))}</button>`).join('')}</div>
+        ${q.recommended != null && q.replies && q.replies[q.recommended] ? `<div class="live-hint">${t('Recommended')}: ${esc(tr(q.replies[q.recommended]))}</div>` : ''}
+        <div class="reply-row live-reply">
+          <input class="reply-input" data-card="${q.id}" placeholder="${t('Write a note…')}" aria-label="${t('Reply')} ${escAttr(a.name)}">
+          <button data-act="live-answer-text" data-card="${q.id}" aria-label="${t('Send')}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          </button>
+        </div>
         <div class="card-actions">
-          <span class="live-note">${t('Read-only')}</span>
+          <button class="btn" data-act="live-resolve" data-card="${q.id}">${t('Resolve')}</button>
           <button class="btn ghost" data-act="open-chat" data-agent="${a.id}">${t('Chat')}</button>
         </div>` : `
         <div class="card-actions">
@@ -329,8 +338,8 @@ function renderRoutines() {
     return `<div class="routine ${r.enabled ? '' : 'off'}">
       <div class="info"><b>${esc(tr(r.name))}</b><span>${esc(r.agentName)} · ${routineCadence(r)}</span></div>
       <div class="cd ${soon ? 'soon' : ''}">${cd}</div>
-      <button class="switch" role="switch" aria-checked="${r.enabled}" aria-label="${escAttr(r.name)} schedule" data-act="routine-toggle" data-routine="${r.id}" ${S.live ? 'disabled' : ''}></button>
-      <button class="run-now" data-act="routine-run" data-routine="${r.id}" title="${S.live ? t('Read-only') : t('Run now')}" aria-label="${t('Run now')} ${escAttr(r.name)}" ${S.live ? 'disabled' : ''}>
+      <button class="switch" role="switch" aria-checked="${r.enabled}" aria-label="${escAttr(r.name)} schedule" data-act="routine-toggle" data-routine="${r.id}"></button>
+      <button class="run-now" data-act="routine-run" data-routine="${r.id}" title="${t('Run now')}" aria-label="${t('Run now')} ${escAttr(r.name)}">
         <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
       </button>
     </div>`;
@@ -499,7 +508,7 @@ function agentContext(a) {
     <div class="ctx-actions">
       <button class="btn primary" data-act="open-chat" data-agent="${a.id}">${t('Open chat')}</button>
       <button class="btn" data-act="floor" data-floor="${a.floor}">${t('Floor view')}</button>
-      ${fixBtn}
+      ${S.live && task ? `<button class="btn danger" data-act="live-cancel" data-agent="${a.id}">${t('Cancel run')}</button>` : fixBtn}
     </div>`;
 }
 
@@ -1149,6 +1158,46 @@ function onDocClick(e) {
   const btn = e.target.closest('[data-act]');
   if (!btn) return;
   const act = btn.dataset.act;
+  if (act === 'live-answer') {
+    const found = findLiveQuestion(btn.dataset.card);
+    if (!found) return;
+    const choice = Number(btn.dataset.choice);
+    if (!Number.isInteger(choice) || choice < 0) return;
+    const label = (found.question.replies || [])[choice] || '';
+    if (label && !window.confirm(lx(`Submit “${label}”?`, `确认提交“${label}”？`))) return;
+    liveAnswerCard(found.question, choice);
+    return;
+  }
+  if (act === 'live-answer-text') {
+    const found = findLiveQuestion(btn.dataset.card);
+    if (!found) return;
+    const input = btn.closest('.wait-card') && btn.closest('.wait-card').querySelector('.reply-input');
+    const text = input ? input.value.trim() : '';
+    if (!text) {
+      BUS.toast(t('Choice required'));
+      if (input) input.focus();
+      return;
+    }
+    if (!window.confirm(lx(`Send “${text}”?`, `确认发送“${text}”？`))) return;
+    liveAnswerCard(found.question, null, text);
+    return;
+  }
+  if (act === 'live-resolve') {
+    const found = findLiveQuestion(btn.dataset.card);
+    if (!found) return;
+    const reason = window.prompt(t('Reason for resolving?'), '');
+    if (reason === null) return;
+    liveResolveCard(found.question, reason.trim() || lx('Resolved from tower', '已从塔结案'));
+    return;
+  }
+  if (act === 'live-cancel') {
+    const a = agentById(btn.dataset.agent);
+    if (!a) return;
+    const title = a.task ? a.task.title : a.name;
+    if (!window.confirm(lx(`Cancel run “${title}”?`, `确认取消《${title}》？`))) return;
+    liveCancelTask(a);
+    return;
+  }
   if (act === 'floor') { selectFloor(Number(btn.dataset.floor)); return; }
   if (act === 'building') { selectFloor(null); return; }
   if (act === 'agent') { selectAgent(btn.dataset.agent); return; }
@@ -1190,8 +1239,25 @@ function onDocClick(e) {
     if (id) openChatForAgent(id);
     return;
   }
-  if (act === 'routine-toggle') { toggleRoutine(btn.dataset.routine); renderRoutines(); return; }
-  if (act === 'routine-run') { runRoutineNow(btn.dataset.routine); renderRoutines(); return; }
+  if (act === 'routine-toggle') {
+    const r = S.routines.find(x => x.id === btn.dataset.routine);
+    if (S.live && r) {
+      const label = r.enabled
+        ? lx(`Pause “${r.name}”?`, `确认暂停“${r.name}”？`)
+        : lx(`Resume “${r.name}”?`, `确认恢复“${r.name}”？`);
+      if (!window.confirm(label)) return;
+    }
+    toggleRoutine(btn.dataset.routine);
+    renderRoutines();
+    return;
+  }
+  if (act === 'routine-run') {
+    const r = S.routines.find(x => x.id === btn.dataset.routine);
+    if (S.live && r && !window.confirm(lx(`Run “${r.name}” now?`, `确认立即运行“${r.name}”？`))) return;
+    runRoutineNow(btn.dataset.routine);
+    renderRoutines();
+    return;
+  }
   if (act === 'finish-toggle') {
     const id = btn.dataset.fin;
     S.expandedFinished = S.expandedFinished === id ? null : id;

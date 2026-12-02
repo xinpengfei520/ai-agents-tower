@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /*
  * Tower Bridge
- * Read-only adapter between the real local services and the tower UI.
+ * Adapter between the real local services and the tower UI.
  *
- *   agent-autoloop  -> HTTPS /v1/state (owner key stays here)
+ *   agent-autoloop  -> HTTPS /v1/state + owner actions (key stays here)
  *   Hermes          -> local /api/status + read-only profile state.db files
  *
  * No source database is written. No credential is sent to the browser.
@@ -667,6 +667,152 @@ async function refresh() {
   try { await refreshPromise; } finally { refreshPromise = null; }
 }
 
+/* ─── actions ─────────────────────────────────────────────────── */
+
+class ActionError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const actionMemo = new Map();
+const ACTION_MEMO_MS = 5 * 60_000;
+
+function actionMemoKey(body) {
+  const key = body && typeof body.idempotencyKey === 'string' ? body.idempotencyKey.trim() : '';
+  return key ? key.slice(0, 120) : null;
+}
+
+function parseId(value, label) {
+  const s = String(value == null ? '' : value);
+  const m = s.match(/(\d+)\s*$/);
+  const n = m ? Number(m[1]) : NaN;
+  if (!Number.isSafeInteger(n) || n <= 0) throw new ActionError(400, `invalid ${label}`);
+  return n;
+}
+
+function cleanText(value, max = 2000) {
+  return typeof value === 'string' ? value.trim().slice(0, max) : '';
+}
+
+async function autoloopPost(pathname, body) {
+  const { url, key } = autoloopCredentials();
+  if (!url || !key) throw new ActionError(503, 'autoloop config missing');
+  const res = await fetch(url.replace(/\/$/, '') + pathname, {
+    method: 'POST',
+    headers: {
+      authorization: 'Bearer ' + key,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(body || {}),
+    signal: AbortSignal.timeout(15000),
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (_) {}
+  if (!res.ok) {
+    const reason = cleanText(data && data.error, 240) || `autoloop ${res.status}`;
+    throw new ActionError(res.status, reason);
+  }
+  return data;
+}
+
+async function auditAction(action, body, ok, detail) {
+  try {
+    const dir = path.join(HOME, '.grok-bot-tower');
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const target = body && (body.cardId || body.runId || body.rule) || '';
+    const line = JSON.stringify({
+      at: new Date().toISOString(),
+      action,
+      target: String(target).slice(0, 120),
+      ok: !!ok,
+      detail: cleanText(detail, 120),
+    }) + '\n';
+    await fsp.appendFile(path.join(dir, 'audit.jsonl'), line, { mode: 0o600 });
+  } catch (_) {
+    // Auditing must never block the action result.
+  }
+}
+
+async function refreshAfterAction() {
+  if (refreshPromise) {
+    try { await refreshPromise; } catch (_) {}
+  }
+  await refresh();
+}
+
+async function handleAction(action, body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw new ActionError(400, 'invalid body');
+  }
+  const memoKey = actionMemoKey(body);
+  if (memoKey) {
+    const hit = actionMemo.get(memoKey);
+    if (hit && Date.now() - hit.at < ACTION_MEMO_MS) return hit.result;
+    if (hit) actionMemo.delete(memoKey);
+  }
+
+  let result;
+  if (action === 'answer-card') {
+    const cardId = parseId(body.cardId, 'cardId');
+    const payload = {};
+    if (Number.isInteger(body.choice) && body.choice >= 0) payload.choice = body.choice;
+    const text = cleanText(body.text);
+    if (text) payload.text = text;
+    if (payload.choice === undefined && !payload.text) throw new ActionError(400, 'choice or text required');
+    result = await autoloopPost(`/v1/cards/${cardId}/answer`, payload);
+  } else if (action === 'resolve-card') {
+    const cardId = parseId(body.cardId, 'cardId');
+    const reason = cleanText(body.reason, 500);
+    if (!reason) throw new ActionError(400, 'reason required');
+    result = await autoloopPost(`/v1/cards/${cardId}/resolve`, { reason });
+  } else if (action === 'cancel-run') {
+    const runId = parseId(body.runId, 'runId');
+    result = await autoloopPost(`/v1/runs/${runId}/cancel`, {});
+  } else if (action === 'rule-action') {
+    const rule = cleanText(body.rule, 200);
+    const verb = String(body.action || '');
+    if (!rule) throw new ActionError(400, 'rule required');
+    if (!['pause', 'resume', 'run'].includes(verb)) throw new ActionError(400, 'invalid rule action');
+    const payload = {};
+    if (verb === 'pause') {
+      const reason = cleanText(body.reason, 300);
+      if (reason) payload.reason = reason;
+    }
+    if (verb === 'run') {
+      const subject = cleanText(body.subject, 200);
+      const reason = cleanText(body.reason, 300);
+      if (subject) payload.subject = subject;
+      if (reason) payload.reason = reason;
+    }
+    result = await autoloopPost(`/v1/rules/${encodeURIComponent(rule)}/${verb}`, payload);
+  } else {
+    throw new ActionError(404, 'unknown action');
+  }
+
+  if (memoKey) actionMemo.set(memoKey, { at: Date.now(), result });
+  await auditAction(action, body, true, 'ok');
+  try { await refreshAfterAction(); } catch (_) {}
+  return result;
+}
+
+async function readJsonBody(req, limit = 64 * 1024) {
+  const declared = Number(req.headers['content-length'] || 0);
+  if (declared > limit) throw new ActionError(413, 'body too large');
+  let size = 0;
+  const chunks = [];
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) throw new ActionError(413, 'body too large');
+    chunks.push(chunk);
+  }
+  const text = Buffer.concat(chunks).toString('utf8');
+  if (!text.trim()) return {};
+  try { return JSON.parse(text); } catch (_) { throw new ActionError(400, 'invalid JSON'); }
+}
+
 /* ─── HTTP ───────────────────────────────────────────────────── */
 
 const ALLOWED_ORIGINS = new Set([
@@ -676,9 +822,25 @@ const ALLOWED_ORIGINS = new Set([
   'http://localhost:4174',
 ]);
 
+function isLoopbackOrigin(origin) {
+  try {
+    const u = new URL(origin);
+    return (u.hostname === '127.0.0.1' || u.hostname === 'localhost' || u.hostname === '::1') &&
+      (u.protocol === 'http:' || u.protocol === 'https:');
+  } catch (_) {
+    return false;
+  }
+}
+
 function cors(req) {
   const origin = req.headers.origin;
-  return origin && ALLOWED_ORIGINS.has(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {};
+  const allowed = origin && (ALLOWED_ORIGINS.has(origin) || isLoopbackOrigin(origin));
+  return allowed ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {};
+}
+
+function actionOriginAllowed(req) {
+  const origin = req.headers.origin;
+  return !origin || ALLOWED_ORIGINS.has(origin) || isLoopbackOrigin(origin);
 }
 
 function headers(req, extra = {}) {
@@ -723,10 +885,33 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') {
       res.writeHead(204, headers(req, {
-        'Access-Control-Allow-Methods': 'GET, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Last-Event-ID',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Last-Event-ID, X-Idempotency-Key',
       }));
       res.end();
+      return;
+    }
+    if (url.pathname.startsWith('/api/tower/actions/')) {
+      if (req.method !== 'POST') {
+        sendJson(req, res, 405, { ok: false, error: 'POST required' });
+        return;
+      }
+      if (!actionOriginAllowed(req)) {
+        sendJson(req, res, 403, { ok: false, error: 'origin not allowed' });
+        return;
+      }
+      const action = decodeURIComponent(url.pathname.slice('/api/tower/actions/'.length));
+      let body = null;
+      try {
+        body = await readJsonBody(req);
+        const result = await handleAction(action, body);
+        sendJson(req, res, 200, { ok: true, result, snapshotVersion: cache.version });
+      } catch (err) {
+        const status = err instanceof ActionError ? err.status : 502;
+        const message = cleanText(err && err.message, 240) || 'action failed';
+        await auditAction(action, body || {}, false, message);
+        sendJson(req, res, status, { ok: false, error: message });
+      }
       return;
     }
     if (url.pathname === '/api/tower/health') {
@@ -777,7 +962,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`Tower Bridge  http://${HOST}:${PORT}/`);
-  console.log('Read-only: agent-autoloop /v1/state + Hermes status/state.db');
+  console.log('Live: autoloop state + actions; Hermes status/state.db (read-only)');
   refresh().catch(() => {});
   setInterval(() => { refresh().catch(() => {}); }, REFRESH_MS);
 });

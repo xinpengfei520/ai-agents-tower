@@ -290,5 +290,5 @@ place that turns an agent into a floor/desk.
 2. **Autoloop meeting schema:** what event type and payload does Claude Code use
    through autoloop, and how is a >4 rejection returned to the organizer?
 
-Both are external contracts; they do not block the read-only bridge or the
-spatial work.
+Both are external contracts; they do not block the live bridge or the spatial
+work.

@@ -10,15 +10,17 @@ Static/simulation preview: `http://127.0.0.1:4173/?sim=1`
 
 ## Live mode
 
-The tower reads real, local services through a small read-only bridge:
+The tower reads real, local services through a small local bridge:
 
 - **agent-autoloop** — `GET /v1/state` with the owner key from
   `~/.agent-autoloop/config.json`
 - **Hermes** — public `/api/status` plus read-only profile `state.db` files
 
 The bridge is the only process that holds credentials. It binds to loopback and
-never writes to a source database. Actions such as answering cards, cancelling
-runs and changing routines are intentionally disabled in this read-only phase.
+never writes to a source database. Phase 2 actions are enabled for autoloop:
+answer/resolve cards, cancel runs, and pause/resume/run rules. Actions are
+confirmed in the UI and appended to `~/.grok-bot-tower/audit.jsonl`. Hermes is
+still read-only; agent chat is local Q&A over the live snapshot.
 
 ```bash
 node build.mjs

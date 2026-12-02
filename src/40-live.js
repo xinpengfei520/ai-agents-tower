@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   Live layer — read-only snapshots from the Tower Bridge
+   Live layer — snapshots and autoloop actions via the Tower Bridge
    ───────────────────────────────────────────────────────────── */
 
 function initLiveWorld() {
@@ -266,4 +266,74 @@ function startLive() {
     } catch (_) {}
   }
   window.addEventListener('online', refreshLive);
+}
+
+function findLiveQuestion(id) {
+  for (const agent of S.agents) {
+    if (agent.question && agent.question.id === id) return { agent, question: agent.question };
+  }
+  return null;
+}
+
+function liveAction(action, payload) {
+  const key = (typeof crypto !== 'undefined' && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return fetch('/api/tower/actions/' + action, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': key },
+    body: JSON.stringify({ ...payload, idempotencyKey: key }),
+  }).then(async res => {
+    let data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) throw new Error((data && data.error) || `HTTP ${res.status}`);
+    await refreshLive();
+    return data;
+  });
+}
+
+async function liveAnswerCard(question, choice, text) {
+  const payload = { cardId: question.id };
+  if (Number.isInteger(choice) && choice >= 0) payload.choice = choice;
+  if (text) payload.text = text;
+  if (payload.choice === undefined && !payload.text) {
+    BUS.toast(t('Choice required'));
+    return;
+  }
+  try {
+    await liveAction('answer-card', payload);
+    BUS.toast(t('Answer sent'));
+  } catch (err) {
+    BUS.toast(`${t('Action failed')}: ${err.message}`);
+  }
+}
+
+async function liveResolveCard(question, reason) {
+  if (!reason) return;
+  try {
+    await liveAction('resolve-card', { cardId: question.id, reason });
+    BUS.toast(t('Card resolved'));
+  } catch (err) {
+    BUS.toast(`${t('Action failed')}: ${err.message}`);
+  }
+}
+
+async function liveCancelTask(agent) {
+  if (!agent || !agent.task || !agent.task.id) return;
+  try {
+    await liveAction('cancel-run', { runId: agent.task.id });
+    BUS.toast(t('Run cancelled'));
+  } catch (err) {
+    BUS.toast(`${t('Action failed')}: ${err.message}`);
+  }
+}
+
+async function liveRuleAction(rule, action) {
+  if (!rule) return;
+  try {
+    await liveAction('rule-action', { rule, action });
+    BUS.toast(t('Rule updated'));
+  } catch (err) {
+    BUS.toast(`${t('Action failed')}: ${err.message}`);
+  }
 }

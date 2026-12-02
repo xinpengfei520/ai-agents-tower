@@ -1,9 +1,10 @@
 # Live Integration Architecture
 
-> Status: confirmed 2026-12-02. **Phase 1 (read-only live data) is implemented in
-> `bridge/server.mjs`.** The tower is a renderer over real sources; it is never
-> the source of truth. Spatial follow-ups (onboarding, meeting rooms,
-> multi-building campuses) are in [vision.md](vision.md).
+> Status: confirmed 2026-12-02. **Phase 1 (live data) and Phase 2 (autoloop
+> actions) are implemented in `bridge/server.mjs`.** Hermes remains read-only.
+> The tower is a renderer over real sources; it is never the source of truth.
+> Spatial follow-ups (onboarding, meeting rooms, multi-building campuses) are in
+> [vision.md](vision.md).
 
 ## 1. Decision
 
@@ -275,14 +276,22 @@ The campus overview becomes available at 3 buildings but does not auto-switch;
 the current building stays focused. Pending external contracts: ECS
 endpoints/auth and the autoloop meeting event schema.
 
-## 10. Implemented in Phase 1
+## 10. Implemented in Phases 1–2
 
-- `bridge/server.mjs` — read-only bridge; serves the app on `127.0.0.1:4174`,
+- `bridge/server.mjs` — live bridge; serves the app on `127.0.0.1:4174`,
   exposes snapshot/health/SSE, and keeps credentials server-side.
 - `bridge/mapping.json` — agent/profile → department floor mapping.
 - `src/40-live.js` — maps real snapshots into the existing tower state and
   disables simulation while live.
 - `index.html` — built with live mode by default; `?sim=1` keeps the simulation
   preview available for UI work.
-- Read-only actions: card answering, run cancellation and routine changes are
-  disabled in this phase.
+- **Phase 2 autoloop actions**:
+  - `POST /api/tower/actions/answer-card`
+  - `POST /api/tower/actions/resolve-card`
+  - `POST /api/tower/actions/cancel-run`
+  - `POST /api/tower/actions/rule-action` (`pause` / `resume` / `run`)
+  - UI confirms each action; the bridge keeps an idempotency cache and appends
+    action metadata (no credential, no card text) to
+    `~/.grok-bot-tower/audit.jsonl`.
+- Hermes remains read-only in this phase. Agent chat is local Q&A over the live
+  snapshot; it does not send messages to Hermes.
