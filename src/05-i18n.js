@@ -75,7 +75,7 @@ const ZH_UI = {
   'Status': '状态',
   'Feed': '动态',
   'Waiting on me': '待我处理',
-  'Routines': '例行任务',
+  'Task list': '任务列表',
   'Finished today': '今日完成',
   'Activity': '动态',
   'Command center': '指挥中心',
