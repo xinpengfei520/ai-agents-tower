@@ -208,6 +208,16 @@ function applyLiveSnapshot(snap) {
 
   S.feed = (snap.events || []).map(liveEventItem).sort((a, b) => b.at - a.at).slice(0, 90);
 
+  if (S.liveBubble) {
+    if (S.liveBubble.until > Date.now()) {
+      const a = agentById(S.liveBubble.agentId);
+      if (a) a.bubble = { text: S.liveBubble.text, until: S.liveBubble.until };
+    } else {
+      S.liveBubble = null;
+    }
+  }
+  if (S.camera.agentFocus && !agentById(S.camera.agentFocus)) S.camera.agentFocus = null;
+
   if (previousAgent) {
     const a = agentById(previousAgent);
     if (a) {
@@ -268,6 +278,26 @@ function startLive() {
   window.addEventListener('online', refreshLive);
 }
 
+function liveBubble(agent, text, ms = 2600) {
+  if (!agent) return;
+  const until = Date.now() + ms;
+  S.liveBubble = { agentId: agent.id, text, until };
+  agent.bubble = { text, until };
+}
+
+function celebrateLiveAgent(agent, text) {
+  if (!agent) return;
+  liveBubble(agent, text, 5000);
+  S.view.agentId = agent.id;
+  S.view.floor = agent.floor;
+  S.replyOpen = null;
+  S.camera.agentFocus = agent.id;
+  S.camera.agentFocusFactor = 4;
+  if (S.layout.mobile) closeSheets();
+  applyCameraTarget(false);
+  renderUI(true);
+}
+
 function findLiveQuestion(id) {
   for (const agent of S.agents) {
     if (agent.question && agent.question.id === id) return { agent, question: agent.question };
@@ -300,40 +330,64 @@ async function liveAnswerCard(question, choice, text) {
     BUS.toast(t('Choice required'));
     return;
   }
+  const agent = agentById(question.agentId);
+  const phrase = lx('Got it — starting work~', '收到，开始干活～');
+  if (agent) celebrateLiveAgent(agent, phrase);
   try {
     await liveAction('answer-card', payload);
+    if (agent) liveBubble(agent, phrase, 5000);
     BUS.toast(t('Answer sent'));
   } catch (err) {
+    liveBubble(agent, lx('Action failed', '操作失败'));
     BUS.toast(`${t('Action failed')}: ${err.message}`);
   }
 }
 
 async function liveResolveCard(question, reason) {
   if (!reason) return;
+  const agent = agentById(question.agentId);
+  const phrase = lx('Got it — closing it~', '收到，已结案～');
+  if (agent) celebrateLiveAgent(agent, phrase);
   try {
     await liveAction('resolve-card', { cardId: question.id, reason });
+    if (agent) liveBubble(agent, phrase, 5000);
     BUS.toast(t('Card resolved'));
   } catch (err) {
+    liveBubble(agent, lx('Action failed', '操作失败'));
     BUS.toast(`${t('Action failed')}: ${err.message}`);
   }
 }
 
 async function liveCancelTask(agent) {
   if (!agent || !agent.task || !agent.task.id) return;
+  const phrase = lx('Got it — stopping~', '收到，先停下～');
+  celebrateLiveAgent(agent, phrase);
   try {
     await liveAction('cancel-run', { runId: agent.task.id });
+    liveBubble(agent, phrase, 5000);
     BUS.toast(t('Run cancelled'));
   } catch (err) {
+    liveBubble(agent, lx('Action failed', '操作失败'));
     BUS.toast(`${t('Action failed')}: ${err.message}`);
   }
 }
 
 async function liveRuleAction(rule, action) {
   if (!rule) return;
+  const r = S.routines.find(x => x.name === rule);
+  const agent = r ? agentById(r.agentId) : null;
+  const phrase = action === 'pause'
+    ? lx('Got it — pausing~', '收到，先暂停～')
+    : action === 'resume'
+      ? lx('Got it — back to work~', '收到，继续干活～')
+      : lx('Got it — starting work~', '收到，开始干活～');
+  if (agent) celebrateLiveAgent(agent, phrase);
   try {
     await liveAction('rule-action', { rule, action });
+    if (agent) liveBubble(agent, phrase, 5000);
     BUS.toast(t('Rule updated'));
   } catch (err) {
+    liveBubble(agent, lx('Action failed', '操作失败'));
     BUS.toast(`${t('Action failed')}: ${err.message}`);
   }
 }

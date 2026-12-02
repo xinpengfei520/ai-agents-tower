@@ -251,6 +251,8 @@ const S = {
     fit: { zoom: 1, x: 0, y: 0 },
     initialized: false,
     panning: false,
+    agentFocus: null,
+    agentFocusFactor: 4,
   },
   theme: 'light',
   lang: 'zh',
@@ -270,6 +272,7 @@ const S = {
   liveSources: [],
   liveSpend: null,
   liveSnapshot: null,
+  liveBubble: null,
   liveES: null,
   liveTimer: null,
 };

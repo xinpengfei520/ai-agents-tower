@@ -140,6 +140,7 @@ function selectFloor(idx) {
     S.view.agentId = null;
   }
   S.replyOpen = null;
+  S.camera.agentFocus = null;
   applyCameraTarget(false);
   if (S.layout.mobile) closeSheets();
   renderUI(true);
@@ -150,6 +151,7 @@ function selectAgent(id) {
   S.view.agentId = id;
   S.view.floor = a.floor;
   S.replyOpen = null;
+  S.camera.agentFocus = null;
   applyCameraTarget(false);
   if (S.layout.mobile) closeSheets();
   renderUI(true);
@@ -1163,8 +1165,6 @@ function onDocClick(e) {
     if (!found) return;
     const choice = Number(btn.dataset.choice);
     if (!Number.isInteger(choice) || choice < 0) return;
-    const label = (found.question.replies || [])[choice] || '';
-    if (label && !window.confirm(lx(`Submit “${label}”?`, `确认提交“${label}”？`))) return;
     liveAnswerCard(found.question, choice);
     return;
   }
@@ -1178,23 +1178,18 @@ function onDocClick(e) {
       if (input) input.focus();
       return;
     }
-    if (!window.confirm(lx(`Send “${text}”?`, `确认发送“${text}”？`))) return;
     liveAnswerCard(found.question, null, text);
     return;
   }
   if (act === 'live-resolve') {
     const found = findLiveQuestion(btn.dataset.card);
     if (!found) return;
-    const reason = window.prompt(t('Reason for resolving?'), '');
-    if (reason === null) return;
-    liveResolveCard(found.question, reason.trim() || lx('Resolved from tower', '已从塔结案'));
+    liveResolveCard(found.question, lx('Resolved from tower', '已从塔结案'));
     return;
   }
   if (act === 'live-cancel') {
     const a = agentById(btn.dataset.agent);
     if (!a) return;
-    const title = a.task ? a.task.title : a.name;
-    if (!window.confirm(lx(`Cancel run “${title}”?`, `确认取消《${title}》？`))) return;
     liveCancelTask(a);
     return;
   }
@@ -1240,20 +1235,11 @@ function onDocClick(e) {
     return;
   }
   if (act === 'routine-toggle') {
-    const r = S.routines.find(x => x.id === btn.dataset.routine);
-    if (S.live && r) {
-      const label = r.enabled
-        ? lx(`Pause “${r.name}”?`, `确认暂停“${r.name}”？`)
-        : lx(`Resume “${r.name}”?`, `确认恢复“${r.name}”？`);
-      if (!window.confirm(label)) return;
-    }
     toggleRoutine(btn.dataset.routine);
     renderRoutines();
     return;
   }
   if (act === 'routine-run') {
-    const r = S.routines.find(x => x.id === btn.dataset.routine);
-    if (S.live && r && !window.confirm(lx(`Run “${r.name}” now?`, `确认立即运行“${r.name}”？`))) return;
     runRoutineNow(btn.dataset.routine);
     renderRoutines();
     return;

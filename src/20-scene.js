@@ -149,7 +149,29 @@ function focusCamera(floorIdx) {
   return { zoom, x, y };
 }
 
+function focusAgentTarget(a, factor) {
+  const cam = S.camera;
+  const r = S.layout.rect;
+  if (!a) return cam.fit;
+  const z = a.floor * PITCH + SLAB + 14;
+  const ix = (a.pos.x - a.pos.y) * ISO_C;
+  const iy = (a.pos.x + a.pos.y) * ISO_S - z;
+  const zoom = Math.max(
+    cam.fit.zoom * 2.2,
+    Math.min(cam.fit.zoom * 5.2, cam.fit.zoom * (factor || 4))
+  );
+  return {
+    zoom,
+    x: r.x + r.w / 2 - ix * zoom,
+    y: r.y + r.h * 0.54 - iy * zoom,
+  };
+}
+
 function cameraTargetForView() {
+  if (S.camera.agentFocus && S.view.agentId === S.camera.agentFocus) {
+    const a = agentById(S.camera.agentFocus);
+    if (a) return focusAgentTarget(a, S.camera.agentFocusFactor);
+  }
   if (S.view.floor != null) return focusCamera(S.view.floor);
   return S.camera.fit;
 }
@@ -1727,8 +1749,14 @@ function drawRobot(a, bz, p, t) {
   // reactions
   if (a.reaction) drawReaction(a, sx, sy - 27 * s, s, p, t);
 
+  // short speech bubble (live actions)
+  if (a.bubble && a.bubble.until > S.now) {
+    const remain = a.bubble.until - S.now;
+    drawBubble(sx, sy - 36 * s, a.bubble.text, a.accent, p, clamp01(remain / 400));
+  }
+
   // name on hover
-  if (isHover) drawNameTag(a, sx, sy - 40 * s, s, p, t);
+  if (isHover && !a.bubble) drawNameTag(a, sx, sy - 40 * s, s, p, t);
 }
 
 function drawSmoke(s, t, a, p) {

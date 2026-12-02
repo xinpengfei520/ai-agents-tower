@@ -216,7 +216,8 @@ enabled by default.
 ### Phase 2 — safe write actions
 
 - Answer/resolve cards, cancel runs, pause/resume/run rules.
-- Confirmation for anything that spends money, publishes externally or deletes.
+- Actions apply immediately; no native confirm dialogs.
+- Focus the target agent, zoom in and show a short speech bubble.
 - Audit every action.
 
 ### Phase 3 — Hermes actions and more sources
@@ -290,8 +291,8 @@ endpoints/auth and the autoloop meeting event schema.
   - `POST /api/tower/actions/resolve-card`
   - `POST /api/tower/actions/cancel-run`
   - `POST /api/tower/actions/rule-action` (`pause` / `resume` / `run`)
-  - UI confirms each action; the bridge keeps an idempotency cache and appends
-    action metadata (no credential, no card text) to
-    `~/.grok-bot-tower/audit.jsonl`.
+  - UI actions apply immediately, focus the target agent and show a speech
+    bubble; the bridge keeps an idempotency cache and appends action metadata
+    (no credential, no card text) to `~/.grok-bot-tower/audit.jsonl`.
 - Hermes remains read-only in this phase. Agent chat is local Q&A over the live
   snapshot; it does not send messages to Hermes.

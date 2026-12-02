@@ -18,9 +18,10 @@ The tower reads real, local services through a small local bridge:
 
 The bridge is the only process that holds credentials. It binds to loopback and
 never writes to a source database. Phase 2 actions are enabled for autoloop:
-answer/resolve cards, cancel runs, and pause/resume/run rules. Actions are
-confirmed in the UI and appended to `~/.grok-bot-tower/audit.jsonl`. Hermes is
-still read-only; agent chat is local Q&A over the live snapshot.
+answer/resolve cards, cancel runs, and pause/resume/run rules. Actions apply
+immediately, focus the target agent and show a short speech bubble; metadata is
+appended to `~/.grok-bot-tower/audit.jsonl`. Hermes is still read-only; agent
+chat is local Q&A over the live snapshot.
 
 ```bash
 node build.mjs
