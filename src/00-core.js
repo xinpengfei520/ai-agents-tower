@@ -86,13 +86,23 @@ const fmtCost = v => (v > 0 && v < 0.01) ? '$' + v.toFixed(3) : '$' + v.toFixed(
 const fmtNum = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
 const fmtTokens = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
 const fmtClock = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
-const fmtDate = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const ZH_WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const fmtDate = d => {
+  if (S.lang === 'zh') return `${d.getMonth() + 1}月${d.getDate()}日 ${ZH_WEEK[d.getDay()]}`;
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+};
 const fmtTimeShort = ts => {
   const d = new Date(ts);
   return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 };
 const fmtDuration = s => {
   s = Math.max(0, Math.round(s));
+  if (S.lang === 'zh') {
+    if (s < 60) return `${s}秒`;
+    const m = Math.floor(s / 60), sec = s % 60;
+    if (m < 60) return `${m}分${pad2(sec)}秒`;
+    return `${Math.floor(m / 60)}时${pad2(m % 60)}分`;
+  }
   if (s < 60) return `${s}s`;
   const m = Math.floor(s / 60), sec = s % 60;
   if (m < 60) return `${m}m ${pad2(sec)}s`;
@@ -101,6 +111,12 @@ const fmtDuration = s => {
 };
 const fmtAgo = (ts, now) => {
   const s = Math.max(0, (now - ts) / 1000);
+  if (S.lang === 'zh') {
+    if (s < 20) return '刚刚';
+    if (s < 60) return `${Math.round(s)} 秒前`;
+    if (s < 3600) return `${Math.floor(s / 60)} 分钟前`;
+    return `${Math.floor(s / 3600)} 小时 ${pad2(Math.floor(s % 3600 / 60))} 分前`;
+  }
   if (s < 20) return 'now';
   if (s < 60) return `${Math.round(s)}s ago`;
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
@@ -111,7 +127,7 @@ const fmtCountdown = ms => {
   const s = Math.ceil(ms / 1000);
   if (s < 3600) return `${pad2(Math.floor(s / 60))}:${pad2(s % 60)}`;
   const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
-  return `${h}h ${pad2(m)}m`;
+  return S.lang === 'zh' ? `${h}时${pad2(m)}分` : `${h}h ${pad2(m)}m`;
 };
 
 const dayStartOf = d => {
@@ -237,6 +253,7 @@ const S = {
     panning: false,
   },
   theme: 'light',
+  lang: 'zh',
   layout: { left: 0, right: 0, top: 0, bottom: 0, mobile: false, rect: { x: 0, y: 0, w: 1, h: 1 } },
   lift: {},
   fade: {},
@@ -246,6 +263,15 @@ const S = {
   stuckCap: 2,
   perf: { ms: 0, fps: 60 },
   started: false,
+  live: false,
+  liveReady: false,
+  liveError: null,
+  liveUpdatedAt: 0,
+  liveSources: [],
+  liveSpend: null,
+  liveSnapshot: null,
+  liveES: null,
+  liveTimer: null,
 };
 
 S.nextId = 1;

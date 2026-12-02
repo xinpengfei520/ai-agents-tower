@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GrokBot Tower · Live agent command center</title>
-<meta name="description" content="A live isometric command center for an always-on team of AI agents.">
+<title>GrokBot Tower · 智能体指挥中心</title>
+<meta name="description" content="一个实时运转的智能体团队指挥中心，以等距玻璃大厦呈现。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131a28'/%3E%3Cpath d='M16 6 26 12l-10 6L6 12z' fill='%23cfd9ff'/%3E%3Cpath d='M6 17l10 6 10-6M6 22l10 6 10-6' stroke='%23cfd9ff' stroke-width='1.6' fill='none' opacity='.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,9 +16,9 @@
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{
-  --font-display:"Sora","Inter",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
-  --font-body:"Inter",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
-  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --font-display:"Sora","Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-body:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-mono:"JetBrains Mono","PingFang SC","Hiragino Sans GB",ui-monospace,SFMono-Regular,Menlo,monospace;
   --working:#2fae83;
   --waiting:#e79a26;
   --stuck:#e05252;
@@ -123,8 +123,8 @@ html[data-theme="dark"] .brand-mark{background:linear-gradient(145deg,#2b3854,#1
 .brand-text strong{font-family:var(--font-display);font-size:14.5px;font-weight:600;letter-spacing:-.015em;white-space:nowrap}
 .brand-text span{font-size:9.5px;color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase;margin-top:3px;white-space:nowrap}
 .clock{display:flex;flex-direction:column;line-height:1.1;min-width:82px;padding-left:2px}
-#clock-time{font-family:var(--font-mono);font-size:14px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#clock-date{font-size:9.5px;color:var(--ink-3);letter-spacing:.03em;margin-top:3px}
+#clock-time{font-family:var(--font-mono);font-size:14px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#clock-date{font-size:9.5px;color:var(--ink-3);letter-spacing:.03em;margin-top:3px;white-space:nowrap}
 .kpis{display:flex;align-items:center;gap:6px}
 .kpi{
   display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;
@@ -159,24 +159,27 @@ html[data-theme="dark"] .search{background:rgba(255,255,255,.035)}
 html[data-theme="dark"] .search kbd{background:rgba(255,255,255,.05)}
 .top-actions{display:flex;align-items:center;gap:8px}
 .icon-btn{
-  width:32px;height:32px;border-radius:9px;border:1px solid transparent;display:grid;place-items:center;
+  width:32px;height:32px;border-radius:9px;border:1px solid transparent;display:grid;place-items:center;flex:none;
   color:var(--ink-2);transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
   font-family:var(--font-display);font-size:13px;font-weight:600;
 }
 .icon-btn:hover{background:var(--chip);color:var(--ink);border-color:var(--line)}
 .icon-btn:active{transform:scale(.94)}
+.lang-btn{font-family:var(--font-body);font-size:10px;font-weight:600;letter-spacing:.02em;color:var(--ink-2);border:1px solid var(--line);background:rgba(255,255,255,.18)}
+html[data-theme="dark"] .lang-btn{background:rgba(255,255,255,.035)}
+.lang-btn:hover{color:var(--ink)}
 #btn-theme .moon{display:none}
 html[data-theme="dark"] #btn-theme .sun{display:none}
 html[data-theme="dark"] #btn-theme .moon{display:block}
 .btn-primary{
-  display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:9px;
+  display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:9px;flex:none;white-space:nowrap;
   background:var(--primary-bg);color:var(--primary-ink);font-size:12px;font-weight:600;letter-spacing:.005em;
   box-shadow:0 8px 18px -10px rgba(20,30,55,.55);transition:transform .18s ease,box-shadow .18s ease,opacity .18s;
 }
 .btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 22px -12px rgba(20,30,55,.6)}
 .btn-primary:active{transform:translateY(0) scale(.98)}
 .account{
-  display:flex;align-items:center;gap:7px;height:32px;padding:0 10px 0 3px;border-radius:999px;
+  display:flex;align-items:center;gap:7px;height:32px;padding:0 10px 0 3px;border-radius:999px;flex:none;
   border:1px solid var(--line);background:rgba(255,255,255,.28);white-space:nowrap;
 }
 html[data-theme="dark"] .account{background:rgba(255,255,255,.035)}
@@ -280,6 +283,16 @@ html[data-theme="dark"] .badge.amber{color:#ffcb7d}
 .fix-hint b{font-weight:500;color:var(--ink-2)}
 .qtext{font-size:12px;line-height:1.4;color:var(--ink);margin:0 0 9px;letter-spacing:-.005em}
 .card-actions{display:flex;align-items:center;gap:6px}
+.live-note{
+  font-size:9px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--ink-3);background:var(--chip);border:1px solid var(--line);
+  border-radius:999px;padding:3px 7px;
+}
+.live-options{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
+.live-options span{
+  font-size:9.5px;padding:3px 7px;border-radius:999px;background:var(--chip);
+  color:var(--ink-2);border:1px solid transparent;
+}
 .btn{
   height:27px;padding:0 10px;border-radius:8px;font-size:10.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;
   border:1px solid var(--line);background:var(--btn-bg);transition:.16s ease;white-space:nowrap;
@@ -648,6 +661,9 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
   #panel-left{width:282px}
   #panel-right{width:330px}
 }
+@media (max-width:1280px){
+  .clock{display:none}
+}
 @media (max-width:1180px){
   .clock{display:none}
   .kpi span{display:none}
@@ -689,7 +705,7 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
   }
   #mobile-tabs button{
     flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    font-size:8.5px;color:var(--ink-3);letter-spacing:.01em;transition:.15s;position:relative;
+    font-size:9px;color:var(--ink-3);letter-spacing:0;transition:.15s;position:relative;
   }
   #mobile-tabs button svg{opacity:.75}
   #mobile-tabs button.active{color:var(--ink)}
@@ -726,7 +742,7 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
 </style>
 </head>
 <body>
-<canvas id="scene" aria-label="Isometric glass tower with working AI agents"></canvas>
+<canvas id="scene" aria-label="等距玻璃大厦，智能体正在工作"></canvas>
 <div id="vignette" aria-hidden="true"></div>
 
 <header id="topbar">
@@ -738,7 +754,7 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
         <path d="M2 16.5 12 22 22 16.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>
       </svg>
     </span>
-    <div class="brand-text"><strong>GrokBot Tower</strong><span>Agent command center</span></div>
+    <div class="brand-text"><strong>GrokBot Tower</strong><span data-i18n="Agent command center">智能体指挥中心</span></div>
   </div>
   <div class="clock">
     <span id="clock-time">--:--:--</span>
@@ -748,20 +764,21 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
   <div class="mobile-live" id="mobile-live" aria-label="Live agent counts"></div>
   <label class="search" for="search">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
-    <input id="search" type="search" placeholder="Search agents" autocomplete="off" spellcheck="false" aria-label="Search agents">
+    <input id="search" type="search" placeholder="搜索智能体" data-i18n-ph="Search agents" autocomplete="off" spellcheck="false" aria-label="搜索智能体">
     <kbd>/</kbd>
   </label>
   <div class="top-actions">
-    <button class="icon-btn" id="btn-theme" title="Theme (T)" aria-label="Toggle light and dark theme">
+    <button class="icon-btn" id="btn-theme" title="主题 (T)" data-i18n-title="Theme (T)" aria-label="Toggle light and dark theme">
       <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>
       <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
     </button>
-    <button class="icon-btn" id="btn-help" title="Shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
-    <button class="btn-primary" id="btn-ask" title="Open chat (C)">
+    <button class="icon-btn lang-btn" id="btn-lang" title="Switch to English" aria-label="Switch language">EN</button>
+    <button class="icon-btn" id="btn-help" title="快捷键 (?)" data-i18n-title="Shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+    <button class="btn-primary" id="btn-ask" title="打开聊天 (C)" data-i18n-title="Open chat (C)">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1.2-5A8 8 0 1 1 21 12Z"/></svg>
-      Ask
+      <span data-i18n="Ask">提问</span>
     </button>
-    <div class="account" title="Connected workspace">
+    <div class="account" title="已连接工作区" data-i18n-title="Connected workspace">
       <span class="avatar">H</span>
       <span class="handle">@halcyonlabs</span>
       <span class="live-dot" aria-hidden="true"></span>
@@ -771,19 +788,19 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
 
 <aside class="panel" id="panel-left" aria-label="Floors, queue and routines">
   <section class="card" id="card-floors">
-    <div class="card-head"><h2>Floors</h2><button class="mini-link" id="btn-building">Whole tower</button></div>
+    <div class="card-head"><h2 data-i18n="Floors">楼层</h2><button class="mini-link" id="btn-building">整座大厦</button></div>
     <div class="floors-list" id="floors-list"></div>
   </section>
   <section class="card" id="card-waiting">
-    <div class="card-head"><h2>Waiting on me</h2><span class="pill-count zero" id="waiting-count">0</span></div>
+    <div class="card-head"><h2 data-i18n="Waiting on me">待我处理</h2><span class="pill-count zero" id="waiting-count">0</span></div>
     <div id="waiting-body"></div>
   </section>
   <section class="card" id="card-routines">
-    <div class="card-head"><h2>Routines</h2><span class="card-hint" id="routines-hint">—</span></div>
+    <div class="card-head"><h2 data-i18n="Routines">例行任务</h2><span class="card-hint" id="routines-hint">—</span></div>
     <div id="routines-list"></div>
   </section>
   <section class="card" id="card-finished">
-    <div class="card-head"><h2>Finished today</h2><span class="card-hint" id="finished-count">—</span></div>
+    <div class="card-head"><h2 data-i18n="Finished today">今日完成</h2><span class="card-hint" id="finished-count">—</span></div>
     <div id="finished-list"></div>
   </section>
 </aside>
@@ -797,69 +814,69 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
 <nav id="mobile-tabs" aria-label="Panels">
   <button data-sheet="none" class="active" aria-label="Tower view">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
-    Tower
+    <span data-i18n="Tower">大厦</span>
   </button>
   <button data-sheet="floors" aria-label="Floors">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
-    Floors
+    <span data-i18n="Floors">楼层</span>
   </button>
   <button data-sheet="waiting" aria-label="Waiting queue">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    Queue
+    <span data-i18n="Queue">队列</span>
   </button>
   <button data-sheet="context" aria-label="Agent context">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
-    Status
+    <span data-i18n="Status">状态</span>
   </button>
   <button data-sheet="feed" aria-label="Activity feed">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
-    Feed
+    <span data-i18n="Feed">动态</span>
   </button>
 </nav>
 <div id="sheet-backdrop"></div>
 
-<div class="chat" id="chat" aria-hidden="true" role="dialog" aria-label="Ask the tower">
+<div class="chat" id="chat" aria-hidden="true" role="dialog" aria-label="问问大厦">
   <header class="chat-head">
     <div class="chat-id">
       <span class="chat-mark" id="chat-mark">✦</span>
-      <div class="tt"><strong id="chat-title">Ask the tower</strong><span id="chat-sub">Live answers from the simulation</span></div>
+      <div class="tt"><strong id="chat-title">问问大厦</strong><span id="chat-sub">来自实时模拟的回答</span></div>
     </div>
     <span class="chat-status" id="chat-status">—</span>
-    <button class="icon-btn" id="chat-close" aria-label="Close chat" title="Close (Esc)">✕</button>
+    <button class="icon-btn" id="chat-close" aria-label="Close chat" title="关闭 (Esc)" data-i18n-title="Close (Esc)">✕</button>
   </header>
   <div class="chat-body" id="chat-body"></div>
   <div class="chat-chips" id="chat-chips"></div>
   <form class="chat-input" id="chat-form">
-    <input id="chat-text" placeholder="Ask about agents, floors, or spend" autocomplete="off" aria-label="Ask the tower">
-    <button class="send-btn" type="submit" aria-label="Send">
+    <input id="chat-text" placeholder="问智能体、楼层或花费" data-i18n-ph="Ask about agents, floors, or spend" autocomplete="off" aria-label="问问大厦">
+    <button class="send-btn" type="submit" aria-label="发送" data-i18n-title="Send">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
     </button>
   </form>
 </div>
 
 <div class="modal-backdrop" id="shortcuts" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="键盘快捷键">
     <div class="modal-head">
-      <div><h3>Keyboard shortcuts</h3><div class="sub">Move around the tower without lifting your hands.</div></div>
-      <button class="icon-btn" id="shortcuts-close" aria-label="Close">✕</button>
+      <div><h3 data-i18n="Keyboard shortcuts">键盘快捷键</h3><div class="sub" data-i18n="Move around the tower without lifting your hands.">不离开键盘，也能逛完整座大厦。</div></div>
+      <button class="icon-btn" id="shortcuts-close" aria-label="关闭" data-i18n-title="Close (Esc)">✕</button>
     </div>
     <div class="shortcut-grid">
-      <div class="shortcut-row"><span>Go to floor</span><span class="keys"><kbd>1</kbd><kbd>2</kbd><span class="muted">…</span><kbd>6</kbd></span></div>
-      <div class="shortcut-row"><span>Whole building</span><span class="keys"><kbd>0</kbd></span></div>
-      <div class="shortcut-row"><span>Floor down / up</span><span class="keys"><kbd>[</kbd><kbd>]</kbd></span></div>
-      <div class="shortcut-row"><span>Cycle agents</span><span class="keys"><kbd>←</kbd><kbd>→</kbd></span></div>
-      <div class="shortcut-row"><span>Next waiting agent</span><span class="keys"><kbd>W</kbd></span></div>
-      <div class="shortcut-row"><span>Next stuck agent</span><span class="keys"><kbd>S</kbd></span></div>
-      <div class="shortcut-row"><span>Approve / Reply / Skip</span><span class="keys"><kbd>A</kbd><kbd>R</kbd><kbd>X</kbd></span></div>
-      <div class="shortcut-row"><span>Call the fixer</span><span class="keys"><kbd>F</kbd></span></div>
-      <div class="shortcut-row"><span>Search agents</span><span class="keys"><kbd>/</kbd></span></div>
-      <div class="shortcut-row"><span>Chat</span><span class="keys"><kbd>C</kbd></span></div>
-      <div class="shortcut-row"><span>Toggle theme</span><span class="keys"><kbd>T</kbd></span></div>
-      <div class="shortcut-row"><span>Zoom</span><span class="keys"><kbd>+</kbd><kbd>−</kbd></span></div>
-      <div class="shortcut-row"><span>Back / close</span><span class="keys"><kbd>Esc</kbd></span></div>
-      <div class="shortcut-row"><span>This sheet</span><span class="keys"><kbd>?</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Go to floor">前往楼层</span><span class="keys"><kbd>1</kbd><kbd>2</kbd><span class="muted">…</span><kbd>6</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Whole building">整座大厦</span><span class="keys"><kbd>0</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Floor down / up">楼层下移 / 上移</span><span class="keys"><kbd>[</kbd><kbd>]</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Cycle agents">切换智能体</span><span class="keys"><kbd>←</kbd><kbd>→</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Next waiting agent">下一个待处理</span><span class="keys"><kbd>W</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Next stuck agent">下一个卡住</span><span class="keys"><kbd>S</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Approve / Reply / Skip">批准 / 回复 / 跳过</span><span class="keys"><kbd>A</kbd><kbd>R</kbd><kbd>X</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Call the fixer">呼叫修复</span><span class="keys"><kbd>F</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Search agents">搜索智能体</span><span class="keys"><kbd>/</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Chat">聊天</span><span class="keys"><kbd>C</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Toggle theme">切换主题</span><span class="keys"><kbd>T</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Zoom">缩放</span><span class="keys"><kbd>+</kbd><kbd>−</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="Back / close">返回 / 关闭</span><span class="keys"><kbd>Esc</kbd></span></div>
+      <div class="shortcut-row"><span data-i18n="This sheet">快捷键表</span><span class="keys"><kbd>?</kbd></span></div>
     </div>
-    <div class="shortcut-foot"><span>Click a floor or robot to inspect it.</span><span>Drag to pan · scroll to zoom · double-click to refit</span></div>
+    <div class="shortcut-foot"><span data-i18n="Click a floor or robot to inspect it.">点击楼层或机器人查看详情。</span><span data-i18n="Drag to pan · scroll to zoom · double-click to refit">拖动平移 · 滚轮缩放 · 双击复位</span></div>
   </div>
 </div>
 
@@ -958,13 +975,23 @@ const fmtCost = v => (v > 0 && v < 0.01) ? '$' + v.toFixed(3) : '$' + v.toFixed(
 const fmtNum = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
 const fmtTokens = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
 const fmtClock = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
-const fmtDate = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const ZH_WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const fmtDate = d => {
+  if (S.lang === 'zh') return `${d.getMonth() + 1}月${d.getDate()}日 ${ZH_WEEK[d.getDay()]}`;
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+};
 const fmtTimeShort = ts => {
   const d = new Date(ts);
   return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 };
 const fmtDuration = s => {
   s = Math.max(0, Math.round(s));
+  if (S.lang === 'zh') {
+    if (s < 60) return `${s}秒`;
+    const m = Math.floor(s / 60), sec = s % 60;
+    if (m < 60) return `${m}分${pad2(sec)}秒`;
+    return `${Math.floor(m / 60)}时${pad2(m % 60)}分`;
+  }
   if (s < 60) return `${s}s`;
   const m = Math.floor(s / 60), sec = s % 60;
   if (m < 60) return `${m}m ${pad2(sec)}s`;
@@ -973,6 +1000,12 @@ const fmtDuration = s => {
 };
 const fmtAgo = (ts, now) => {
   const s = Math.max(0, (now - ts) / 1000);
+  if (S.lang === 'zh') {
+    if (s < 20) return '刚刚';
+    if (s < 60) return `${Math.round(s)} 秒前`;
+    if (s < 3600) return `${Math.floor(s / 60)} 分钟前`;
+    return `${Math.floor(s / 3600)} 小时 ${pad2(Math.floor(s % 3600 / 60))} 分前`;
+  }
   if (s < 20) return 'now';
   if (s < 60) return `${Math.round(s)}s ago`;
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
@@ -983,7 +1016,7 @@ const fmtCountdown = ms => {
   const s = Math.ceil(ms / 1000);
   if (s < 3600) return `${pad2(Math.floor(s / 60))}:${pad2(s % 60)}`;
   const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
-  return `${h}h ${pad2(m)}m`;
+  return S.lang === 'zh' ? `${h}时${pad2(m)}分` : `${h}h ${pad2(m)}m`;
 };
 
 const dayStartOf = d => {
@@ -1109,6 +1142,7 @@ const S = {
     panning: false,
   },
   theme: 'light',
+  lang: 'zh',
   layout: { left: 0, right: 0, top: 0, bottom: 0, mobile: false, rect: { x: 0, y: 0, w: 1, h: 1 } },
   lift: {},
   fade: {},
@@ -1118,6 +1152,15 @@ const S = {
   stuckCap: 2,
   perf: { ms: 0, fps: 60 },
   started: false,
+  live: false,
+  liveReady: false,
+  liveError: null,
+  liveUpdatedAt: 0,
+  liveSources: [],
+  liveSpend: null,
+  liveSnapshot: null,
+  liveES: null,
+  liveTimer: null,
 };
 
 S.nextId = 1;
@@ -1131,6 +1174,600 @@ const BUS = {
   chatSync: () => {},
   focusFloor: () => {},
 };
+
+
+/* ── src/05-i18n.js ───────────────────────────────────────────── */
+/* ─────────────────────────────────────────────────────────────
+   Language layer — Chinese (default) + English
+   ───────────────────────────────────────────────────────────── */
+
+const LANG_KEY = 'gbt-lang';
+
+const FLOOR_ZH = {
+  ops: '运维',
+  research: '研究',
+  content: '内容',
+  studio: '工作室',
+  code: '研发',
+  hq: '总部',
+};
+
+const JOB_ZH = {
+  'queue triage': '队列分诊',
+  'incident fixer': '故障修复',
+  'parcel intake': '包裹入库',
+  'vendor follow-ups': '供应商跟进',
+  'market digest': '市场简报',
+  'competitor teardowns': '竞品拆解',
+  'live map scans': '实时地图扫描',
+  'long-read synthesis': '长文综述',
+  'newsletter drafts': '简报草稿',
+  'podcast edits': '播客剪辑',
+  'social captions': '社交文案',
+  'script polish': '脚本润色',
+  'poster renders': '海报渲染',
+  'motion drafts': '动效草稿',
+  'mood boards': '情绪板',
+  'color passes': '调色',
+  'CI greenkeeper': 'CI 守护',
+  'API migrations': 'API 迁移',
+  'interface polish': '界面打磨',
+  'test harness': '测试台',
+  'lead desk': '总控台',
+  'KPI sweep': 'KPI 巡检',
+};
+
+const ZH_UI = {
+  // shell / chrome
+  'Agent command center': '智能体指挥中心',
+  'Search agents': '搜索智能体',
+  'Ask': '提问',
+  'Connected workspace': '已连接工作区',
+  'Theme (T)': '主题 (T)',
+  'Shortcuts (?)': '快捷键 (?)',
+  'Open chat (C)': '打开聊天 (C)',
+  'Close (Esc)': '关闭 (Esc)',
+  'Send': '发送',
+  'Switch language': '切换语言',
+  'Switch to English': 'Switch to English',
+  'Switch to Chinese': '切换为中文',
+  'Keyboard shortcuts': '键盘快捷键',
+  'Move around the tower without lifting your hands.': '不离开键盘，也能逛完整座大厦。',
+  'Go to floor': '前往楼层',
+  'Whole building': '整座大厦',
+  'Floor down / up': '楼层下移 / 上移',
+  'Cycle agents': '切换智能体',
+  'Next waiting agent': '下一个待处理',
+  'Next stuck agent': '下一个卡住',
+  'Approve / Reply / Skip': '批准 / 回复 / 跳过',
+  'Call the fixer': '呼叫修复',
+  'Chat': '聊天',
+  'Toggle theme': '切换主题',
+  'Zoom': '缩放',
+  'Back / close': '返回 / 关闭',
+  'This sheet': '快捷键表',
+  'Click a floor or robot to inspect it.': '点击楼层或机器人查看详情。',
+  'Drag to pan · scroll to zoom · double-click to refit': '拖动平移 · 滚轮缩放 · 双击复位',
+  'Tower': '大厦',
+  'Floors': '楼层',
+  'Queue': '队列',
+  'Status': '状态',
+  'Feed': '动态',
+  'Waiting on me': '待我处理',
+  'Routines': '例行任务',
+  'Finished today': '今日完成',
+  'Activity': '动态',
+  'Command center': '指挥中心',
+  'Whole tower': '整座大厦',
+  'Back to tower': '返回大厦',
+  'Back to floor': '返回楼层',
+  'All': '全部',
+  'This floor': '本层',
+  'Show this floor': '只看本层',
+  'Pick a floor first': '请先选择楼层',
+  'No activity yet.': '暂无动态。',
+  'No activity yet this session.': '本次会话还没有动态。',
+  'Read-only': '只读',
+  'Live total': '实时合计',
+  'No projection': '不做预测',
+  'Nothing waiting on you.': '没有待处理事项。',
+  'Read-only view — actions are not enabled yet.': '只读视图 — 暂未开放操作。',
+  'Bridge offline': '桥接服务离线',
+  'Cost not reported': '成本未上报',
+
+  // statuses / counts
+  'working': '工作中',
+  'waiting': '待处理',
+  'stuck': '卡住',
+  'resting': '休息中',
+  'today': '今日',
+  'now': '刚刚',
+  'agents': '个智能体',
+  'agent': '个智能体',
+  'on': '已开',
+  'paused': '已暂停',
+  'Filter working agents': '筛选工作中的智能体',
+  'Filter waiting agents': '筛选待处理的智能体',
+  'Filter stuck agents': '筛选卡住的智能体',
+  'Filter resting agents': '筛选休息中的智能体',
+  'Focus the biggest spenders': '聚焦花费最高的智能体',
+
+  // waiting / routines / finished
+  'Why stuck': '为什么卡住',
+  'Fix:': '修复：',
+  'Fix': '修复',
+  'Fixing': '修复中',
+  'Stuck': '卡住',
+  'Waiting': '待处理',
+  'Approve': '批准',
+  'Reply': '回复',
+  'Skip': '跳过',
+  'Write a note…': '写一句备注…',
+  'All clear. Every agent is moving.': '全部正常。每个智能体都在运转。',
+  'Chat': '聊天',
+  'en route': '正在赶来',
+  'Runtime': '运行时长',
+  'Cost': '成本',
+  'Tokens': 'Token 数',
+  'Task cost': '任务成本',
+  'My input': '我的输入',
+  'Current task': '当前任务',
+  'Resting': '休息中',
+  'Waiting on you': '等你决定',
+  'Between tasks': '任务间隙',
+  'Open chat': '打开聊天',
+  'Floor view': '楼层视图',
+  'No activity yet': '暂无动态',
+  'Open floor chat': '打开楼层聊天',
+  'run now': '立即运行',
+  'Run now': '立即运行',
+  'Every {n} min': '每 {n} 分钟',
+  'every {n} min': '每 {n} 分钟',
+  'daily {time}': '每天 {time}',
+  'Friday {time}': '周五 {time}',
+  'Fri {time}': '周五 {time}',
+
+  // spend
+  'Spend': '花费',
+  'Today · live': '今日 · 实时',
+  'By 22:00': '22:00 预测',
+  'over budget': '超预算',
+  'on track': '正常',
+  'of budget': '占预算',
+  'left': '剩余',
+  'projected over': '预计超支',
+  'By floor': '按楼层',
+  'By agent': '按智能体',
+  'Burning now': '当前消耗',
+  'Idle': '空闲',
+  'every agent is resting': '所有智能体都在休息',
+  'Top burner': '最高消耗',
+  'today · live': '今日 · 实时',
+  'model': '模型',
+  'hr': '小时',
+  'Projection': '预测',
+  'Looks good': '看起来不错',
+  'Agent': '智能体',
+  'floors': '层',
+  'live': '实时',
+
+  // chat
+  'Ask the tower': '问问大厦',
+  'Live answers from the simulation': '来自实时模拟的回答',
+  'Ask about agents, floors, or spend': '问智能体、楼层或花费',
+  'Summary': '摘要',
+  'Who is waiting?': '谁在等我？',
+  'What failed?': '哪里出故障了？',
+  'Spend today': '今日花费',
+  'What are you doing?': '你在做什么？',
+  'Recent activity': '最近动态',
+  'Who else is on this floor?': '这层还有谁？',
+  'Write a reply…': '写回复…',
+  'Cancel reply': '取消回复',
+  'All handled.': '全部已处理。',
+  'you': '我',
+  'tower': '大厦',
+  'Handled': '已处理',
+  'Handled elsewhere': '已在别处处理',
+  'Fixed · back to work': '已修复 · 继续工作',
+  'Recovered on retry': '重试后恢复',
+  'Approved': '已批准',
+  'Skipped': '已跳过',
+  'Replied': '已回复',
+  'Talking to': '正在和',
+  'Chat with': '和',
+  'This question is already closed.': '这个问题已经关闭了。',
+  'Tower link is live.': '大厦已连线。',
+  'It\'s back to work.': '它继续工作了。',
+  'Your note': '你的备注',
+
+  // canvas
+  'ON AIR': '直播中',
+  'LIVE': '实时',
+  'ONLINE': '在线',
+
+  // misc
+  'Recently': '最近',
+};
+
+const ZH_CONTENT = {
+  // jobs
+  ...JOB_ZH,
+
+  // tasks — ops
+  'Inbox triage': '收件箱分诊',
+  'Vendor reconciliation': '供应商对账',
+  'Parcel intake audit': '包裹入库审计',
+  'Runbook refresh': '运行手册更新',
+  'On-call handoff': '值班交接',
+  'Payments retry pass': '支付重试',
+  'Access review': '权限复核',
+  'Queue cleanup': '队列清理',
+  // research
+  'Morning market digest': '晨间市场简报',
+  'Competitor teardown — Northwind': '竞品拆解 — Northwind',
+  'Freshness crawl': '数据新鲜度扫描',
+  'Eval notes — Kestrel Deep': '评测笔记 — Kestrel Deep',
+  'Interview synthesis': '访谈综述',
+  'Source dedupe': '信源去重',
+  'Pricing landscape scan': '定价版图扫描',
+  'Signal sweep — week 49': '信号扫描 — 第 49 周',
+  // content
+  'Newsletter #141': '简报 #141',
+  'Newsletter #142': '简报 #142',
+  'Newsletter #143': '简报 #143',
+  'Podcast edit — Ep. 38': '播客剪辑 — 第 38 期',
+  'Social captions batch': '社交文案批量',
+  'Script polish — launch film': '脚本润色 — 发布片',
+  'Guest prep kit': '嘉宾准备包',
+  'Weekend reading roundup': '周末阅读精选',
+  'Case study draft': '案例研究草稿',
+  'Launch thread': '发布推文串',
+  // studio
+  'Key art pass': '主视觉',
+  'Motion storyboard': '动效分镜',
+  'Mood board refresh': '情绪板更新',
+  'Render queue cleanup': '渲染队列清理',
+  'Palette pass': '配色调整',
+  'Thumbnail A/B set': '缩略图 A/B 组',
+  'Hero animation pass': '主视觉动画',
+  'Title card study': '片头研究',
+  // code
+  'API migration — v3': 'API 迁移 — v3',
+  'CI greenkeeper': 'CI 守护',
+  'Type safety sweep': '类型安全扫描',
+  'Edge cache tuning': '边缘缓存调优',
+  'Test harness v3': '测试台 v3',
+  'Dependency audit': '依赖审计',
+  'Latency budget review': '延迟预算复核',
+  'Webhook retries': 'Webhook 重试',
+  // hq
+  'Daily plan': '每日计划',
+  'KPI sweep': 'KPI 巡检',
+  'Hiring loop': '招聘流程',
+  'Budget check-in': '预算复盘',
+  'Board memo draft': '董事会备忘草稿',
+  'Weekly operating review': '周度经营复盘',
+
+  // step labels
+  'reading sources': '阅读资料',
+  'scanning tickets': '扫描工单',
+  'pulling metrics': '拉取指标',
+  'checking inbox': '检查收件箱',
+  'opening references': '打开参考',
+  'crawling the changelog': '爬取更新日志',
+  'patching handler': '修补处理器',
+  'refactoring types': '重构类型',
+  'writing tests': '编写测试',
+  'fixing lint': '修复 lint',
+  'tuning the query': '调优查询',
+  'merging the branch': '合并分支',
+  'drafting copy': '撰写文案',
+  'tightening the intro': '精简开头',
+  'writing captions': '编写字幕',
+  'polishing the script': '润色脚本',
+  'summarizing notes': '总结笔记',
+  'composing a reply': '撰写回复',
+  'rendering frames': '渲染帧',
+  'compositing pass': '合成',
+  'color grading': '调色',
+  'exporting stills': '导出静帧',
+  'baking lighting': '烘焙灯光',
+  'upscaling v7': '放大 v7',
+  'thinking through the plan': '思考方案',
+  'comparing options': '比较选项',
+  'checking numbers': '核对数字',
+  'reviewing the draft': '审阅草稿',
+  'mapping edge cases': '梳理边界',
+  'weighing tradeoffs': '权衡取舍',
+  'waiting on you': '等你决定',
+  'needs a decision': '需要决策',
+  'awaiting approval': '等待批准',
+
+  // questions + outcomes + suggestions
+  'Ship the newsletter to 12,400 subscribers?': '把简报发送给 12,400 位订阅者？',
+  'going warm · 12.4k recipients': '开始发送 · 12.4k 收件人',
+  'held for tomorrow': '保留到明天',
+  'Send at 09:00': '09:00 发送',
+  'Trim to 600 words': '精简到 600 字',
+  'Wait for legal': '等法务确认',
+
+  'Rerun the failed payments batch? 38 cards are queued.': '重跑失败的支付批次？38 张卡在队列中。',
+  'rerun · 38 queued': '已重跑 · 38 张排队',
+  'queued for midnight': '安排到午夜',
+  'Only retry once': '只重试一次',
+  'Skip the test cards': '跳过测试卡',
+  'Tell finance first': '先通知财务',
+
+  'Approve the $1,240 render-farm top-up?': '批准 $1,240 的渲染农场充值？',
+  'topped up · 8 GPUs': '已充值 · 8 块 GPU',
+  'kept on the free tier': '继续用免费额度',
+  'Cap it at 4 GPUs': '限制在 4 块 GPU',
+  'Use the spot pool': '使用抢占式实例',
+  'Wait until Thursday': '等到周四',
+
+  'Merge migration PR #482 into main?': '把迁移 PR #482 合入 main？',
+  'merging · checks are green': '正在合并 · 检查已通过',
+  'kept on the branch': '保留在分支',
+  'Squash to one commit': '压缩为一个提交',
+  'Ask Titan for review': '找 Titan 复核',
+  'Hold until 17:00': '等到 17:00',
+
+  'Publish the new pricing page?': '发布新的定价页？',
+  'live in 2 minutes': '2 分钟后上线',
+  'kept in draft': '保留为草稿',
+  'Fix the EUR symbol first': '先修正欧元符号',
+  'Preview on staging': '在预发环境预览',
+  'Ask Iris to sign off': '让 Iris 签字确认',
+
+  'Reply to Northwind with the two-week timeline?': '用两周时间表回复 Northwind？',
+  'sent · thread updated': '已发送 · 会话已更新',
+  'archived for now': '暂时归档',
+  'Offer 10 days instead': '改为 10 天',
+  'Loop in legal': '抄送法务',
+  'Ask for their date': '问他们的日期',
+
+  'Book the studio for Friday’s shoot?': '为周五拍摄预订工作室？',
+  'booked 14:00–17:00': '已预订 14:00–17:00',
+  'left the calendar open': '日历保持空闲',
+  'Move it to 10:00': '改到 10:00',
+  'Book the small room': '订小房间',
+  'Confirm with Marlowe': '和 Marlowe 确认',
+
+  'Share the market digest with the team?': '把市场简报分享给团队？',
+  'posted to #research': '已发到 #research',
+  'kept internal': '仅内部保留',
+  'Add a TL;DR': '加一段摘要',
+  'Cut the pricing section': '删掉定价部分',
+  'Send it to Iris first': '先发给 Iris',
+
+  'Swap the hero image to render v7?': '把主图换成渲染 v7？',
+  'hero swapped · CDN warming': '主图已替换 · CDN 预热中',
+  'kept v6 for now': '暂用 v6',
+  'Use the tighter crop': '使用更紧的裁切',
+  'Test on mobile first': '先在手机上测试',
+  'Ask Studio for one more pass': '让工作室再出一版',
+
+  'Pay vendor invoice #2291 for $860?': '支付供应商发票 #2291（$860）？',
+  'paid · receipt filed': '已支付 · 收据已归档',
+  'flagged for review': '标记待复核',
+  'Split it across two months': '分两个月支付',
+  'Ask for net-30': '争取 30 天账期',
+  'Check the PO number': '核对采购单号',
+
+  'Push the CI fix to production?': '把 CI 修复推到生产？',
+  'deploying · 4 checks green': '正在部署 · 4 项检查通过',
+  'parked in staging': '停在预发环境',
+  'Deploy after 18:00': '18:00 后部署',
+  'Add a feature flag': '加功能开关',
+  'Run the smoke tests': '跑冒烟测试',
+
+  'Send the podcast cut to the guest?': '把播客剪辑发给嘉宾？',
+  'sent · link expires in 7 days': '已发送 · 链接 7 天后失效',
+  'kept private': '暂不分享',
+  'Trim the intro': '剪短开场',
+  'Add chapter markers': '加章节标记',
+  'Ask for notes by Friday': '周五前给反馈',
+
+  'Top up the research API credits? $300.': '给研究 API 充值 $300？',
+  'topped up · 30 days': '已充值 · 30 天',
+  'running on cache': '使用缓存',
+  'Use the smaller plan': '用小套餐',
+  'Ask finance first': '先问财务',
+  'Cap it at $150': '最多 $150',
+
+  'Approve the weekend cover schedule?': '批准周末值班表？',
+  'locked · 2 agents on': '已锁定 · 2 个智能体值班',
+  'left unassigned': '暂不安排',
+  'Add a third agent': '加第三个智能体',
+  'Start at 08:00': '08:00 开始',
+  'Give Rook the night shift': '让 Rook 上夜班',
+
+  // stuck + fixes
+  'Stripe API rate limit (429)': 'Stripe API 限流（429）',
+  'Switch to the backup key': '切换到备用密钥',
+  'Render node out of memory': '渲染节点内存不足',
+  'Restart the render worker': '重启渲染进程',
+  'Workspace token expired (401)': '工作区令牌过期（401）',
+  'Refresh the OAuth token': '刷新 OAuth 令牌',
+  'Build cache disk full': '构建缓存磁盘已满',
+  'Prune the cache and retry': '清理缓存并重试',
+  'Upstream schema changed (422)': '上游数据结构变更（422）',
+  'Pin the schema version': '锁定数据结构版本',
+  'Headless browser session dropped': '无头浏览器会话中断',
+  'Reattach the session': '重新连接会话',
+  'Registry timeout (504)': '包仓库超时（504）',
+  'Retry through the mirror': '通过镜像重试',
+  'Font license check failed': '字体许可校验失败',
+  'Use the licensed fallback': '使用已授权字体',
+  'Queue backlog over threshold': '队列积压超过阈值',
+  'Raise worker concurrency': '提高工作进程并发',
+
+  // outputs
+  'Summary sent to #research · 6 sources cited': '摘要已发到 #research · 引用 6 个来源',
+  'Draft saved · 812 words · ready for review': '草稿已保存 · 812 字 · 待审阅',
+  'Render set exported · 4 stills · 2 sizes': '渲染合集已导出 · 4 张静帧 · 2 种尺寸',
+  'PR opened · 12 files · checks queued': 'PR 已创建 · 12 个文件 · 检查排队中',
+  'Thread scheduled · 5 posts · 09:10': '推文串已排期 · 5 条 · 09:10',
+  'Digest published · 12.4k recipients': '简报已发布 · 12.4k 收件人',
+  'Mood board refreshed · 18 references': '情绪板已更新 · 18 个参考',
+  'Runbook updated · 3 new checks': '运行手册已更新 · 3 项新检查',
+  'Invoice filed · receipt attached': '发票已归档 · 附收据',
+  'Episode cut · 42:18 · chapters added': '单集已剪好 · 42:18 · 已加章节',
+
+  // feed seed bodies
+  'exported 4 stills · 2 sizes': '导出了 4 张静帧 · 2 种尺寸',
+  'map scan complete · 18 sources': '地图扫描完成 · 18 个来源',
+  'CI is green again · 38 checks': 'CI 恢复通过 · 38 项检查',
+  'cleared 12 tickets from the queue': '清理了队列中的 12 个工单',
+  'started Podcast edit — Ep. 38': '开始《播客剪辑 — 第 38 期》',
+  'locked the daily plan · 6 floors': '锁定每日计划 · 6 层',
+  'finished Competitor teardown — Northwind': '完成《竞品拆解 — Northwind》',
+  'logged 23 parcels at the dock': '在码头记录 23 个包裹',
+  'started color passes for key art': '开始主视觉调色',
+
+  // seeds / finished input details
+  'send at 09:00': '09:00 发送',
+  'rerun · 38 queued': '重跑 · 38 张排队',
+  'Use the tighter crop (seed)': '使用更紧的裁切',
+
+  // routines
+  'Ops queue sweep': '运维队列巡检',
+  'Morning digest': '晨间简报',
+  'Newsletter send': '简报发送',
+  'Render queue drain': '渲染队列清理',
+  'CI sweep': 'CI 巡检',
+  'Friday retro': '周五复盘',
+  'Morning market digest (routine)': '晨间市场简报',
+
+  // misc
+  'the agent': '该智能体',
+  'just now': '刚刚',
+};
+
+// Map the English result strings that do not use the `Prefix · detail` shape.
+Object.assign(ZH_UI, {
+  'send at 09:00': '09:00 发送',
+  'running on cache': '使用缓存',
+  'Use the tighter crop': '使用更紧的裁切',
+  'just now': '刚刚',
+});
+
+function isZh() { return S.lang === 'zh'; }
+function lx(en, zh) { return isZh() ? zh : en; }
+function t(en) { return isZh() ? (ZH_UI[en] || en) : en; }
+function tr(en) {
+  if (en == null) return en;
+  if (!isZh()) return en;
+  return ZH_CONTENT[en] || ZH_UI[en] || en;
+}
+function resultText(s) {
+  if (!s) return s;
+  if (!isZh()) return s;
+  if (s.startsWith('Approved · ')) return '已批准 · ' + tr(s.slice(11));
+  if (s.startsWith('Skipped · ')) return '已跳过 · ' + tr(s.slice(10));
+  if (s.startsWith('Replied · “') && s.endsWith('”')) return '已回复 · “' + tr(s.slice(11, -1)) + '”';
+  if (s.startsWith('Replied · ')) return '已回复 · ' + s.slice(10);
+  const route = s.match(/^(.+) en route$/);
+  if (route) return `${route[1]} 正在赶来`;
+  return tr(s);
+}
+function floorName(i) {
+  const f = S.floors[i];
+  if (!f) return '';
+  return isZh() ? (FLOOR_ZH[f.id] || f.name) : f.name;
+}
+function floorNameById(id) {
+  const f = S.floors.find(x => x.id === id);
+  if (!f) return id;
+  return isZh() ? (FLOOR_ZH[f.id] || f.name) : f.name;
+}
+function statusName(state) {
+  return isZh() ? ({ working: '工作中', waiting: '待处理', stuck: '卡住', resting: '休息中' }[state] || state) : state;
+}
+function jobName(a) {
+  return isZh() ? (JOB_ZH[a.job] || a.job) : a.job;
+}
+
+function feedBody(item) {
+  if (!item) return '';
+  if (isZh() && item.zh) return item.zh;
+  const m = item.meta;
+  if (m) {
+    switch (m.k) {
+      case 'start': return lx(`started ${m.task}`, `开始《${tr(m.task)}》`);
+      case 'done': return lx(`finished ${m.task} · ${fmtDuration(m.sec)}`, `完成《${tr(m.task)}》 · ${fmtDuration(m.sec)}`);
+      case 'ask': return lx(`asks · ${m.q}`, `提问：${tr(m.q)}`);
+      case 'result': return resultText(m.result);
+      case 'stuck': return lx(`stuck · ${m.reason}`, `卡住 · ${tr(m.reason)}`);
+      case 'repaired': return lx(`repaired by ${m.fixer || 'Ops'} · ${m.reason}`, `已由 ${m.fixer || '运维'} 修复 · ${tr(m.reason)}`);
+      case 'recovered': return lx('recovered on retry', '重试后恢复');
+      case 'dispatch': return lx(`fixer dispatched · ${m.fixer} en route`, `已派单 · ${m.fixer} 正在赶来`);
+      case 'repairing': return lx(`repairing ${m.target}`, `正在修复 ${m.target}`);
+      case 'trip': return lx(`heads up to ${floorName(m.floor)}`, `前往${floorName(m.floor)}`);
+      case 'routine': return lx(`routine · ${m.name}`, `例行 · ${tr(m.name)}`);
+      case 'newday': return lx('new day · towers online', '新的一天 · 大厦上线');
+      default: break;
+    }
+  }
+  const txt = item.text || '';
+  const name = item.agentName || '';
+  if (name && txt.startsWith(name + ' ')) return tr(txt.slice(name.length + 1));
+  return tr(txt);
+}
+
+function applyStaticLang() {
+  document.documentElement.lang = isZh() ? 'zh-CN' : 'en';
+  document.title = isZh() ? 'GrokBot Tower · 智能体指挥中心' : 'GrokBot Tower · Live agent command center';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const s = t(el.getAttribute('data-i18n-ph'));
+    el.placeholder = s;
+    el.setAttribute('aria-label', s);
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    const s = t(el.getAttribute('data-i18n-title'));
+    el.title = s;
+    el.setAttribute('aria-label', s);
+  });
+  const langBtn = document.getElementById('btn-lang');
+  if (langBtn) {
+    langBtn.textContent = isZh() ? 'EN' : '中';
+    const label = isZh() ? 'Switch to English' : 'Switch to Chinese';
+    langBtn.title = label;
+    langBtn.setAttribute('aria-label', label);
+  }
+}
+
+function switchLang() {
+  S.lang = isZh() ? 'en' : 'zh';
+  try { localStorage.setItem(LANG_KEY, S.lang); } catch (_) {}
+  if (S.chat) S.chat.replyTo = null;
+  const chatInput = document.getElementById('chat-text');
+  if (chatInput) chatInput.value = '';
+  applyStaticLang();
+  if (typeof updateClock === 'function') updateClock();
+  if (typeof renderUI === 'function') renderUI(true);
+  if (S.chat) {
+    if (S.chat.mode === 'agent' && S.chat.open) {
+      const a = agentById(S.chat.agentId);
+      S.chat.messages = [];
+      if (a) {
+        const ans = agentAnswer(a, true);
+        S.chat.messages.push({ id: newId('m'), role: 'bot', html: ans.html, actions: ans.actions, at: Date.now(), agentIntro: true });
+      }
+    } else {
+      resetAssistantThread();
+    }
+    if (S.chat.open) {
+      updateChatChrome();
+      renderChatFull();
+    }
+  }
+  if (typeof toast === 'function') toast(isZh() ? '已切换为中文' : 'Switched to English');
+}
 
 
 /* ── src/10-sim.js ───────────────────────────────────────────── */
@@ -1188,9 +1825,11 @@ const openQuestions = () => S.agents.filter(a => a.question && a.state === 'wait
 const stuckAgents = () => S.agents.filter(a => a.state === 'stuck' && a.stuck);
 const agentById = id => S.agents.find(a => a.id === id);
 const modelOf = a => MODELS[a.modelKey];
-const agentSpend = a => a.tokensToday / 1e6 * modelOf(a).price;
+const modelLabel = a => a.modelName || modelOf(a).name;
+const modelShortLabel = a => a.modelShort || modelOf(a).short;
+const agentSpend = a => S.live ? (a.liveCost || 0) : a.tokensToday / 1e6 * modelOf(a).price;
 const agentBurnPerHour = a => {
-  if (a.state === 'resting' || a.state === 'stuck') return 0;
+  if (S.live || a.state === 'resting' || a.state === 'stuck') return 0;
   const m = modelOf(a);
   return m.rate * m.price * 0.0036;
 };
@@ -1202,7 +1841,7 @@ const remainingWorkSeconds = () => {
   const end = new Date(S.now); end.setHours(22, 0, 0, 0);
   return Math.max(0, (end - d) / 1000);
 };
-const projectedSpend = () => totalSpend() + burnNow() / 3600 * remainingWorkSeconds() * 0.82;
+const projectedSpend = () => S.live ? totalSpend() : totalSpend() + burnNow() / 3600 * remainingWorkSeconds() * 0.82;
 const statusCounts = () => {
   const c = { working: 0, waiting: 0, stuck: 0, resting: 0 };
   for (const a of S.agents) c[a.state] = (c[a.state] || 0) + 1;
@@ -1299,7 +1938,7 @@ function startTask(agent, forcedTitle) {
   agent.bubble = null;
   agent.task = buildTask(agent, forcedTitle);
   beginStep(agent);
-  addFeed(agent, `started ${agent.task.title}`, 'start');
+  addFeed(agent, `started ${agent.task.title}`, 'start', { k: 'start', task: agent.task.title });
   BUS.dirty();
   return true;
 }
@@ -1344,7 +1983,7 @@ function finishTask(agent) {
   };
   S.finished.unshift(item);
   if (S.finished.length > 30) S.finished.pop();
-  addFeed(agent, `finished ${task.title} · ${fmtDuration(runtime)}`, 'done');
+  addFeed(agent, `finished ${task.title} · ${fmtDuration(runtime)}`, 'done', { k: 'done', task: task.title, sec: runtime });
   agent.task = null;
   agent.state = 'resting';
   agent.idle = null;
@@ -1447,12 +2086,16 @@ function createQuestion(agent, st) {
   };
   agent.question = q;
   agent.state = 'waiting';
-  addFeed(agent, `asks · ${esc(q.text)}`, 'ask');
+  addFeed(agent, `asks · ${esc(q.text)}`, 'ask', { k: 'ask', q: q.text });
   BUS.dirty();
   BUS.chatSync();
 }
 
 function answerQuestion(agent, kind, text) {
+  if (S.live) {
+    BUS.toast(lx('Read-only view — actions are not enabled yet.', '只读视图 — 暂未开放操作。'));
+    return false;
+  }
   if (!agent || !agent.question) return false;
   const active = typeof document !== 'undefined' ? document.activeElement : null;
   if (active && active.classList && active.classList.contains('reply-input')) active.blur();
@@ -1475,9 +2118,9 @@ function answerQuestion(agent, kind, text) {
   agent.question = null;
   agent.state = 'working';
   if (agent.task) agent.task.answered = input;
-  addFeed(agent, result, kind === 'skip' ? 'skip' : 'answer');
+  addFeed(agent, result, kind === 'skip' ? 'skip' : 'answer', { k: 'result', result });
   BUS.resolveAction('q:' + q.id, result);
-  BUS.toast(result);
+  BUS.toast(resultText(result));
   BUS.dirty();
   BUS.chatSync();
   if (agent.task) completeStep(agent);
@@ -1496,7 +2139,7 @@ function maybeStuck(agent) {
     id: newId('s'), reason: s.reason, fix: s.fix, since: S.now,
     until: S.now + rand(150, 240) * 1000, fixing: false, fixerId: null,
   };
-  addFeed(agent, `stuck · ${esc(s.reason)}`, 'stuck');
+  addFeed(agent, `stuck · ${esc(s.reason)}`, 'stuck', { k: 'stuck', reason: s.reason });
   BUS.dirty();
   BUS.chatSync();
   return true;
@@ -1510,9 +2153,9 @@ function recoverStuck(agent, byFixer, fixer) {
   agent.state = 'working';
   agent.reaction = { type: 'approve', t: 0, dur: 2.2 };
   if (agent.task) { agent.task.steps[agent.task.idx].t = 0; }
-  addFeed(agent, byFixer ? `repaired by ${fixer ? fixer.name : 'Ops'} · ${esc(reason)}` : 'recovered on retry', 'fix');
+  addFeed(agent, byFixer ? `repaired by ${fixer ? fixer.name : 'Ops'} · ${esc(reason)}` : 'recovered on retry', 'fix', byFixer ? { k: 'repaired', fixer: fixer ? fixer.name : null, reason } : { k: 'recovered' });
   BUS.resolveAction('fix:' + agent.id + ':' + stuckId, byFixer ? 'Fixed · back to work' : 'Recovered on retry');
-  BUS.toast(`${agent.name} ${byFixer ? 'repaired · back to work' : 'recovered on retry'}`);
+  BUS.toast(isZh() ? `${agent.name} ${byFixer ? '已修复 · 继续工作' : '重试后恢复'}` : `${agent.name} ${byFixer ? 'repaired · back to work' : 'recovered on retry'}`);
   BUS.dirty();
   BUS.chatSync();
 }
@@ -1526,11 +2169,15 @@ function pickFixer(exclude) {
 }
 
 function requestFix(agent) {
+  if (S.live) {
+    BUS.toast(lx('Read-only view — actions are not enabled yet.', '只读视图 — 暂未开放操作。'));
+    return false;
+  }
   if (!agent || !agent.stuck) return false;
   if (agent.stuck.fixing) return true;
   const fixer = pickFixer(agent);
   if (!fixer) {
-    BUS.toast('Ops is tied up — retrying in a moment');
+    BUS.toast(isZh() ? '运维正忙 — 稍后自动重试' : 'Ops is tied up — retrying in a moment');
     return false;
   }
   agent.stuck.fixing = true;
@@ -1540,8 +2187,8 @@ function requestFix(agent) {
     kind: 'fix', targetAgentId: agent.id, destFloor: agent.atFloor,
     destPoint: { x: agent.pos.x + 8, y: agent.pos.y + 4 },
   });
-  addFeed(agent, `fixer dispatched · ${fixer.name} en route`, 'dispatch');
-  BUS.toast(`${fixer.name} is heading to ${agent.name}`);
+  addFeed(agent, `fixer dispatched · ${fixer.name} en route`, 'dispatch', { k: 'dispatch', fixer: fixer.name });
+  BUS.toast(isZh() ? `${fixer.name} 正在前往 ${agent.name}` : `${fixer.name} is heading to ${agent.name}`);
   BUS.resolveAction('fix:' + agent.id + ':' + agent.stuck.id, `${fixer.name} en route`);
   BUS.dirty();
   return true;
@@ -1579,7 +2226,7 @@ function startErrand(agent) {
   const spots = S.floors[destFloor].spots;
   const destPoint = chance(0.5) ? spots.think : { x: rand(30, 120), y: rand(36, 56) };
   const ok = startTrip(agent, { kind: 'errand', destFloor, destPoint });
-  if (ok) addFeed(agent, `heads up to ${S.floors[destFloor].name}`, 'trip');
+  if (ok) addFeed(agent, `heads up to ${S.floors[destFloor].name}`, 'trip', { k: 'trip', floor: destFloor });
   return ok;
 }
 
@@ -1601,11 +2248,11 @@ function updateTrip(agent, dt) {
     if (moveToward(agent, tr.destPoint, dt, 24)) {
       if (tr.kind === 'fix') {
         tr.phase = 'repair'; tr.timer = 3.2;
-        addFeed(agent, `repairing ${esc((agentById(tr.targetAgentId) || {}).name || 'the agent')}`, 'fix');
+        addFeed(agent, `repairing ${esc((agentById(tr.targetAgentId) || {}).name || 'the agent')}`, 'fix', { k: 'repairing', target: (agentById(tr.targetAgentId) || {}).name || (isZh() ? '该智能体' : 'the agent') });
         BUS.dirty();
       } else {
         tr.phase = 'dwell'; tr.timer = rand(3.5, 6);
-        agent.bubble = { text: `syncing with ${S.floors[tr.destFloor].name}`, until: S.now + 3200 };
+        agent.bubble = { text: isZh() ? `正在与${S.floors[tr.destFloor].id ? FLOOR_ZH[S.floors[tr.destFloor].id] : S.floors[tr.destFloor].name}同步` : `syncing with ${S.floors[tr.destFloor].name}`, until: S.now + 3200 };
       }
     }
     return;
@@ -1898,22 +2545,22 @@ function seedFinished() {
 
 function seedFeed() {
   const entries = [
-    { name: 'Vesper', text: 'exported 4 stills · 2 sizes', mins: 4, kind: 'done' },
-    { name: 'Wren', text: 'map scan complete · 18 sources', mins: 9, kind: 'done' },
-    { name: 'Ada', text: 'CI is green again · 38 checks', mins: 14, kind: 'done' },
-    { name: 'Sable', text: 'cleared 12 tickets from the queue', mins: 21, kind: 'done' },
-    { name: 'Pip', text: 'started Podcast edit — Ep. 38', mins: 27, kind: 'start' },
-    { name: 'Iris', text: 'locked the daily plan · 6 floors', mins: 35, kind: 'routine' },
-    { name: 'Juno', text: 'finished Competitor teardown — Northwind', mins: 61, kind: 'done' },
-    { name: 'Mica', text: 'logged 23 parcels at the dock', mins: 88, kind: 'done' },
-    { name: 'Fig', text: 'started color passes for key art', mins: 96, kind: 'start' },
+    { name: 'Vesper', text: 'exported 4 stills · 2 sizes', zh: '导出了 4 张静帧 · 2 种尺寸', mins: 4, kind: 'done' },
+    { name: 'Wren', text: 'map scan complete · 18 sources', zh: '地图扫描完成 · 18 个来源', mins: 9, kind: 'done' },
+    { name: 'Ada', text: 'CI is green again · 38 checks', zh: 'CI 恢复通过 · 38 项检查', mins: 14, kind: 'done' },
+    { name: 'Sable', text: 'cleared 12 tickets from the queue', zh: '清理了队列中的 12 个工单', mins: 21, kind: 'done' },
+    { name: 'Pip', text: 'started Podcast edit — Ep. 38', zh: '开始《播客剪辑 — 第 38 期》', mins: 27, kind: 'start' },
+    { name: 'Iris', text: 'locked the daily plan · 6 floors', zh: '锁定每日计划 · 6 层', mins: 35, kind: 'routine' },
+    { name: 'Juno', text: 'finished Competitor teardown — Northwind', zh: '完成《竞品拆解 — Northwind》', mins: 61, kind: 'done' },
+    { name: 'Mica', text: 'logged 23 parcels at the dock', zh: '在码头记录 23 个包裹', mins: 88, kind: 'done' },
+    { name: 'Fig', text: 'started color passes for key art', zh: '开始主视觉调色', mins: 96, kind: 'start' },
   ];
   for (const e of entries) {
     const a = S.agents.find(x => x.name === e.name);
     if (!a) continue;
     const item = {
       id: newId('f'), at: S.now - e.mins * 60000, agentId: a.id, agentName: a.name,
-      floor: a.floor, text: `${e.name} ${e.text}`, kind: e.kind,
+      floor: a.floor, text: `${e.name} ${e.text}`, zh: e.zh, kind: e.kind,
     };
     S.feed.push(item);
     a.recent.unshift(item);
@@ -1922,10 +2569,10 @@ function seedFeed() {
 }
 
 /* ─── feed ────────────────────────────────────────────────── */
-function addFeed(agent, text, kind = 'info') {
+function addFeed(agent, text, kind = 'info', meta = null) {
   const item = {
     id: newId('f'), at: S.now, agentId: agent.id, agentName: agent.name,
-    floor: agent.floor, text: agent.name + ' ' + text, kind,
+    floor: agent.floor, text: agent.name + ' ' + text, rawBody: text, meta, kind,
   };
   S.feed.unshift(item);
   if (S.feed.length > 90) S.feed.pop();
@@ -1999,30 +2646,38 @@ function runRoutine(r, manual) {
   if (!a) return;
   if (a.state === 'stuck' || a.state === 'waiting' || a.trip) {
     a.queuedTask = r.title;
-    if (manual) BUS.toast(`${a.name} is busy — queued for later`);
+    if (manual) BUS.toast(isZh() ? `${a.name} 正忙 — 已排队` : `${a.name} is busy — queued for later`);
     return;
   }
   if (a.state === 'working' && a.task) {
     a.queuedTask = r.title;
-    if (manual) BUS.toast(`Queued for ${a.name}`);
+    if (manual) BUS.toast(isZh() ? `已为 ${a.name} 排队` : `Queued for ${a.name}`);
   } else {
     startTask(a, r.title);
-    if (manual) BUS.toast(`${r.name} started · ${a.name}`);
-    else addFeed(a, `routine · ${r.name}`, 'routine');
+    if (manual) BUS.toast(isZh() ? `${tr(r.name)} 已启动 · ${a.name}` : `${r.name} started · ${a.name}`);
+    else addFeed(a, `routine · ${r.name}`, 'routine', { k: 'routine', name: r.name });
   }
   BUS.dirty();
 }
 
 function toggleRoutine(id) {
+  if (S.live) {
+    BUS.toast(lx('Read-only view — actions are not enabled yet.', '只读视图 — 暂未开放操作。'));
+    return;
+  }
   const r = S.routines.find(x => x.id === id);
   if (!r) return;
   r.enabled = !r.enabled;
   if (r.enabled) r.nextRun = nextRoutineTime(r, S.now + 500);
-  BUS.toast(`${r.name} ${r.enabled ? 'on' : 'paused'}`);
+  BUS.toast(isZh() ? `${tr(r.name)} ${r.enabled ? '已开启' : '已暂停'}` : `${r.name} ${r.enabled ? 'on' : 'paused'}`);
   BUS.dirty();
 }
 
 function runRoutineNow(id) {
+  if (S.live) {
+    BUS.toast(lx('Read-only view — actions are not enabled yet.', '只读视图 — 暂未开放操作。'));
+    return;
+  }
   const r = S.routines.find(x => x.id === id);
   if (r) runRoutine(r, true);
 }
@@ -2053,6 +2708,10 @@ function updateFx(dt) {
 /* ─── master update ───────────────────────────────────────── */
 function updateSim(dt) {
   S.now = Date.now();
+  if (S.live) {
+    updateFx(dt);
+    return;
+  }
   const ds = dayStartOf(S.now);
   if (ds !== S.dayStart) resetDay(ds);
 
@@ -2077,7 +2736,7 @@ function resetDay(ds) {
   S.feed = [];
   for (const a of S.agents) { a.tokensToday = 0; a.recent = []; }
   for (const r of S.routines) r.nextRun = nextRoutineTime(r, S.now + 1000);
-  addFeed(S.agents[0], 'new day · towers online', 'routine');
+  addFeed(S.agents[0], 'new day · towers online', 'routine', { k: 'newday' });
   BUS.dirty();
 }
 
@@ -2957,7 +3616,7 @@ function drawWallDecor(i, bz, p, t, fc) {
   }
   // floor number on back wall
   const q = P(PLATE_W - 20, 0.7, bz + 24);
-  cx.font = '600 8px Sora, Inter, sans-serif';
+  cx.font = '600 8px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   cx.fillStyle = rgba(p.night ? '#dbe9ff' : '#5a564d', 0.55);
   cx.textAlign = 'right';
   cx.fillText(`0${i + 1}`, q[0] - 6, q[1]);
@@ -2996,10 +3655,10 @@ function drawFleetWall(x0, x1, z0, z1, p, t, fc) {
     wDot(x, z, 1.5, c, pulse);
   }
   const q = P(x0 + x1 - x0, 0.7, z0 + 3);
-  cx.font = '600 6.5px JetBrains Mono, monospace';
+  cx.font = '600 6.5px JetBrains Mono, "PingFang SC", monospace';
   cx.fillStyle = 'rgba(170,210,240,.55)';
   cx.textAlign = 'right';
-  cx.fillText(`${S.agents.length} ONLINE`, q[0] - 5, q[1] + 3);
+  cx.fillText(lx(`${S.agents.length} ONLINE`, `${S.agents.length} 在线`), q[0] - 5, q[1] + 3);
   cx.textAlign = 'left';
 }
 
@@ -3093,13 +3752,13 @@ function drawKpiWall(x0, x1, z0, z1, p, t, fc) {
   }
   const spend = totalSpend();
   const q = P(x0 + 5, 0.72, z1 - 4);
-  cx.font = '600 7px JetBrains Mono, monospace';
+  cx.font = '600 7px JetBrains Mono, "PingFang SC", monospace';
   cx.fillStyle = rgba(p.night ? '#cfe6ff' : '#e8f2ff', 0.9);
   cx.fillText(`$${spend.toFixed(1)} / ${CONFIG.budget}`, q[0], q[1]);
   const q2 = P(x1 - 4, 0.72, z1 - 4);
   cx.textAlign = 'right';
   cx.fillStyle = 'rgba(150,220,200,.8)';
-  cx.fillText('LIVE', q2[0], q2[1]);
+  cx.fillText(isZh() ? '实时' : 'LIVE', q2[0], q2[1]);
   cx.textAlign = 'left';
 }
 
@@ -3187,8 +3846,8 @@ function drawLed(i, bz, p, fc, t) {
 function drawFloorSign(i, z0, bz, p, fc) {
   const f = S.floors[i];
   const q = P(CUT + 5, PLATE_D, z0 + SLAB * 0.5);
-  const label = `0${i + 1}  ${f.name.toUpperCase()}`;
-  cx.font = '600 8.5px Sora, Inter, sans-serif';
+  const label = lx(`0${i + 1}  ${f.name.toUpperCase()}`, `0${i + 1}  ${floorName(i)}`);
+  cx.font = '600 8.5px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   const tw = cx.measureText(label).width;
   const w = tw + 22, h = 13;
   const x = q[0] - 2, y = q[1] - h / 2;
@@ -3550,9 +4209,9 @@ function drawPodcastBooth(x, y, bz, p, fc, t) {
   cx.fillStyle = '#2a1010'; cx.fill();
   cx.strokeStyle = 'rgba(255,90,90,.8)'; cx.lineWidth = 0.8; cx.stroke();
   cx.fillStyle = '#ff8a8a';
-  cx.font = '600 7px Sora, Inter, sans-serif';
+  cx.font = '600 7px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   cx.textAlign = 'center';
-  cx.fillText('ON AIR', sign[0], sign[1] + 2.4);
+  cx.fillText(isZh() ? '直播中' : 'ON AIR', sign[0], sign[1] + 2.4);
   cx.textAlign = 'left';
   cx.globalAlpha = baseA;
   if (p.night) glow(sign[0], sign[1], 34, 'red', 0.16 * blink);
@@ -3675,7 +4334,7 @@ function agentAlpha(a) {
   if (S.search.trim()) {
     const q = S.search.trim().toLowerCase();
     const f = S.floors[a.floor];
-    const hay = `${a.name} ${a.job} ${f.name} ${modelOf(a).name} ${a.modelKey}`.toLowerCase();
+    const hay = `${a.name} ${a.job} ${jobName(a)} ${f.name} ${floorName(a.floor)} ${modelLabel(a)} ${a.modelKey}`.toLowerCase();
     if (!hay.includes(q)) al = 0.16;
   }
   if (S.filter) {
@@ -3855,7 +4514,7 @@ function drawMarker(x, y, ch, color, t) {
   cx.fillStyle = rgba(color, 0.95);
   cx.fill();
   cx.fillStyle = '#fff';
-  cx.font = '700 9px Sora, Inter, sans-serif';
+  cx.font = '700 9px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   cx.textAlign = 'center';
   cx.textBaseline = 'middle';
   cx.fillText(ch, x, y + 0.5);
@@ -3882,9 +4541,9 @@ function drawIdleGlyph(a, x, y, s, t, p) {
     }
   } else if (idle.type === 'nap') {
     cx.fillStyle = p.night ? 'rgba(190,214,240,.7)' : 'rgba(90,105,125,.6)';
-    cx.font = '600 8px Sora, Inter, sans-serif';
+    cx.font = '600 8px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
     cx.fillText('z', x + 2, y - 3);
-    cx.font = '600 6px Sora, Inter, sans-serif';
+    cx.font = '600 6px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
     cx.fillText('z', x + 7, y - 9);
   } else if (idle.type === 'plant') {
     cx.fillStyle = p.night ? 'rgba(120,210,180,.6)' : 'rgba(80,150,120,.6)';
@@ -3935,7 +4594,7 @@ function drawBubble(x, y, text, accent, p, alpha) {
   const maxW = 150;
   cx.save();
   cx.globalAlpha = cx.globalAlpha * alpha;
-  cx.font = '500 10.5px Inter, sans-serif';
+  cx.font = '500 10.5px Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   const words = String(text).split(/\s+/);
   const lines = [];
   let line = '';
@@ -3970,13 +4629,12 @@ function drawBubble(x, y, text, accent, p, alpha) {
 }
 
 function drawNameTag(a, x, y, s, p, t) {
-  const f = S.floors[a.floor];
-  const line = `${a.name} · ${f.name}`;
-  const sub = `${STATUS[a.state].label}${a.task ? ' · ' + a.task.title : ''}`;
+  const line = `${a.name} · ${floorName(a.floor)}`;
+  const sub = `${statusName(a.state)}${a.task ? ' · ' + tr(a.task.title) : ''}`;
   cx.save();
-  cx.font = '600 10px Sora, Inter, sans-serif';
+  cx.font = '600 10px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   const w1 = cx.measureText(line).width;
-  cx.font = '400 8.5px Inter, sans-serif';
+  cx.font = '400 8.5px Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   let subText = sub;
   const w2 = cx.measureText(subText).width;
   const w = Math.min(212, Math.max(78, Math.max(w1, w2) + 20));
@@ -3991,9 +4649,9 @@ function drawNameTag(a, x, y, s, p, t) {
   cx.lineWidth = 1;
   cx.stroke();
   cx.fillStyle = '#eef3fb';
-  cx.font = '600 10px Sora, Inter, sans-serif';
+  cx.font = '600 10px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   cx.fillText(line, bx + 7, by + 10.5);
-  cx.font = '400 8.5px Inter, sans-serif';
+  cx.font = '400 8.5px Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   cx.fillStyle = rgba(STATUS[a.state].color, 0.95);
   cx.fillText(subText, bx + 7, by + 19);
   cx.restore();
@@ -4182,8 +4840,8 @@ function drawOverlays(p, t) {
     const i = S.hover.floor;
     const f = S.floors[i];
     const counts = agentsOn(i).reduce((m, a) => { m[a.state] = (m[a.state] || 0) + 1; return m; }, {});
-    const label = `${f.name} · ${f.agents.length} agents${counts.waiting ? ' · ' + counts.waiting + ' waiting' : ''}${counts.stuck ? ' · ' + counts.stuck + ' stuck' : ''}`;
-    cx.font = '500 10.5px Inter, sans-serif';
+    const label = lx(`${f.name} · ${f.agents.length} agents${counts.waiting ? ' · ' + counts.waiting + ' waiting' : ''}${counts.stuck ? ' · ' + counts.stuck + ' stuck' : ''}`, `${floorName(i)} · ${f.agents.length} 个智能体${counts.waiting ? ' · ' + counts.waiting + ' 待处理' : ''}${counts.stuck ? ' · ' + counts.stuck + ' 卡住' : ''}`);
+    cx.font = '500 10.5px Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
     const w = cx.measureText(label).width + 20;
     const x = clamp(SC.w / 2 - w / 2, 12, SC.w - w - 12);
     const y = SC.h - 30;
@@ -4198,6 +4856,278 @@ function drawOverlays(p, t) {
     cx.fillText(label, x + w / 2, y + 14);
     cx.textAlign = 'left';
   }
+}
+
+
+/* ── src/40-live.js ───────────────────────────────────────────── */
+/* ─────────────────────────────────────────────────────────────
+   Live layer — read-only snapshots from the Tower Bridge
+   ───────────────────────────────────────────────────────────── */
+
+function initLiveWorld() {
+  S.live = true;
+  S.liveReady = false;
+  S.liveError = null;
+  S.liveUpdatedAt = 0;
+  S.liveSources = [];
+  S.liveSpend = null;
+  S.liveSnapshot = null;
+  S.now = Date.now();
+  S.dayStart = dayStartOf(S.now);
+  S.floors = CONFIG.departments.map((d, i) => ({
+    ...d, index: i, agents: [], spots: FLOOR_SPOTS[d.id],
+  }));
+  S.agents = [];
+  S.feed = [];
+  S.finished = [];
+  S.routines = [];
+  S.view = { floor: null, agentId: null };
+  S.replyOpen = null;
+}
+
+function liveFloorIndex(id) {
+  const i = S.floors.findIndex(f => f.id === id);
+  return i >= 0 ? i : 0;
+}
+
+function liveTaskFor(agent, tasks) {
+  const list = tasks.filter(t => t.agentId === agent.id);
+  const active = list.find(t => t.state === 'running' || t.state === 'failed');
+  if (!active) return null;
+  const steps = (active.steps || []).map(st => ({
+    kind: 'think',
+    label: st.label || active.state,
+    spot: agent.seat,
+    dur: 1,
+    t: 1,
+    arrived: true,
+    asked: false,
+  }));
+  if (!steps.length) {
+    steps.push({ kind: 'think', label: active.state || 'working', spot: agent.seat, dur: 1, t: 1, arrived: true, asked: false });
+  }
+  const rawIdx = Number.isInteger(active.idx) ? active.idx : steps.length - 1;
+  return {
+    id: active.id,
+    title: active.title || 'Live task',
+    startedAt: active.startedAt || S.now,
+    tokens: active.tokens || 0,
+    cost: active.cost || 0,
+    steps,
+    idx: Math.max(0, Math.min(steps.length - 1, rawIdx)),
+    answered: active.input || '',
+  };
+}
+
+function liveQuestionFor(agent, questions) {
+  const q = questions.find(item => item.agentId === agent.id && item.state === 'open');
+  if (!q) return null;
+  return {
+    id: q.id,
+    text: q.body ? `${q.title} — ${q.body}` : q.title,
+    approve: '',
+    skip: '',
+    replies: q.options || [],
+    askedAt: q.createdAt || S.now,
+    floor: agent.floor,
+    agentId: agent.id,
+  };
+}
+
+function liveEventItem(event) {
+  const floorIdx = event.floor ? S.floors.findIndex(f => f.id === event.floor) : -1;
+  return {
+    id: event.id,
+    at: event.at || S.now,
+    agentId: event.agentId || null,
+    agentName: event.agentName || '',
+    floor: floorIdx >= 0 ? floorIdx : null,
+    text: event.text || '',
+    rawBody: event.text || '',
+    meta: null,
+    kind: event.kind || 'info',
+  };
+}
+
+function applyLiveSnapshot(snap) {
+  if (!snap || !Array.isArray(snap.agents)) return;
+  const previousAgent = S.view.agentId;
+  const previousFloor = S.view.floor;
+  const wasReady = S.liveReady;
+
+  S.liveSnapshot = snap;
+  S.liveSources = Array.isArray(snap.sources) ? snap.sources : [];
+  S.liveSpend = snap.spend || null;
+  S.liveError = null;
+  S.liveUpdatedAt = Date.now();
+  S.now = Date.now();
+  S.replyOpen = null;
+
+  S.floors = CONFIG.departments.map((d, i) => ({
+    ...d, index: i, agents: [], spots: FLOOR_SPOTS[d.id],
+  }));
+  S.agents = [];
+
+  const tasks = Array.isArray(snap.tasks) ? snap.tasks : [];
+  const questions = Array.isArray(snap.questions) ? snap.questions : [];
+
+  snap.agents.forEach((ra, idx) => {
+    const floor = liveFloorIndex(ra.floor);
+    const f = S.floors[floor];
+    const slot = f.agents.length;
+    const xs = f.id === 'hq' ? DESK_X.hq : DESK_X.default;
+    const deskX = xs[slot % xs.length];
+    const agent = {
+      id: ra.id,
+      source: ra.source,
+      name: ra.name || ra.id,
+      job: ra.role || 'agent',
+      floor,
+      atFloor: floor,
+      modelKey: 'pro',
+      modelName: ra.modelName || ra.role || 'Live',
+      modelShort: ra.modelShort || 'live',
+      accent: ra.accent || f.accent,
+      isFixer: false,
+      deskX,
+      seat: { x: deskX + 10, y: SPOT_Y },
+      pos: { x: deskX + 10, y: SPOT_Y },
+      state: ra.status || 'resting',
+      task: null,
+      question: null,
+      stuck: null,
+      trip: null,
+      idle: null,
+      reaction: null,
+      bubble: null,
+      queuedTask: null,
+      tokensToday: ra.tokens || 0,
+      liveCost: ra.cost || 0,
+      walkPhase: rand(0, 6),
+      blinkAt: S.now + rand(2000, 6000),
+      blinking: 0,
+      fidget: rand(0, 100),
+      lastFeedAt: 0,
+      recent: [],
+      startIndex: idx,
+    };
+
+    const task = liveTaskFor(agent, tasks);
+    if (task) agent.task = task;
+
+    const question = liveQuestionFor(agent, questions);
+    if (question) {
+      agent.question = question;
+      agent.state = 'waiting';
+    }
+
+    if (ra.status === 'stuck') {
+      agent.state = 'stuck';
+      agent.stuck = {
+        id: 'live-' + ra.id,
+        reason: ra.stuckReason || lx('Agent needs attention', '智能体需要关注'),
+        fix: ra.stuckFix || lx('Inspect the source', '检查数据源'),
+        since: ra.stuckSince || S.now,
+        fixing: false,
+      };
+    }
+
+    const recent = (snap.events || []).filter(e => e.agentId === agent.id).slice(0, 8).map(liveEventItem);
+    agent.recent = recent;
+    f.agents.push(agent);
+    S.agents.push(agent);
+  });
+
+  S.finished = (snap.finished || []).map(item => ({
+    id: item.id,
+    agentId: item.agentId,
+    agentName: item.agentName || (agentById(item.agentId)?.name || ''),
+    floor: liveFloorIndex(item.floor),
+    title: item.title || 'task',
+    output: item.output || '',
+    runtime: item.runtime || 0,
+    cost: item.cost || 0,
+    tokens: item.tokens || 0,
+    input: item.input || '—',
+    at: item.at || S.now,
+  }));
+
+  S.routines = (snap.routines || []).map(r => {
+    const a = agentById(r.agentId);
+    return {
+      id: r.id,
+      name: r.name || r.id,
+      agentName: a ? a.name : (r.agentId || '—'),
+      agentId: r.agentId || null,
+      cadence: 'cron',
+      cronText: r.cronText || lx('event', '事件'),
+      every: r.cronText || '',
+      title: r.name || r.id,
+      enabled: !r.paused,
+      nextRun: r.nextAt || 0,
+    };
+  });
+
+  S.feed = (snap.events || []).map(liveEventItem).sort((a, b) => b.at - a.at).slice(0, 90);
+
+  if (previousAgent) {
+    const a = agentById(previousAgent);
+    if (a) {
+      S.view.agentId = a.id;
+      S.view.floor = a.floor;
+    } else {
+      S.view.agentId = null;
+      S.view.floor = previousFloor != null && S.floors[previousFloor] ? previousFloor : null;
+    }
+  } else {
+    S.view.agentId = null;
+    S.view.floor = previousFloor != null && S.floors[previousFloor] ? previousFloor : null;
+  }
+
+  S.liveReady = true;
+  if (!wasReady) {
+    computeFit();
+    applyCameraTarget(true);
+  }
+  renderUI(true);
+  updateClock();
+  if (S.chat.open) {
+    updateChatChrome();
+    renderChatFull();
+  }
+}
+
+async function refreshLive() {
+  try {
+    const res = await fetch('/api/tower/snapshot', { cache: 'no-store' });
+    if (!res.ok) throw new Error('snapshot ' + res.status);
+    const snap = await res.json();
+    applyLiveSnapshot(snap);
+  } catch (_) {
+    const first = !S.liveError;
+    S.liveError = 'offline';
+    S.liveUpdatedAt = Date.now();
+    renderUI(true);
+    updateClock();
+    if (first && typeof BUS.toast === 'function') BUS.toast(t('Bridge offline'));
+  }
+}
+
+function startLive() {
+  refreshLive();
+  if (S.liveTimer) clearInterval(S.liveTimer);
+  S.liveTimer = setInterval(refreshLive, 5000);
+  if (typeof EventSource !== 'undefined') {
+    try {
+      const es = new EventSource('/api/tower/stream');
+      es.onmessage = event => {
+        try { applyLiveSnapshot(JSON.parse(event.data)); } catch (_) {}
+      };
+      es.onerror = () => { /* polling remains the fallback */ };
+      S.liveES = es;
+    } catch (_) {}
+  }
+  window.addEventListener('online', refreshLive);
 }
 
 
@@ -4242,12 +5172,15 @@ function setHTML(el, html) {
 function initUI() {
   uiReady = true;
   S.theme = document.documentElement.dataset.theme || 'light';
+  applyStaticLang();
   const handleEl = $('.handle');
   if (handleEl) handleEl.textContent = CONFIG.handle;
   const av = $('.avatar');
   if (av) av.textContent = CONFIG.handle.replace('@', '').charAt(0).toUpperCase();
 
   $('#btn-theme').addEventListener('click', () => toggleTheme());
+  const langBtn = $('#btn-lang');
+  if (langBtn) langBtn.addEventListener('click', () => switchLang());
   $('#btn-help').addEventListener('click', () => toggleShortcuts(true));
   $('#btn-ask').addEventListener('click', () => toggleChat());
   $('#btn-building').addEventListener('click', () => selectFloor(null));
@@ -4273,7 +5206,7 @@ function initUI() {
   chatInput.addEventListener('input', () => {
     if (S.chat.replyTo) {
       const a = agentById(S.chat.replyTo.agentId);
-      chatInput.placeholder = a ? `Reply to ${a.name}…` : 'Write a reply…';
+      chatInput.placeholder = a ? lx(`Reply to ${a.name}…`, `回复 ${a.name}…`) : t('Write a reply…');
     }
   });
 
@@ -4312,10 +5245,11 @@ function initUI() {
 
 function updateClock() {
   const now = new Date();
-  const t = fmtClock(now);
-  const d = `${fmtDate(now)} · ${S.agents.length} agents`;
+  const clock = fmtClock(now);
+  const suffix = S.live ? ` · ${S.liveError ? t('Bridge offline') : t('live')}` : '';
+  const d = `${fmtDate(now)} · ${S.agents.length} ${t('agents')}${suffix}`;
   const ct = $('#clock-time'), cd = $('#clock-date');
-  if (ct && ct.textContent !== t) ct.textContent = t;
+  if (ct && ct.textContent !== clock) ct.textContent = clock;
   if (cd && cd.textContent !== d) cd.textContent = d;
 }
 
@@ -4326,7 +5260,7 @@ function setTheme(theme, announce) {
   S.theme = theme;
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem('gbt-theme', theme); } catch (_) {}
-  if (announce) toast(theme === 'dark' ? 'Night lights on' : 'Daylight on');
+  if (announce) toast(theme === 'dark' ? lx('Night lights on', '夜间灯光已开') : lx('Daylight on', '日间模式已开'));
 }
 
 /* ─── selection ───────────────────────────────────────────── */
@@ -4381,23 +5315,23 @@ function renderKpis() {
   const spend = totalSpend();
   const f = S.filter;
   const html = `
-    <button class="kpi" data-filter="working" data-active="${f === 'working'}" title="Filter working agents">
-      <i class="dot working"></i><b>${c.working}</b><span>working</span>
+    <button class="kpi" data-filter="working" data-active="${f === 'working'}" title="${t('Filter working agents')}">
+      <i class="dot working"></i><b>${c.working}</b><span>${t('working')}</span>
     </button>
-    <button class="kpi" data-filter="waiting" data-active="${f === 'waiting'}" title="Filter waiting agents">
-      <i class="dot waiting"></i><b>${c.waiting}</b><span>waiting</span>
+    <button class="kpi" data-filter="waiting" data-active="${f === 'waiting'}" title="${t('Filter waiting agents')}">
+      <i class="dot waiting"></i><b>${c.waiting}</b><span>${t('waiting')}</span>
     </button>
-    <button class="kpi" data-filter="stuck" data-active="${f === 'stuck'}" title="Filter stuck agents">
-      <i class="dot stuck"></i><b>${c.stuck}</b><span>stuck</span>
+    <button class="kpi" data-filter="stuck" data-active="${f === 'stuck'}" title="${t('Filter stuck agents')}">
+      <i class="dot stuck"></i><b>${c.stuck}</b><span>${t('stuck')}</span>
     </button>
-    <button class="kpi" data-filter="resting" data-active="${f === 'resting'}" title="Filter resting agents">
-      <i class="dot resting"></i><b>${c.resting}</b><span>resting</span>
+    <button class="kpi" data-filter="resting" data-active="${f === 'resting'}" title="${t('Filter resting agents')}">
+      <i class="dot resting"></i><b>${c.resting}</b><span>${t('resting')}</span>
     </button>
-    <button class="kpi spend" data-filter="spend" data-active="${f === 'spend'}" title="Focus the biggest spenders">
-      <span class="spend-ico">$</span><b>${fmtMoney(spend)}</b><span>today</span>
+    <button class="kpi spend" data-filter="spend" data-active="${f === 'spend'}" title="${t('Focus the biggest spenders')}">
+      <span class="spend-ico">$</span><b>${fmtMoney(spend)}</b><span>${t('today')}</span>
     </button>`;
   setHTML($('#kpis'), html);
-  setHTML($('#mobile-live'), `<span title="Working"><i class="dot working"></i>${c.working}</span><span title="Waiting on you"><i class="dot waiting"></i>${c.waiting}</span><span title="Stuck"><i class="dot stuck"></i>${c.stuck}</span>`);
+  setHTML($('#mobile-live'), `<span title="${t('working')}"><i class="dot working"></i>${c.working}</span><span title="${t('waiting')}"><i class="dot waiting"></i>${c.waiting}</span><span title="${t('stuck')}"><i class="dot stuck"></i>${c.stuck}</span>`);
 }
 
 function renderFloors() {
@@ -4407,14 +5341,14 @@ function renderFloors() {
     list.forEach(a => co[a.state]++);
     const active = S.view.floor === f.index ? 'active' : '';
     const alerts = [
-      co.waiting ? `<span class="mini-alert wait">${co.waiting}Q</span>` : '',
-      co.stuck ? `<span class="mini-alert stuck">${co.stuck}!</span>` : '',
+      co.waiting ? `<span class="mini-alert wait">${co.waiting}${lx('Q', '待')}</span>` : '',
+      co.stuck ? `<span class="mini-alert stuck">${co.stuck}${lx('!', '卡')}</span>` : '',
     ].join('');
     return `<button class="floor-btn ${active}" data-act="floor" data-floor="${f.index}">
       <span class="floor-rail" style="background:${f.accent}"></span>
       <span class="floor-name">
-        <b>${f.name} <span class="floor-num">0${f.index + 1}</span></b>
-        <span>${co.working} working · ${co.waiting} waiting${co.stuck ? ' · ' + co.stuck + ' stuck' : ''}</span>
+        <b>${floorName(f.index)} <span class="floor-num">0${f.index + 1}</span></b>
+        <span>${co.working} ${t('working')} · ${co.waiting} ${t('waiting')}${co.stuck ? ' · ' + co.stuck + ' ' + t('stuck') : ''}</span>
       </span>
       <span class="floor-count">
         <span class="n">${list.length}</span>
@@ -4426,7 +5360,7 @@ function renderFloors() {
   const activeFloor = S.view.floor != null ? S.floors[S.view.floor] : null;
   const btn = $('#btn-building');
   if (btn) {
-    btn.textContent = activeFloor ? 'Back to tower' : 'Whole tower';
+    btn.textContent = activeFloor ? t('Back to tower') : t('Whole tower');
     btn.disabled = !activeFloor;
     btn.style.opacity = activeFloor ? '1' : '.45';
   }
@@ -4444,7 +5378,7 @@ function renderWaiting() {
   if (!total) {
     setHTML($('#waiting-body'), `<div class="empty-state">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
-      <span>All clear. Every agent is moving.</span>
+      <span>${S.live ? t('Nothing waiting on you.') : t('All clear. Every agent is moving.')}</span>
     </div>`);
     return;
   }
@@ -4456,17 +5390,19 @@ function renderWaiting() {
     parts.push(`<article class="wait-card stuck">
       <div class="wait-head">
         <span class="dot stuck"></span>
-        <span class="who"><b>${esc(a.name)}</b><span>${esc(S.floors[a.floor].name)} · floor 0${a.floor + 1}</span></span>
-        <span class="badge red">${s.fixing ? 'Fixing' : 'Stuck'}</span>
-        <span class="t">${mins}m</span>
+        <span class="who"><b>${esc(a.name)}</b><span>${esc(floorName(a.floor))} · ${lx(`floor 0${a.floor + 1}`, `0${a.floor + 1} 层`)}</span></span>
+        <span class="badge red">${s.fixing ? t('Fixing') : t('Stuck')}</span>
+        <span class="t">${lx(`${mins}m`, `${mins} 分`)}</span>
       </div>
-      <div class="why"><div class="k">Why stuck</div><p>${esc(s.reason)}</p></div>
-      <div class="fix-hint"><b>Fix:</b> ${esc(s.fix)}</div>
+      <div class="why"><div class="k">${t('Why stuck')}</div><p>${esc(tr(s.reason))}</p></div>
+      <div class="fix-hint"><b>${t('Fix:')}</b> ${esc(tr(s.fix))}</div>
       <div class="card-actions">
-        ${s.fixing
-          ? `<button class="btn" disabled><span class="spin"></span>${fixer ? esc(fixer.name) + ' en route' : 'Fixer en route'}</button>`
-          : `<button class="btn danger" data-act="fix" data-agent="${a.id}">Fix</button>`}
-        <button class="btn ghost" data-act="open-chat" data-agent="${a.id}">Chat</button>
+        ${S.live
+          ? `<span class="live-note">${t('Read-only')}</span>`
+          : (s.fixing
+            ? `<button class="btn" disabled><span class="spin"></span>${fixer ? esc(fixer.name) + ' ' + t('en route') : t('en route')}</button>`
+            : `<button class="btn danger" data-act="fix" data-agent="${a.id}">${t('Fix')}</button>`)}
+        <button class="btn ghost" data-act="open-chat" data-agent="${a.id}">${t('Chat')}</button>
       </div>
     </article>`);
   }
@@ -4477,51 +5413,58 @@ function renderWaiting() {
     parts.push(`<article class="wait-card q" data-qid="${q.id}">
       <div class="wait-head">
         <span class="dot waiting"></span>
-        <span class="who"><b>${esc(a.name)}</b><span>${esc(S.floors[a.floor].name)} · floor 0${a.floor + 1}</span></span>
-        <span class="badge amber">Waiting</span>
-        <span class="t">${mins < 1 ? 'now' : mins + 'm'}</span>
+        <span class="who"><b>${esc(a.name)}</b><span>${esc(floorName(a.floor))} · ${lx(`floor 0${a.floor + 1}`, `0${a.floor + 1} 层`)}</span></span>
+        <span class="badge amber">${t('Waiting')}</span>
+        <span class="t">${mins < 1 ? t('now') : lx(`${mins}m`, `${mins} 分`)}</span>
       </div>
-      <p class="qtext">${esc(q.text)}</p>
-      <div class="card-actions">
-        <button class="btn primary" data-act="approve" data-agent="${a.id}">Approve</button>
-        <button class="btn" data-act="reply" data-agent="${a.id}" data-q="${q.id}">Reply</button>
-        <button class="btn ghost" data-act="skip" data-agent="${a.id}">Skip</button>
-      </div>
-      ${open ? `<div class="reply-box">
-        <div class="suggestions">
-          ${q.replies.map(r => `<button class="suggestion" data-act="reply-suggest" data-agent="${a.id}" data-text="${escAttr(r)}">${esc(r)}</button>`).join('')}
+      <p class="qtext">${esc(tr(q.text))}</p>
+      ${S.live ? `
+        <div class="live-options">${(q.replies || []).map(r => `<span>${esc(tr(r))}</span>`).join('')}</div>
+        <div class="card-actions">
+          <span class="live-note">${t('Read-only')}</span>
+          <button class="btn ghost" data-act="open-chat" data-agent="${a.id}">${t('Chat')}</button>
+        </div>` : `
+        <div class="card-actions">
+          <button class="btn primary" data-act="approve" data-agent="${a.id}">${t('Approve')}</button>
+          <button class="btn" data-act="reply" data-agent="${a.id}" data-q="${q.id}">${t('Reply')}</button>
+          <button class="btn ghost" data-act="skip" data-agent="${a.id}">${t('Skip')}</button>
         </div>
-        <div class="reply-row">
-          <input class="reply-input" data-agent="${a.id}" placeholder="Write a note…" aria-label="Reply to ${escAttr(a.name)}">
-          <button data-act="reply-send" data-agent="${a.id}" aria-label="Send reply">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
-          </button>
-        </div>
-      </div>` : ''}
+        ${open ? `<div class="reply-box">
+          <div class="suggestions">
+            ${q.replies.map(r => `<button class="suggestion" data-act="reply-suggest" data-agent="${a.id}" data-text="${escAttr(tr(r))}">${esc(tr(r))}</button>`).join('')}
+          </div>
+          <div class="reply-row">
+            <input class="reply-input" data-agent="${a.id}" placeholder="${t('Write a note…')}" aria-label="Reply to ${escAttr(a.name)}">
+            <button data-act="reply-send" data-agent="${a.id}" aria-label="Send reply">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+            </button>
+          </div>
+        </div>` : ''}`}
     </article>`);
   }
   setHTML($('#waiting-body'), parts.join(''));
 }
 
 function routineCadence(r) {
-  if (r.cadence === 'every') return `every ${r.every} min`;
-  if (r.cadence === 'weekly') return `Fri ${r.at}`;
-  return `daily ${r.at}`;
+  if (r.cadence === 'cron') return r.cronText || lx('event', '事件');
+  if (r.cadence === 'every') return lx(`every ${r.every} min`, `每 ${r.every} 分钟`);
+  if (r.cadence === 'weekly') return lx(`Fri ${r.at}`, `周五 ${r.at}`);
+  return lx(`daily ${r.at}`, `每天 ${r.at}`);
 }
 
 function renderRoutines() {
   const enabled = S.routines.filter(r => r.enabled).length;
   const hint = $('#routines-hint');
-  if (hint) hint.textContent = `${enabled}/${S.routines.length} on`;
+  if (hint) hint.textContent = `${enabled}/${S.routines.length} ${t('on')}`;
   const html = S.routines.map(r => {
-    const left = r.nextRun - S.now;
-    const soon = r.enabled && left < 60000;
-    const cd = r.enabled ? fmtCountdown(left) : 'paused';
+    const left = r.nextRun ? r.nextRun - S.now : null;
+    const soon = r.enabled && left != null && left < 60000;
+    const cd = !r.enabled ? t('paused') : left == null ? (r.cronText || lx('event', '事件')) : fmtCountdown(left);
     return `<div class="routine ${r.enabled ? '' : 'off'}">
-      <div class="info"><b>${esc(r.name)}</b><span>${esc(r.agentName)} · ${routineCadence(r)}</span></div>
+      <div class="info"><b>${esc(tr(r.name))}</b><span>${esc(r.agentName)} · ${routineCadence(r)}</span></div>
       <div class="cd ${soon ? 'soon' : ''}">${cd}</div>
-      <button class="switch" role="switch" aria-checked="${r.enabled}" aria-label="${escAttr(r.name)} schedule" data-act="routine-toggle" data-routine="${r.id}"></button>
-      <button class="run-now" data-act="routine-run" data-routine="${r.id}" title="Run now" aria-label="Run ${escAttr(r.name)} now">
+      <button class="switch" role="switch" aria-checked="${r.enabled}" aria-label="${escAttr(r.name)} schedule" data-act="routine-toggle" data-routine="${r.id}" ${S.live ? 'disabled' : ''}></button>
+      <button class="run-now" data-act="routine-run" data-routine="${r.id}" title="${S.live ? t('Read-only') : t('Run now')}" aria-label="${t('Run now')} ${escAttr(r.name)}" ${S.live ? 'disabled' : ''}>
         <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
       </button>
     </div>`;
@@ -4537,18 +5480,18 @@ function renderFinished() {
     return `<div class="fin-item ${open ? 'open' : ''}">
       <button class="fin-row" data-act="finish-toggle" data-fin="${it.id}" aria-expanded="${open}">
         <span class="tick"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></span>
-        <span class="t"><b>${esc(it.title)}</b><span>${esc(it.agentName)}</span></span>
+        <span class="t"><b>${esc(tr(it.title))}</b><span>${esc(it.agentName)}</span></span>
         <time>${fmtTimeShort(it.at)}</time>
         <span class="chev">›</span>
       </button>
       ${open ? `<div class="fin-detail">
-        <p class="out">${esc(it.output)}</p>
+        <p class="out">${esc(tr(it.output))}</p>
         <div class="fin-grid">
-          <div class="fin-stat"><span>Runtime</span><b>${fmtDuration(it.runtime)}</b></div>
-          <div class="fin-stat"><span>Cost</span><b>${fmtCost(it.cost)}</b></div>
-          <div class="fin-stat"><span>Tokens</span><b>${fmtTokens(it.tokens)}</b></div>
+          <div class="fin-stat"><span>${t('Runtime')}</span><b>${fmtDuration(it.runtime)}</b></div>
+          <div class="fin-stat"><span>${t('Cost')}</span><b>${fmtCost(it.cost)}</b></div>
+          <div class="fin-stat"><span>${t('Tokens')}</span><b>${fmtTokens(it.tokens)}</b></div>
         </div>
-        <p class="fin-input">My input · <b>${esc(it.input)}</b></p>
+        <p class="fin-input">${t('My input')} · <b>${esc(resultText(it.input))}</b></p>
       </div>` : ''}
     </div>`;
   }).join('');
@@ -4572,6 +5515,10 @@ function renderContext() {
 
 function buildingContext() {
   const c = statusCounts();
+  const liveCount = S.liveSources.filter(s => s.state === 'live').length;
+  const liveText = S.live
+    ? (S.liveError ? t('Bridge offline') : lx(`${liveCount}/${S.liveSources.length} sources live`, `${liveCount}/${S.liveSources.length} 数据源在线`))
+    : lx('live', '实时');
   const tiles = S.floors.slice().reverse().map(f => {
     const co = { working: 0, waiting: 0, stuck: 0, resting: 0 };
     f.agents.forEach(a => co[a.state]++);
@@ -4582,24 +5529,24 @@ function buildingContext() {
       co[k] ? `<i style="width:${co[k] / total * 100}%;background:${STATUS[k].color}"></i>` : ''
     ).join('');
     return `<button class="tower-tile" data-act="floor" data-floor="${f.index}">
-      <span class="top"><span class="dot" style="background:${col}"></span><span class="nm">${f.name}</span><span class="fl">0${f.index + 1}</span></span>
-      <span class="bottom">${co.working}w · ${co.waiting}q${co.stuck ? ` · ${co.stuck}!` : ''} · ${co.resting}r</span>
+      <span class="top"><span class="dot" style="background:${col}"></span><span class="nm">${floorName(f.index)}</span><span class="fl">0${f.index + 1}</span></span>
+      <span class="bottom">${lx(`${co.working}w · ${co.waiting}q${co.stuck ? ` · ${co.stuck}!` : ''} · ${co.resting}r`, `${co.working}工 · ${co.waiting}待${co.stuck ? ` · ${co.stuck}卡` : ''} · ${co.resting}休`)}</span>
       <span class="bar">${segs}</span>
     </button>`;
   }).join('');
   return `<div class="ctx-head">
       <div class="tt">
-        <span class="ctx-eyebrow">Command center</span>
-        <span class="ctx-title">Whole tower <span class="dot" style="background:${c.stuck ? 'var(--stuck)' : c.waiting ? 'var(--waiting)' : 'var(--working)'}"></span></span>
-        <span class="ctx-sub">${S.agents.length} agents · ${S.floors.length} floors · live</span>
+        <span class="ctx-eyebrow">${t('Command center')}</span>
+        <span class="ctx-title">${t('Whole tower')} <span class="dot" style="background:${c.stuck ? 'var(--stuck)' : c.waiting ? 'var(--waiting)' : 'var(--working)'}"></span></span>
+        <span class="ctx-sub">${lx(`${S.agents.length} agents · ${S.floors.length} floors · ${liveText}`, `${S.agents.length} 个智能体 · ${S.floors.length} 层 · ${liveText}`)}</span>
       </div>
     </div>
     <div class="tower-grid">${tiles}</div>
     <div class="summary-strip">
-      <span class="it"><span class="dot working"></span>${c.working} working</span>
-      <span class="it"><span class="dot waiting"></span>${c.waiting} waiting</span>
-      <span class="it"><span class="dot stuck"></span>${c.stuck} stuck</span>
-      <span class="it"><span class="dot resting"></span>${c.resting} resting</span>
+      <span class="it"><span class="dot working"></span>${c.working} ${t('working')}</span>
+      <span class="it"><span class="dot waiting"></span>${c.waiting} ${t('waiting')}</span>
+      <span class="it"><span class="dot stuck"></span>${c.stuck} ${t('stuck')}</span>
+      <span class="it"><span class="dot resting"></span>${c.resting} ${t('resting')}</span>
     </div>`;
 }
 
@@ -4610,30 +5557,30 @@ function floorContext(i) {
   f.agents.forEach(a => co[a.state]++);
   const rows = f.agents.map(a => `<button class="team-row" data-act="agent" data-agent="${a.id}">
     <span class="agent-av"></span>
-    <span class="nm"><b>${esc(a.name)}</b><span>${esc(a.job)}</span></span>
-    <span class="st" style="color:${a.state === 'waiting' ? 'var(--waiting)' : a.state === 'stuck' ? 'var(--stuck)' : a.state === 'working' ? 'var(--working)' : 'var(--ink-3)'}">${a.state}</span>
+    <span class="nm"><b>${esc(a.name)}</b><span>${esc(jobName(a))}</span></span>
+    <span class="st" style="color:${a.state === 'waiting' ? 'var(--waiting)' : a.state === 'stuck' ? 'var(--stuck)' : a.state === 'working' ? 'var(--working)' : 'var(--ink-3)'}">${statusName(a.state)}</span>
   </button>`).join('');
   const st = floorStatus(i);
   return `<div class="ctx-head">
       <div class="tt">
-        <span class="ctx-eyebrow">Floor 0${i + 1} · ${STATUS[st].label}</span>
-        <span class="ctx-title"><span class="dot" style="background:${f.accent}"></span>${f.name}</span>
-        <span class="ctx-sub">${f.agents.length} agents · ${co.working} working · ${co.waiting} waiting${co.stuck ? ' · ' + co.stuck + ' stuck' : ''}</span>
+        <span class="ctx-eyebrow">${lx(`Floor 0${i + 1} · ${STATUS[st].label}`, `0${i + 1} 层 · ${statusName(st)}`)}</span>
+        <span class="ctx-title"><span class="dot" style="background:${f.accent}"></span>${floorName(i)}</span>
+        <span class="ctx-sub">${lx(`${f.agents.length} agents · ${co.working} working · ${co.waiting} waiting${co.stuck ? ' · ' + co.stuck + ' stuck' : ''}`, `${f.agents.length} 个智能体 · ${co.working} 工作中 · ${co.waiting} 待处理${co.stuck ? ' · ' + co.stuck + ' 卡住' : ''}`)}</span>
       </div>
-      <button class="ctx-back" data-act="building" aria-label="Back to tower">
+      <button class="ctx-back" data-act="building" aria-label="${t('Back to tower')}">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
     </div>
     <div class="team-list">${rows}</div>
     <div class="ctx-actions" style="margin-top:10px">
-      <button class="btn primary" data-act="open-chat" data-agent="${f.agents[0] ? f.agents[0].id : ''}">Chat with ${f.agents[0] ? esc(f.agents[0].name) : 'the floor'}</button>
-      <button class="btn" data-act="building">Whole tower</button>
+      <button class="btn primary" data-act="open-chat" data-agent="${f.agents[0] ? f.agents[0].id : ''}">${f.agents[0] ? lx(`Chat with ${esc(f.agents[0].name)}`, `和 ${esc(f.agents[0].name)} 聊聊`) : (isZh() ? '楼层聊天' : 'Floor chat')}</button>
+      <button class="btn" data-act="building">${t('Whole tower')}</button>
     </div>`;
 }
 
 function agentContext(a) {
   const f = S.floors[a.floor];
-  const m = modelOf(a);
+  const modelName = modelLabel(a);
   const task = a.task;
   const steps = task ? task.steps : [];
   const idx = task ? task.idx : 0;
@@ -4643,20 +5590,20 @@ function agentContext(a) {
     for (let k = from; k < to; k++) {
       const st = steps[k];
       const cls = k < idx ? 'done' : k === idx ? 'now' : 'next';
-      const label = st.kind === 'ask' && k === idx && a.state === 'waiting' ? 'waiting on you' : st.label;
+      const label = st.kind === 'ask' && k === idx && a.state === 'waiting' ? t('waiting on you') : tr(st.label);
       const icon = k < idx ? '<span class="mk">✓</span>' : k === idx ? '<span class="mk"></span>' : '<span class="mk"></span>';
       stepRows += `<div class="step ${cls}">${icon}<span class="lb">${esc(label)}</span></div>`;
     }
   } else {
-    stepRows = `<div class="step next"><span class="mk"></span><span class="lb">between tasks</span></div>`;
+    stepRows = `<div class="step next"><span class="mk"></span><span class="lb">${t('Between tasks')}</span></div>`;
   }
   const runtime = task ? (S.now - task.startedAt) / 1000 : 0;
-  const taskCost = task ? task.tokens / 1e6 * m.price : 0;
+  const taskCost = task ? (S.live ? (task.cost || 0) : task.tokens / 1e6 * modelOf(a).price) : 0;
   const tokens = task ? task.tokens : 0;
-  const recent = (a.recent || []).slice(0, 3).map(r => `<div class="r"><time>${fmtTimeShort(r.at)}</time><p>${esc(r.text.replace(a.name + ' ', ''))}</p></div>`).join('');
-  const statusChip = `<span class="chip status ${a.state}">${a.state}</span>`;
+  const recent = (a.recent || []).slice(0, 3).map(r => `<div class="r"><time>${fmtTimeShort(r.at)}</time><p>${esc(feedBody(r))}</p></div>`).join('');
+  const statusChip = `<span class="chip status ${a.state}">${statusName(a.state)}</span>`;
   const fixBtn = a.state === 'stuck'
-    ? `<button class="btn danger" data-act="fix" data-agent="${a.id}" style="flex:0 0 auto">Fix</button>`
+    ? `<button class="btn danger" data-act="fix" data-agent="${a.id}" style="flex:0 0 auto">${t('Fix')}</button>`
     : '';
   return `<div class="ctx-agent-head">
       <span class="agent-avatar-lg">
@@ -4665,27 +5612,27 @@ function agentContext(a) {
       </span>
       <div class="nm">
         <b>${esc(a.name)}</b>
-        <span>${esc(a.job)} · ${f.name} · floor 0${a.floor + 1}</span>
-        <div class="chips">${statusChip}<span class="chip">${m.short} model</span><span class="chip">${fmtMoneyShort(agentSpend(a))} today</span></div>
+        <span>${esc(jobName(a))} · ${floorName(a.floor)} · ${lx(`floor 0${a.floor + 1}`, `0${a.floor + 1} 层`)}</span>
+        <div class="chips">${statusChip}<span class="chip" title="${escAttr(modelName)}">${modelShortLabel(a)} ${t('model')}</span><span class="chip">${fmtMoneyShort(agentSpend(a))} ${t('today')}</span></div>
       </div>
-      <button class="ctx-back" data-act="floor" data-floor="${a.floor}" aria-label="Back to floor">
+      <button class="ctx-back" data-act="floor" data-floor="${a.floor}" aria-label="${t('Back to floor')}">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
     </div>
     <div class="task-block">
-      <div class="k">${task ? 'Current task' : 'Status'}</div>
-      <div class="title">${task ? esc(task.title) : (a.state === 'resting' ? 'Resting' : a.state === 'waiting' ? 'Waiting on you' : 'Between tasks')}</div>
+      <div class="k">${task ? t('Current task') : t('Status')}</div>
+      <div class="title">${task ? esc(tr(task.title)) : (a.state === 'resting' ? t('Resting') : a.state === 'waiting' ? t('Waiting on you') : t('Between tasks'))}</div>
       <div class="steps">${stepRows}</div>
     </div>
     <div class="metrics">
-      <div class="metric"><span>Runtime</span><b>${task ? fmtDuration(runtime) : '—'}</b></div>
-      <div class="metric"><span>Task cost</span><b>${fmtCost(taskCost)}</b></div>
-      <div class="metric"><span>Tokens</span><b>${fmtTokens(tokens)}</b></div>
+      <div class="metric"><span>${t('Runtime')}</span><b>${task ? fmtDuration(runtime) : '—'}</b></div>
+      <div class="metric"><span>${t('Task cost')}</span><b>${fmtCost(taskCost)}</b></div>
+      <div class="metric"><span>${t('Tokens')}</span><b>${fmtTokens(tokens)}</b></div>
     </div>
-    <div class="recent">${recent || `<div class="r"><p>No activity yet this session.</p></div>`}</div>
+    <div class="recent">${recent || `<div class="r"><p>${t('No activity yet this session.')}</p></div>`}</div>
     <div class="ctx-actions">
-      <button class="btn primary" data-act="open-chat" data-agent="${a.id}">Open chat</button>
-      <button class="btn" data-act="floor" data-floor="${a.floor}">Floor view</button>
+      <button class="btn primary" data-act="open-chat" data-agent="${a.id}">${t('Open chat')}</button>
+      <button class="btn" data-act="floor" data-floor="${a.floor}">${t('Floor view')}</button>
       ${fixBtn}
     </div>`;
 }
@@ -4695,13 +5642,13 @@ function renderSpend() {
   const total = totalSpend();
   const budget = CONFIG.budget;
   const pct = total / budget * 100;
-  const proj = projectedSpend();
-  const over = proj > budget;
+  const proj = S.live ? total : projectedSpend();
+  const over = S.live ? total > budget : proj > budget;
   const left = Math.max(0, budget - total);
-  const burn = burnNow();
+  const burn = S.live ? 0 : burnNow();
   const rows = [];
   if (S.spendSplit === 'floor') {
-    const list = S.floors.map(f => ({ name: f.name, value: floorSpend(f.index), color: f.accent }));
+    const list = S.floors.map(f => ({ name: floorName(f.index), value: floorSpend(f.index), color: f.accent }));
     list.sort((a, b) => b.value - a.value);
     const max = Math.max(1, ...list.map(x => x.value));
     for (const it of list) {
@@ -4724,24 +5671,25 @@ function renderSpend() {
   }
   const top = S.agents.slice().sort((a, b) => agentBurnPerHour(b) - agentBurnPerHour(a))[0];
   const html = `<div class="spend-top">
-      <div class="spend-total"><span class="lbl">Today · live</span><b>${fmtMoney(total)}<span>/ $${budget}</span></b></div>
-      <div class="spend-proj">By 22:00<b class="${over ? 'over' : ''}">${fmtMoney(proj)}</b>${over ? 'over budget' : 'on track'}</div>
+      <div class="spend-total"><span class="lbl">${t('Today · live')}</span><b>${fmtMoney(total)}<span>/ $${budget}</span></b></div>
+      <div class="spend-proj">${S.live ? t('Live total') : t('By 22:00')}<b class="${over ? 'over' : ''}">${fmtMoney(proj)}</b>${S.live ? '' : (over ? t('over budget') : t('on track'))}</div>
     </div>
     <div class="budget-bar">
       <div class="budget-fill" style="width:${clamp(pct, 0, 100).toFixed(1)}%"></div>
-      <div class="budget-mark" style="left:${clamp(proj / budget * 100, 0, 100).toFixed(1)}%" title="Projection"></div>
+      ${S.live ? '' : `<div class="budget-mark" style="left:${clamp(proj / budget * 100, 0, 100).toFixed(1)}%" title="${t('Projection')}"></div>`}
     </div>
-    <div class="budget-note"><span>${pct.toFixed(0)}% of budget</span><span>${over ? 'projected over' : fmtMoneyShort(left) + ' left'}</span></div>
+    <div class="budget-note"><span>${lx(`${pct.toFixed(0)}% of budget`, `预算已用 ${pct.toFixed(0)}%`)}</span><span>${over ? t('projected over') : lx(`${fmtMoneyShort(left)} left`, `剩余 ${fmtMoneyShort(left)}`)}</span></div>
+    ${S.live && S.liveSpend && !S.liveSpend.costKnown ? `<div class="budget-note"><span>${t('Cost not reported')}</span></div>` : ''}
     <div class="spend-toggle">
-      <button class="${S.spendSplit === 'floor' ? 'active' : ''}" data-act="spend-split" data-split="floor">By floor</button>
-      <button class="${S.spendSplit === 'agent' ? 'active' : ''}" data-act="spend-split" data-split="agent">By agent</button>
+      <button class="${S.spendSplit === 'floor' ? 'active' : ''}" data-act="spend-split" data-split="floor">${t('By floor')}</button>
+      <button class="${S.spendSplit === 'agent' ? 'active' : ''}" data-act="spend-split" data-split="agent">${t('By agent')}</button>
     </div>
     <div class="split-list">${rows.join('')}</div>
     <div class="burn">
-      <div class="burn-top"><span class="k">Burning now</span><b>$${burn.toFixed(2)}<em>/hr</em></b></div>
+      <div class="burn-top"><span class="k">${t('Burning now')}</span><b>$${burn.toFixed(2)}<em>/${t('hr')}</em></b></div>
       ${top && agentBurnPerHour(top) > 0
-        ? `<div class="top-burner"><span class="flame">▲</span><span><b>${esc(top.name)}</b> · ${S.floors[top.floor].name}</span><span class="rate">$${agentBurnPerHour(top).toFixed(2)}/hr</span></div>`
-        : `<div class="top-burner"><span class="flame">·</span><span><b>Idle</b> · every agent is resting</span></div>`}
+        ? `<div class="top-burner"><span class="flame">▲</span><span><b>${esc(top.name)}</b> · ${floorName(top.floor)}</span><span class="rate">$${agentBurnPerHour(top).toFixed(2)}/${t('hr')}</span></div>`
+        : `<div class="top-burner"><span class="flame">·</span><span><b>${t('Idle')}</b> · ${t('every agent is resting')}</span></div>`}
     </div>`;
   setHTML($('#spend-body'), html);
 }
@@ -4762,7 +5710,7 @@ function renderActivity() {
   const items = S.feed.filter(f => !scoped || !scopeAllowed || f.floor === sf);
   const rows = items.slice(0, 40).map(f => {
     const floor = S.floors[f.floor];
-    const text = f.text.startsWith(f.agentName + ' ') ? f.text.slice(f.agentName.length + 1) : f.text;
+    const text = feedBody(f);
     return `<div class="feed-item">
       <time>${fmtTimeShort(f.at)}</time>
       <span class="fd" style="background:${floor ? floor.accent : 'var(--ink-3)'}"></span>
@@ -4770,13 +5718,13 @@ function renderActivity() {
     </div>`;
   }).join('');
   const html = `<div class="card-head">
-      <h2>Activity</h2>
+      <h2>${t('Activity')}</h2>
       <div class="scope-toggle">
-        <button class="${!scoped ? 'active' : ''}" data-act="feed-scope" data-scope="all" ${scoped ? '' : ''}>All</button>
-        <button class="${scoped ? 'active' : ''}" data-act="feed-scope" data-scope="floor" ${scopeAllowed ? '' : 'disabled'} title="${scopeAllowed ? 'Show this floor' : 'Pick a floor first'}">This floor</button>
+        <button class="${!scoped ? 'active' : ''}" data-act="feed-scope" data-scope="all" ${scoped ? '' : ''}>${t('All')}</button>
+        <button class="${scoped ? 'active' : ''}" data-act="feed-scope" data-scope="floor" ${scopeAllowed ? '' : 'disabled'} title="${scopeAllowed ? t('Show this floor') : t('Pick a floor first')}">${t('This floor')}</button>
       </div>
     </div>
-    <div class="feed" id="feed">${rows || '<div class="feed-empty">No activity yet.</div>'}</div>`;
+    <div class="feed" id="feed">${rows || `<div class="feed-empty">${t('No activity yet.')}</div>`}</div>`;
   const el = $('#activity-body');
   const feedEl = el ? el.querySelector('.feed') : null;
   const keep = feedEl ? feedEl.scrollTop : 0;
@@ -4828,30 +5776,32 @@ function openChatForAgent(id) {
   $('#chat').setAttribute('aria-hidden', 'false');
   updateChatChrome();
   const { html, actions } = agentAnswer(a, true);
-  S.chat.messages.push({ id: newId('m'), role: 'bot', html, actions, at: S.now });
+  S.chat.messages.push({ id: newId('m'), role: 'bot', html, actions, at: S.now, agentIntro: true });
   renderChatFull();
   setTimeout(() => { const inp = $('#chat-text'); if (inp) inp.focus(); }, 30);
 }
 
 function resetAssistantThread() {
-  const html = `Tower link is live. I can see every floor, every agent, and every dollar.<br><span class="muted">Ask about a floor, an agent, or the money — the header stays current.</span>`;
-  S.chat.messages = [{ id: newId('m'), role: 'bot', html, actions: [], at: S.now }];
+  const html = isZh()
+    ? `大厦已连线。每一层、每个智能体、每一笔花费，我都能看到。<br><span class="muted">可以问我楼层、智能体或花费——顶部状态始终实时。</span>`
+    : `Tower link is live. I can see every floor, every agent, and every dollar.<br><span class="muted">Ask about a floor, an agent, or the money — the header stays current.</span>`;
+  S.chat.messages = [{ id: newId('m'), role: 'bot', html, actions: [], at: S.now, greeting: true }];
 }
 
 function updateChatChrome() {
   const title = $('#chat-title'), sub = $('#chat-sub'), mark = $('#chat-mark');
   if (S.chat.mode === 'agent') {
     const a = agentById(S.chat.agentId);
-    if (title) title.textContent = a ? `Talking to ${a.name}` : 'Agent chat';
-    if (sub) sub.textContent = a ? `${a.job} · ${S.floors[a.floor].name} · floor 0${a.floor + 1}` : '';
+    if (title) title.textContent = a ? lx(`Talking to ${a.name}`, `正在和 ${a.name} 聊天`) : (isZh() ? '智能体聊天' : 'Agent chat');
+    if (sub) sub.textContent = a ? `${jobName(a)} · ${floorName(a.floor)} · ${lx(`floor 0${a.floor + 1}`, `0${a.floor + 1} 层`)}` : '';
     if (mark) { mark.textContent = a ? a.name.charAt(0) : '·'; mark.style.background = a ? `linear-gradient(140deg, ${a.accent}, ${darken(a.accent, 0.35)})` : ''; }
   } else {
-    if (title) title.textContent = 'Ask the tower';
-    if (sub) sub.textContent = 'Live answers from the simulation';
+    if (title) title.textContent = t('Ask the tower');
+    if (sub) sub.textContent = t('Live answers from the simulation');
     if (mark) { mark.textContent = '✦'; mark.style.background = ''; }
   }
   const inp = $('#chat-text');
-  if (inp) inp.placeholder = S.chat.replyTo ? 'Write a reply…' : 'Ask about agents, floors, or spend';
+  if (inp) inp.placeholder = S.chat.replyTo ? t('Write a reply…') : t('Ask about agents, floors, or spend');
 }
 
 function renderChatFull() {
@@ -4866,10 +5816,10 @@ function renderChatHeader() {
   if (!el) return;
   const { q, s } = chatCounts();
   const parts = [];
-  if (q) parts.push(`${q} waiting`);
-  if (s) parts.push(`${s} stuck`);
+  if (q) parts.push(`${q} ${t('waiting')}`);
+  if (s) parts.push(`${s} ${t('stuck')}`);
   const clear = parts.length === 0;
-  const text = clear ? 'All handled.' : parts.join(' · ');
+  const text = clear ? t('All handled.') : parts.join(' · ');
   if (el.textContent !== text) el.textContent = text;
   el.classList.toggle('clear', clear);
   if (chatWasClear !== clear) {
@@ -4883,19 +5833,19 @@ function renderChatChips() {
   if (!el) return;
   let html = '';
   if (S.chat.mode === 'agent') {
-    html = `<button class="qchip" data-act="chip" data-prompt="status">What are you doing?</button>
-      <button class="qchip" data-act="chip" data-prompt="recent">Recent activity</button>
-      <button class="qchip" data-act="chip" data-prompt="team">Who else is on this floor?</button>`;
+    html = `<button class="qchip" data-act="chip" data-prompt="status">${t('What are you doing?')}</button>
+      <button class="qchip" data-act="chip" data-prompt="recent">${t('Recent activity')}</button>
+      <button class="qchip" data-act="chip" data-prompt="team">${t('Who else is on this floor?')}</button>`;
   } else {
-    html = `<button class="qchip" data-act="chip" data-prompt="summary">Summary</button>
-      <button class="qchip" data-act="chip" data-prompt="waiting">Who is waiting?</button>
-      <button class="qchip" data-act="chip" data-prompt="failed">What failed?</button>
-      <button class="qchip" data-act="chip" data-prompt="spend">Spend today</button>`;
+    html = `<button class="qchip" data-act="chip" data-prompt="summary">${t('Summary')}</button>
+      <button class="qchip" data-act="chip" data-prompt="waiting">${t('Who is waiting?')}</button>
+      <button class="qchip" data-act="chip" data-prompt="failed">${t('What failed?')}</button>
+      <button class="qchip" data-act="chip" data-prompt="spend">${t('Spend today')}</button>`;
   }
   setHTML(el, html);
   if (S.chat.replyTo) {
     const a = agentById(S.chat.replyTo.agentId);
-    const bar = `<button class="qchip" data-act="chat-cancel-reply">✕ Cancel reply${a ? ' to ' + esc(a.name) : ''}</button>`;
+    const bar = `<button class="qchip" data-act="chat-cancel-reply">✕ ${t('Cancel reply')}${a ? ' ' + esc(a.name) : ''}</button>`;
     if (el.lastElementChild && !el.querySelector('[data-act="chat-cancel-reply"]')) el.insertAdjacentHTML('beforeend', bar);
   }
 }
@@ -4907,19 +5857,25 @@ function renderChatBody(scroll) {
   const nearBottom = qEl.scrollHeight - qEl.scrollTop - qEl.clientHeight < 60;
   const rows = S.chat.messages.map(m => {
     if (m.role === 'user') {
-      return `<div class="msg user"><div class="bubble">${esc(m.text)}</div><div class="meta">you · ${fmtTimeShort(m.at)}</div></div>`;
+      return `<div class="msg user"><div class="bubble">${esc(m.text)}</div><div class="meta">${t('you')} · ${fmtTimeShort(m.at)}</div></div>`;
     }
     const acts = (m.actions || []).map(k => actionRowHTML(k)).filter(Boolean).join('');
-    return `<div class="msg bot"><div class="body">${m.html}</div>${acts ? `<div class="action-set">${acts}</div>` : ''}<div class="meta"><i></i>tower · ${fmtTimeShort(m.at)}</div></div>`;
+    return `<div class="msg bot"><div class="body">${m.html}</div>${acts ? `<div class="action-set">${acts}</div>` : ''}<div class="meta"><i></i>${t('tower')} · ${fmtTimeShort(m.at)}</div></div>`;
   }).join('');
   const { q, s } = chatCounts();
-  const clearLine = (q + s) === 0 ? `<div class="chat-clear" style="font-size:10px;color:var(--working);display:flex;align-items:center;gap:5px;padding:4px 2px"><span>✓</span> All handled.</div>` : '';
+  const clearLine = (q + s) === 0 ? `<div class="chat-clear" style="font-size:10px;color:var(--working);display:flex;align-items:center;gap:5px;padding:4px 2px"><span>✓</span> ${t('All handled.')}</div>` : '';
   const html = rows + clearLine;
   if (lastHTML.get(el) !== html) {
     lastHTML.set(el, html);
     el.innerHTML = html;
     if (scroll || nearBottom) el.scrollTop = el.scrollHeight;
   }
+}
+
+function actionLine(a) {
+  if (!a) return '';
+  if (a.kind === 'fix') return `${tr(a.reason || a.line)} · ${tr(a.fix || '')}`;
+  return tr(a.line);
 }
 
 function actionRowHTML(key) {
@@ -4930,21 +5886,21 @@ function actionRowHTML(key) {
   const done = a.state !== 'open';
   let buttons = '';
   if (a.kind === 'question') {
-    buttons = `<button class="btn primary" data-act="chat-approve" data-key="${escAttr(key)}">Approve</button>
-      <button class="btn" data-act="chat-reply-start" data-key="${escAttr(key)}">Reply</button>
-      <button class="btn ghost" data-act="chat-skip" data-key="${escAttr(key)}">Skip</button>`;
+    buttons = `<button class="btn primary" data-act="chat-approve" data-key="${escAttr(key)}">${t('Approve')}</button>
+      <button class="btn" data-act="chat-reply-start" data-key="${escAttr(key)}">${t('Reply')}</button>
+      <button class="btn ghost" data-act="chat-skip" data-key="${escAttr(key)}">${t('Skip')}</button>`;
   } else {
     const fixing = ag && ag.stuck && ag.stuck.fixing;
     buttons = fixing
       ? `<button class="btn" disabled><span class="spin"></span></button>`
-      : `<button class="btn danger" data-act="chat-fix" data-key="${escAttr(key)}">Fix</button>`;
+      : `<button class="btn danger" data-act="chat-fix" data-key="${escAttr(key)}">${t('Fix')}</button>`;
   }
   return `<div class="action-row ${done ? 'is-done' : ''} ${folded ? 'folding' : ''}" data-key="${escAttr(key)}">
     <div class="ar-top">
-      <div class="who"><b>${esc(ag ? ag.name : 'Agent')}</b><span>${esc(a.line)}</span></div>
+      <div class="who"><b>${esc(ag ? ag.name : lx('Agent', '智能体'))}</b><span>${esc(actionLine(a))}</span></div>
       <div class="acts">${buttons}</div>
     </div>
-    <div class="done">✓ <span>${esc(a.result || '')}</span></div>
+    <div class="done">✓ <span>${esc(resultText(a.result || ''))}</span></div>
   </div>`;
 }
 
@@ -4970,9 +5926,9 @@ function submitChat() {
     addUser(text);
     if (a && a.question && a.question.id === rt.qid) {
       answerQuestion(a, 'reply', text);
-      addBot(`Note sent to <b>${esc(a.name)}</b>. It's back to work.`);
+      addBot(isZh() ? `已把备注发给 <b>${esc(a.name)}</b>，它继续工作了。` : `Note sent to <b>${esc(a.name)}</b>. It's back to work.`);
     } else {
-      addBot(`That question is already closed.`);
+      addBot(t('This question is already closed.'));
     }
     updateChatChrome();
     renderChatChips();
@@ -4996,7 +5952,8 @@ function sendPrompt(prompt) {
 }
 
 function promptLabel(p) {
-  return { summary: 'Summary', waiting: 'Who is waiting?', failed: 'What failed?', spend: 'Spend today', status: 'What are you doing?', recent: 'Recent activity', team: 'Who else is on this floor?' }[p] || p;
+  const en = { summary: 'Summary', waiting: 'Who is waiting?', failed: 'What failed?', spend: 'Spend today', status: 'What are you doing?', recent: 'Recent activity', team: 'Who else is on this floor?' }[p] || p;
+  return t(en);
 }
 
 function completeAction(key, text, delay = 1400) {
@@ -5021,7 +5978,7 @@ function refreshActionNode(key) {
     el.classList.toggle('is-done', a.state !== 'open');
     el.classList.toggle('folding', a.state === 'folded');
     const s = el.querySelector('.done span');
-    if (s) s.textContent = a.result || '';
+    if (s) s.textContent = resultText(a.result || '');
   });
 }
 function cssEscape(s) {
@@ -5054,7 +6011,7 @@ function syncChatActions() {
 }
 
 function ensureQuestionAction(agent) {
-  if (!agent.question) return null;
+  if (S.live || !agent.question) return null;
   const key = 'q:' + agent.question.id;
   if (!S.chat.actions[key]) {
     S.chat.actions[key] = {
@@ -5065,11 +6022,12 @@ function ensureQuestionAction(agent) {
   return key;
 }
 function ensureFixAction(agent) {
-  if (!agent.stuck) return null;
+  if (S.live || !agent.stuck) return null;
   const key = 'fix:' + agent.id + ':' + agent.stuck.id;
   if (!S.chat.actions[key]) {
     S.chat.actions[key] = {
       key, kind: 'fix', agentId: agent.id, qid: null, stuckId: agent.stuck.id,
+      reason: agent.stuck.reason, fix: agent.stuck.fix,
       line: agent.stuck.reason + ' · ' + agent.stuck.fix, state: 'open', result: '',
     };
   }
@@ -5079,21 +6037,27 @@ function ensureFixAction(agent) {
 /* ─── answers ─────────────────────────────────────────────── */
 function answerQuery(raw, agentMode) {
   const text = String(raw).toLowerCase().trim();
-  if (agentMode) return agentAnswer(agentMode, false);
-  if (text === 'summary' || text.includes('summary') || text.includes('overview') || text.includes('how is the tower')) return answerSummary();
-  if (text === 'waiting' || text.includes('waiting') || text.includes('needs me') || text.includes('question')) return answerWaiting();
-  if (text === 'failed' || text.includes('fail') || text.includes('stuck') || text.includes('broken') || text.includes('error')) return answerFailed();
-  if (text.includes('spend') || text.includes('cost') || text.includes('burn') || text.includes('budget') || text.includes('money')) {
-    const fl = S.floors.find(f => text.includes(f.name.toLowerCase()));
+  if (agentMode) {
+    if (/recent|activity|最近|动态/.test(text)) return answerRecent(agentMode);
+    if (/team|floor|这层|同事|团队/.test(text)) return answerTeam(agentMode);
+    return agentAnswer(agentMode, false);
+  }
+  if (/summary|overview|how is the tower|摘要|总览|概况|整体|怎么样/.test(text)) return answerSummary();
+  if (/waiting|needs me|question|等|待处理|问题|谁在/.test(text)) return answerWaiting();
+  if (/fail|stuck|broken|error|故障|卡住|出错|失败|修复|修一下/.test(text)) return answerFailed();
+  if (/spend|cost|burn|budget|money|花费|成本|消耗|预算|钱|花|用了/.test(text)) {
+    const fl = S.floors.find(f => text.includes(f.name.toLowerCase()) || text.includes(floorName(f.index)));
     return answerSpend(fl ? fl.index : null);
   }
   const namedAgent = S.agents.find(a => text.includes(a.name.toLowerCase()));
   if (namedAgent) return agentAnswer(namedAgent, false);
-  const namedFloor = S.floors.find(f => text.includes(f.name.toLowerCase()));
+  const namedFloor = S.floors.find(f => text.includes(f.name.toLowerCase()) || text.includes(floorName(f.index)));
   if (namedFloor) return answerFloor(namedFloor.index);
-  if (text.includes('who') || text.includes('team')) return answerSummary();
+  if (/who|team|谁|团队/.test(text)) return answerSummary();
   return {
-    html: `I can answer from the live floor. Try <span class="muted">“what is Atlas doing?”</span>, <span class="muted">“who is waiting?”</span>, <span class="muted">“what failed?”</span>, or <span class="muted">“spend on Studio”</span>.`,
+    html: isZh()
+      ? `我可以根据实时数据回答。试试 <span class="muted">“Atlas 在做什么？”</span>、<span class="muted">“谁在等我？”</span>、<span class="muted">“哪里出故障了？”</span> 或 <span class="muted">“工作室花了多少？”</span>。`
+      : `I can answer from the live floor. Try <span class="muted">“what is Atlas doing?”</span>, <span class="muted">“who is waiting?”</span>, <span class="muted">“what failed?”</span>, or <span class="muted">“spend on Studio”</span>.`,
     actions: [],
   };
 }
@@ -5104,9 +6068,16 @@ function answerSummary() {
   const proj = projectedSpend();
   const qs = openQuestions();
   const ss = stuckAgents();
-  let html = `<b>${c.working} agents</b> working · <b>${c.waiting}</b> waiting on you · <b>${c.stuck}</b> stuck · ${c.resting} resting.<br>Spend <span class="num">${fmtMoneyShort(spend)}</span> of $${CONFIG.budget}, projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.`;
-  if (qs.length) html += `<br>Waiting: ${qs.slice(0, 3).map(a => `<b>${esc(a.name)}</b>`).join(', ')}.`;
-  if (ss.length) html += `<br>Stuck: ${ss.slice(0, 2).map(a => `<b>${esc(a.name)}</b> — ${esc(a.stuck.reason)}`).join('; ')}.`;
+  let html;
+  if (isZh()) {
+    html = `<b>${c.working} 个</b>智能体工作中 · <b>${c.waiting}</b> 个待你处理 · <b>${c.stuck}</b> 个卡住 · ${c.resting} 个休息中。<br>今日花费 <span class="num">${fmtMoneyShort(spend)}</span> / $${CONFIG.budget}，预计 22:00 达到 <span class="num">${fmtMoneyShort(proj)}</span>。`;
+    if (qs.length) html += `<br>等你处理：${qs.map(a => `<b>${esc(a.name)}</b>`).join('、')}。`;
+    if (ss.length) html += `<br>卡住：${ss.slice(0, 2).map(a => `<b>${esc(a.name)}</b> — ${esc(tr(a.stuck.reason))}`).join('；')}。`;
+  } else {
+    html = `<b>${c.working} agents</b> working · <b>${c.waiting}</b> waiting on you · <b>${c.stuck}</b> stuck · ${c.resting} resting.<br>Spend <span class="num">${fmtMoneyShort(spend)}</span> of $${CONFIG.budget}, projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.`;
+    if (qs.length) html += `<br>Waiting: ${qs.map(a => `<b>${esc(a.name)}</b>`).join(', ')}.`;
+    if (ss.length) html += `<br>Stuck: ${ss.slice(0, 2).map(a => `<b>${esc(a.name)}</b> — ${esc(a.stuck.reason)}`).join('; ')}.`;
+  }
   const actions = [];
   qs.slice(0, 2).forEach(a => { const k = ensureQuestionAction(a); if (k) actions.push(k); });
   ss.slice(0, 1).forEach(a => { const k = ensureFixAction(a); if (k) actions.push(k); });
@@ -5115,26 +6086,40 @@ function answerSummary() {
 
 function answerWaiting() {
   const qs = openQuestions();
-  if (!qs.length) return { html: `Nothing is waiting on you. <b>All handled.</b>`, actions: [] };
+  if (!qs.length) {
+    return { html: isZh() ? '没有待处理的问题。<b>全部已处理。</b>' : 'Nothing is waiting on you. <b>All handled.</b>', actions: [] };
+  }
   const actions = [];
   const rows = qs.map(a => {
     const k = ensureQuestionAction(a);
     if (k) actions.push(k);
-    return `<b>${esc(a.name)}</b> · ${S.floors[a.floor].name} — “${esc(a.question.text)}”`;
+    return `<b>${esc(a.name)}</b> · ${floorName(a.floor)} — “${esc(tr(a.question.text))}”`;
   }).join('<br>');
-  return { html: `<b>${qs.length} question${qs.length > 1 ? 's' : ''}</b> waiting on you.<br>${rows}`, actions };
+  return {
+    html: isZh()
+      ? `有 <b>${qs.length} 个</b>问题在等你处理。<br>${rows}`
+      : `<b>${qs.length} question${qs.length > 1 ? 's' : ''}</b> waiting on you.<br>${rows}`,
+    actions,
+  };
 }
 
 function answerFailed() {
   const ss = stuckAgents();
-  if (!ss.length) return { html: `No agents are stuck right now. The tower is clean.`, actions: [] };
+  if (!ss.length) {
+    return { html: isZh() ? '眼下没有智能体卡住，大厦运转正常。' : 'No agents are stuck right now. The tower is clean.', actions: [] };
+  }
   const actions = [];
   const rows = ss.map(a => {
     const k = ensureFixAction(a);
     if (k) actions.push(k);
-    return `<b>${esc(a.name)}</b> · ${S.floors[a.floor].name} — ${esc(a.stuck.reason)}<br><span class="muted">Fix: ${esc(a.stuck.fix)}</span>`;
+    return `<b>${esc(a.name)}</b> · ${floorName(a.floor)} — ${esc(tr(a.stuck.reason))}<br><span class="muted">${t('Fix:')} ${esc(tr(a.stuck.fix))}</span>`;
   }).join('<br>');
-  return { html: `<b>${ss.length} agent${ss.length > 1 ? 's' : ''} stuck.</b><br>${rows}`, actions };
+  return {
+    html: isZh()
+      ? `有 <b>${ss.length} 个</b>智能体卡住了。<br>${rows}`
+      : `<b>${ss.length} agent${ss.length > 1 ? 's' : ''} stuck.</b><br>${rows}`,
+    actions,
+  };
 }
 
 function answerSpend(floorIdx) {
@@ -5146,13 +6131,18 @@ function answerSpend(floorIdx) {
     const f = S.floors[floorIdx];
     const fs = floorSpend(floorIdx);
     const topA = f.agents.slice().sort((a, b) => agentSpend(b) - agentSpend(a))[0];
+    const pct = (fs / Math.max(0.0001, total) * 100).toFixed(0);
     return {
-      html: `<b>${f.name}</b> has spent <span class="num">${fmtMoneyShort(fs)}</span> today — ${(fs / total * 100).toFixed(0)}% of the tower. Top spender: <b>${topA ? esc(topA.name) : '—'}</b> at <span class="num">${topA ? fmtMoneyShort(agentSpend(topA)) : '$0.00'}</span>. Tower burn is <span class="num">$${burn.toFixed(2)}</span>/hr; projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.`,
+      html: isZh()
+        ? `<b>${floorName(floorIdx)}</b> 今日花费 <span class="num">${fmtMoneyShort(fs)}</span>，占全楼 ${pct}%。最高消耗者是 <b>${topA ? esc(topA.name) : '—'}</b>，花费 <span class="num">${topA ? fmtMoneyShort(agentSpend(topA)) : '$0.00'}</span>。当前全楼每小时消耗 <span class="num">$${burn.toFixed(2)}</span>，预计 22:00 达到 <span class="num">${fmtMoneyShort(proj)}</span>。`
+        : `<b>${f.name}</b> has spent <span class="num">${fmtMoneyShort(fs)}</span> today — ${pct}% of the tower. Top spender: <b>${topA ? esc(topA.name) : '—'}</b> at <span class="num">${topA ? fmtMoneyShort(agentSpend(topA)) : '$0.00'}</span>. Tower burn is <span class="num">$${burn.toFixed(2)}</span>/hr; projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.`,
       actions: [],
     };
   }
   return {
-    html: `Today is <span class="num">${fmtMoneyShort(total)}</span> of <span class="num">$${CONFIG.budget}</span> (${(total / CONFIG.budget * 100).toFixed(0)}%). Projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.<br>Burning <span class="num">$${burn.toFixed(2)}</span>/hr${top && agentBurnPerHour(top) > 0 ? ` — <b>${esc(top.name)}</b> is the top burner at <span class="num">$${agentBurnPerHour(top).toFixed(2)}</span>/hr` : ''}.`,
+    html: isZh()
+      ? `今日已花费 <span class="num">${fmtMoneyShort(total)}</span> / <span class="num">$${CONFIG.budget}</span>（${(total / CONFIG.budget * 100).toFixed(0)}%）。预计 22:00 达到 <span class="num">${fmtMoneyShort(proj)}</span>。<br>当前每小时消耗 <span class="num">$${burn.toFixed(2)}</span>${top && agentBurnPerHour(top) > 0 ? ` — 最高消耗者是 <b>${esc(top.name)}</b>（<span class="num">$${agentBurnPerHour(top).toFixed(2)}</span>/小时）` : ''}。`
+      : `Today is <span class="num">${fmtMoneyShort(total)}</span> of <span class="num">$${CONFIG.budget}</span> (${(total / CONFIG.budget * 100).toFixed(0)}%). Projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.<br>Burning <span class="num">$${burn.toFixed(2)}</span>/hr${top && agentBurnPerHour(top) > 0 ? ` — <b>${esc(top.name)}</b> is the top burner at <span class="num">$${agentBurnPerHour(top).toFixed(2)}</span>/hr` : ''}.`,
     actions: [],
   };
 }
@@ -5161,11 +6151,17 @@ function answerFloor(i) {
   const f = S.floors[i];
   const co = { working: 0, waiting: 0, stuck: 0, resting: 0 };
   f.agents.forEach(a => co[a.state]++);
-  let html = `<b>${f.name}</b> has ${f.agents.length} agents: ${co.working} working, ${co.waiting} waiting, ${co.stuck} stuck, ${co.resting} resting.<br>Floor spend <span class="num">${fmtMoneyShort(floorSpend(i))}</span> today.`;
+  let html = isZh()
+    ? `<b>${floorName(i)}</b> 有 ${f.agents.length} 个智能体：${co.working} 工作中、${co.waiting} 待处理、${co.stuck} 卡住、${co.resting} 休息中。<br>楼层今日花费 <span class="num">${fmtMoneyShort(floorSpend(i))}</span>。`
+    : `<b>${f.name}</b> has ${f.agents.length} agents: ${co.working} working, ${co.waiting} waiting, ${co.stuck} stuck, ${co.resting} resting.<br>Floor spend <span class="num">${fmtMoneyShort(floorSpend(i))}</span> today.`;
   const qs = f.agents.filter(a => a.question);
   const ss = f.agents.filter(a => a.stuck);
-  if (qs.length) html += `<br>Waiting: ${qs.map(a => `<b>${esc(a.name)}</b> — “${esc(a.question.text)}”`).join('; ')}.`;
-  if (ss.length) html += `<br>Stuck: ${ss.map(a => `<b>${esc(a.name)}</b> — ${esc(a.stuck.reason)}`).join('; ')}.`;
+  if (qs.length) html += isZh()
+    ? `<br>等你处理：${qs.map(a => `<b>${esc(a.name)}</b> — “${esc(tr(a.question.text))}”`).join('；')}。`
+    : `<br>Waiting: ${qs.map(a => `<b>${esc(a.name)}</b> — “${esc(a.question.text)}”`).join('; ')}.`;
+  if (ss.length) html += isZh()
+    ? `<br>卡住：${ss.map(a => `<b>${esc(a.name)}</b> — ${esc(tr(a.stuck.reason))}`).join('；')}。`
+    : `<br>Stuck: ${ss.map(a => `<b>${esc(a.name)}</b> — ${esc(a.stuck.reason)}`).join('; ')}.`;
   const actions = [];
   qs.slice(0, 2).forEach(a => { const k = ensureQuestionAction(a); if (k) actions.push(k); });
   ss.slice(0, 1).forEach(a => { const k = ensureFixAction(a); if (k) actions.push(k); });
@@ -5174,30 +6170,44 @@ function answerFloor(i) {
 
 function agentAnswer(a, initial) {
   const f = S.floors[a.floor];
-  const m = modelOf(a);
+  const modelName = modelLabel(a);
+  const modelShort = modelShortLabel(a);
   let html = '';
   const actions = [];
+  const taskTitle = a.task ? tr(a.task.title) : (isZh() ? '当前任务' : 'its task');
   if (a.state === 'stuck' && a.stuck) {
     const k = ensureFixAction(a);
     if (k) actions.push(k);
-    html = `<b>${esc(a.name)}</b> is stuck on <b>${esc(a.task ? a.task.title : 'its task')}</b>.<br>${esc(a.stuck.reason)}<br><span class="muted">Fix: ${esc(a.stuck.fix)}</span>`;
+    html = isZh()
+      ? `<b>${esc(a.name)}</b> 卡在《${esc(taskTitle)}》上。<br>${esc(tr(a.stuck.reason))}<br><span class="muted">修复：${esc(tr(a.stuck.fix))}</span>`
+      : `<b>${esc(a.name)}</b> is stuck on <b>${esc(taskTitle)}</b>.<br>${esc(a.stuck.reason)}<br><span class="muted">Fix: ${esc(a.stuck.fix)}</span>`;
   } else if (a.question) {
     const k = ensureQuestionAction(a);
     if (k) actions.push(k);
-    html = `<b>${esc(a.name)}</b> is waiting on you:<br>“${esc(a.question.text)}”<br><span class="muted">${fmtAgo(a.question.askedAt, S.now)} · ${m.short}</span>`;
+    html = isZh()
+      ? `<b>${esc(a.name)}</b> 正在等你：<br>“${esc(tr(a.question.text))}”<br><span class="muted">${fmtAgo(a.question.askedAt, S.now)} · ${modelShort}</span>`
+      : `<b>${esc(a.name)}</b> is waiting on you:<br>“${esc(a.question.text)}”<br><span class="muted">${fmtAgo(a.question.askedAt, S.now)} · ${modelShort}</span>`;
   } else if (a.state === 'resting' || !a.task) {
-    html = `<b>${esc(a.name)}</b> is between tasks — ${a.idle ? esc(a.idle.type === 'coffee' ? 'at the coffee cart' : a.idle.type === 'plant' ? 'watering the plants' : a.idle.type === 'chat' ? 'talking with the floor' : a.idle.type === 'nap' ? 'taking a short nap' : 'on the sofa') : 'resting'}.<br><span class="muted">${m.name} · ${fmtMoneyShort(agentSpend(a))} today</span>`;
+    const idleEn = a.idle ? (a.idle.type === 'coffee' ? 'at the coffee cart' : a.idle.type === 'plant' ? 'watering the plants' : a.idle.type === 'chat' ? 'talking with the floor' : a.idle.type === 'nap' ? 'taking a short nap' : 'on the sofa') : 'resting';
+    const idleZh = a.idle ? (a.idle.type === 'coffee' ? '在咖啡车旁' : a.idle.type === 'plant' ? '在给植物浇水' : a.idle.type === 'chat' ? '在和同事聊天' : a.idle.type === 'nap' ? '在小睡' : '在沙发上休息') : '休息中';
+    html = isZh()
+      ? `<b>${esc(a.name)}</b> 正在任务间隙——${idleZh}。<br><span class="muted">${modelName} · 今日 ${fmtMoneyShort(agentSpend(a))}</span>`
+      : `<b>${esc(a.name)}</b> is between tasks — ${esc(idleEn)}.<br><span class="muted">${modelName} · ${fmtMoneyShort(agentSpend(a))} today</span>`;
   } else {
     const task = a.task;
     const st = task.steps[task.idx];
     const done = task.idx;
     const total = task.steps.length;
     const runtime = (S.now - task.startedAt) / 1000;
-    const cot = task.tokens / 1e6 * m.price;
-    html = `<b>${esc(a.name)}</b> is working on <b>${esc(task.title)}</b> — step ${done + 1} of ${total}: ${esc(st ? (st.kind === 'ask' && a.state === 'waiting' ? 'waiting on you' : st.label) : 'finishing up')}.<br><span class="num">${fmtDuration(runtime)}</span> in · <span class="num">${fmtCost(cot)}</span> · <span class="num">${fmtTokens(task.tokens)}</span> tokens.<br><span class="muted">${f.name} · ${m.name}</span>`;
+    const cot = S.live ? (task.cost || 0) : task.tokens / 1e6 * modelOf(a).price;
+    const stepEn = st ? (st.kind === 'ask' && a.state === 'waiting' ? 'waiting on you' : st.label) : 'finishing up';
+    const stepZh = st ? (st.kind === 'ask' && a.state === 'waiting' ? t('waiting on you') : tr(st.label)) : '收尾';
+    html = isZh()
+      ? `<b>${esc(a.name)}</b> 正在处理《${esc(taskTitle)}》——第 ${done + 1}/${total} 步：${esc(stepZh)}。<br>已运行 <span class="num">${fmtDuration(runtime)}</span> · <span class="num">${fmtCost(cot)}</span> · <span class="num">${fmtTokens(task.tokens)}</span> 个 token。<br><span class="muted">${floorName(a.floor)} · ${modelName}</span>`
+      : `<b>${esc(a.name)}</b> is working on <b>${esc(taskTitle)}</b> — step ${done + 1} of ${total}: ${esc(stepEn)}.<br><span class="num">${fmtDuration(runtime)}</span> in · <span class="num">${fmtCost(cot)}</span> · <span class="num">${fmtTokens(task.tokens)}</span> tokens.<br><span class="muted">${f.name} · ${modelName}</span>`;
   }
   if (!initial) {
-    const recent = (a.recent || []).slice(0, 2).map(r => `${fmtTimeShort(r.at)} · ${esc(r.text.startsWith(a.name + ' ') ? r.text.slice(a.name.length + 1) : r.text)}`).join('<br>');
+    const recent = (a.recent || []).slice(0, 2).map(r => `${fmtTimeShort(r.at)} · ${esc(feedBody(r))}`).join('<br>');
     if (recent) html += `<br><span class="muted">${recent}</span>`;
   }
   return { html, actions };
@@ -5205,9 +6215,19 @@ function agentAnswer(a, initial) {
 
 function answerRecent(a) {
   const items = (a.recent || []).slice(0, 4);
-  if (!items.length) return { html: `<b>${esc(a.name)}</b> has no activity logged yet.`, actions: [] };
+  if (!items.length) {
+    return { html: isZh() ? `<b>${esc(a.name)}</b> 还没有动态记录。` : `<b>${esc(a.name)}</b> has no activity logged yet.`, actions: [] };
+  }
   return {
-    html: `<b>${esc(a.name)}</b> recently:<br>` + items.map(r => `${fmtTimeShort(r.at)} · ${esc(r.text.startsWith(a.name + ' ') ? r.text.slice(a.name.length + 1) : r.text)}`).join('<br>'),
+    html: (isZh() ? `<b>${esc(a.name)}</b> 最近：<br>` : `<b>${esc(a.name)}</b> recently:<br>`) + items.map(r => `${fmtTimeShort(r.at)} · ${esc(feedBody(r))}`).join('<br>'),
+    actions: [],
+  };
+}
+
+function answerTeam(a) {
+  const f = S.floors[a.floor];
+  return {
+    html: `<b>${floorName(a.floor)}</b>${isZh() ? '：' : ': '}${f.agents.map(x => `<b>${esc(x.name)}</b>${isZh() ? `（${statusName(x.state)}）` : ` (${x.state})`}`).join(' · ')}${isZh() ? '。' : '.'}`,
     actions: [],
   };
 }
@@ -5230,7 +6250,7 @@ function handleChatAction(act, el) {
     updateChatChrome();
     renderChatChips();
     const inp = $('#chat-text');
-    if (inp) { inp.focus(); inp.placeholder = 'Write a reply…'; }
+    if (inp) { inp.focus(); inp.placeholder = t('Write a reply…'); }
   } else if (act === 'chat-cancel-reply') {
     S.chat.replyTo = null;
     updateChatChrome();
@@ -5244,7 +6264,7 @@ function chipPrompt(prompt) {
     if (!a) return;
     addUser(promptLabel(prompt));
     if (prompt === 'recent') { const ans = answerRecent(a); addBot(ans.html, ans.actions); }
-    else if (prompt === 'team') addBot(`<b>${S.floors[a.floor].name}</b>: ${S.floors[a.floor].agents.map(x => `<b>${esc(x.name)}</b> (${x.state})`).join(' · ')}.`, []);
+    else if (prompt === 'team') { const ans = answerTeam(a); addBot(ans.html, ans.actions); }
     else { const ans = agentAnswer(a, false); addBot(ans.html, ans.actions); }
     return;
   }
@@ -5293,7 +6313,7 @@ function onDocClick(e) {
     const input = btn.closest('.reply-row').querySelector('input');
     const a = agentById(btn.dataset.agent);
     if (a && input) {
-      const value = input.value.trim() || 'Looks good';
+      const value = input.value.trim() || lx('Looks good', '看起来不错');
       input.blur();
       answerQuestion(a, 'reply', value);
     }
@@ -5408,7 +6428,7 @@ function toast(text) {
   if (!wrap) return;
   const el = document.createElement('div');
   el.className = 'toast';
-  const color = /fail|stuck|error|tied/i.test(text) ? 'var(--stuck)' : /skip|paused/i.test(text) ? 'var(--waiting)' : 'var(--working)';
+  const color = /fail|stuck|error|tied|失败|卡住|故障|出错|忙/i.test(text) ? 'var(--stuck)' : /skip|paused|跳过|暂停/i.test(text) ? 'var(--waiting)' : 'var(--working)';
   el.innerHTML = `<span class="td" style="background:${color}"></span><span>${esc(text)}</span>`;
   wrap.appendChild(el);
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 280); }, 2600);
@@ -5473,14 +6493,20 @@ function startLoop() {
 /* ─── package boot ────────────────────────────────────────── */
 function boot() {
   const saved = (() => { try { return localStorage.getItem('gbt-theme'); } catch (_) { return null; } })();
+  const savedLang = (() => { try { return localStorage.getItem(LANG_KEY); } catch (_) { return null; } })();
+  S.lang = savedLang === 'en' ? 'en' : 'zh';
+  document.documentElement.lang = S.lang === 'zh' ? 'zh-CN' : 'en';
   const prefers = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const theme = saved || (prefers ? 'dark' : 'light');
   S.theme = theme;
   document.documentElement.dataset.theme = theme;
+  const simMode = new URLSearchParams(location.search).get('sim') === '1';
   initWorld();
+  if (!simMode) initLiveWorld();
   initScene();
   initUI();
   startLoop();
+  if (!simMode) startLive();
 }
 
 boot();

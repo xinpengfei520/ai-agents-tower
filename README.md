@@ -1,9 +1,47 @@
-# GrokBot Tower
+# GrokBot Tower / 智能体指挥中心
+
+默认中文，右上角 EN/中 可切换中英文。The UI ships in Chinese by default; use the EN/中 toggle in the top bar to switch languages.
 
 A live isometric command center for an always-on agent team. One self-contained page:
 **`index.html`** (inline CSS + JS, Canvas 2D, Google Fonts only).
 
-Live: **http://127.0.0.1:4173/**
+Live bridge: **http://127.0.0.1:4174/**  
+Static/simulation preview: `http://127.0.0.1:4173/?sim=1`
+
+## Live mode
+
+The tower reads real, local services through a small read-only bridge:
+
+- **agent-autoloop** — `GET /v1/state` with the owner key from
+  `~/.agent-autoloop/config.json`
+- **Hermes** — public `/api/status` plus read-only profile `state.db` files
+
+The bridge is the only process that holds credentials. It binds to loopback and
+never writes to a source database. Actions such as answering cards, cancelling
+runs and changing routines are intentionally disabled in this read-only phase.
+
+```bash
+node build.mjs
+node --no-warnings bridge/server.mjs
+open http://127.0.0.1:4174/
+```
+
+`bridge/mapping.json` maps real agent/profile IDs to department floors. Unmapped
+agents fall back to the least-full department floor; no frontend edit is needed.
+
+The old static server still works for the simulation:
+
+```bash
+python3 -m http.server 4173 --bind 127.0.0.1
+open 'http://127.0.0.1:4173/?sim=1'
+```
+
+## Design docs
+
+- [Live integration architecture](docs/integration.md) — how the tower connects to
+  agent-autoloop and Hermes without exposing credentials.
+- [Spatial vision](docs/vision.md) — onboarding, meeting rooms, growing floors and
+  multi-building campuses.
 
 ## Editing
 
@@ -14,10 +52,4 @@ The agent roster, handle, and daily budget live in the `CONFIG` block at the top
 node build.mjs
 ```
 
-Serve locally:
-
-```bash
-python3 -m http.server 4173 --bind 127.0.0.1
-```
-
-Open `http://127.0.0.1:4173/`.
+Open `http://127.0.0.1:4174/` for live data, or `?sim=1` for the simulation.

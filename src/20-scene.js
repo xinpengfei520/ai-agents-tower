@@ -858,7 +858,7 @@ function drawWallDecor(i, bz, p, t, fc) {
   }
   // floor number on back wall
   const q = P(PLATE_W - 20, 0.7, bz + 24);
-  cx.font = '600 8px Sora, Inter, sans-serif';
+  cx.font = '600 8px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   cx.fillStyle = rgba(p.night ? '#dbe9ff' : '#5a564d', 0.55);
   cx.textAlign = 'right';
   cx.fillText(`0${i + 1}`, q[0] - 6, q[1]);
@@ -897,10 +897,10 @@ function drawFleetWall(x0, x1, z0, z1, p, t, fc) {
     wDot(x, z, 1.5, c, pulse);
   }
   const q = P(x0 + x1 - x0, 0.7, z0 + 3);
-  cx.font = '600 6.5px JetBrains Mono, monospace';
+  cx.font = '600 6.5px JetBrains Mono, "PingFang SC", monospace';
   cx.fillStyle = 'rgba(170,210,240,.55)';
   cx.textAlign = 'right';
-  cx.fillText(`${S.agents.length} ONLINE`, q[0] - 5, q[1] + 3);
+  cx.fillText(lx(`${S.agents.length} ONLINE`, `${S.agents.length} 在线`), q[0] - 5, q[1] + 3);
   cx.textAlign = 'left';
 }
 
@@ -994,13 +994,13 @@ function drawKpiWall(x0, x1, z0, z1, p, t, fc) {
   }
   const spend = totalSpend();
   const q = P(x0 + 5, 0.72, z1 - 4);
-  cx.font = '600 7px JetBrains Mono, monospace';
+  cx.font = '600 7px JetBrains Mono, "PingFang SC", monospace';
   cx.fillStyle = rgba(p.night ? '#cfe6ff' : '#e8f2ff', 0.9);
   cx.fillText(`$${spend.toFixed(1)} / ${CONFIG.budget}`, q[0], q[1]);
   const q2 = P(x1 - 4, 0.72, z1 - 4);
   cx.textAlign = 'right';
   cx.fillStyle = 'rgba(150,220,200,.8)';
-  cx.fillText('LIVE', q2[0], q2[1]);
+  cx.fillText(isZh() ? '实时' : 'LIVE', q2[0], q2[1]);
   cx.textAlign = 'left';
 }
 
@@ -1088,8 +1088,8 @@ function drawLed(i, bz, p, fc, t) {
 function drawFloorSign(i, z0, bz, p, fc) {
   const f = S.floors[i];
   const q = P(CUT + 5, PLATE_D, z0 + SLAB * 0.5);
-  const label = `0${i + 1}  ${f.name.toUpperCase()}`;
-  cx.font = '600 8.5px Sora, Inter, sans-serif';
+  const label = lx(`0${i + 1}  ${f.name.toUpperCase()}`, `0${i + 1}  ${floorName(i)}`);
+  cx.font = '600 8.5px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   const tw = cx.measureText(label).width;
   const w = tw + 22, h = 13;
   const x = q[0] - 2, y = q[1] - h / 2;
@@ -1451,9 +1451,9 @@ function drawPodcastBooth(x, y, bz, p, fc, t) {
   cx.fillStyle = '#2a1010'; cx.fill();
   cx.strokeStyle = 'rgba(255,90,90,.8)'; cx.lineWidth = 0.8; cx.stroke();
   cx.fillStyle = '#ff8a8a';
-  cx.font = '600 7px Sora, Inter, sans-serif';
+  cx.font = '600 7px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   cx.textAlign = 'center';
-  cx.fillText('ON AIR', sign[0], sign[1] + 2.4);
+  cx.fillText(isZh() ? '直播中' : 'ON AIR', sign[0], sign[1] + 2.4);
   cx.textAlign = 'left';
   cx.globalAlpha = baseA;
   if (p.night) glow(sign[0], sign[1], 34, 'red', 0.16 * blink);
@@ -1576,7 +1576,7 @@ function agentAlpha(a) {
   if (S.search.trim()) {
     const q = S.search.trim().toLowerCase();
     const f = S.floors[a.floor];
-    const hay = `${a.name} ${a.job} ${f.name} ${modelOf(a).name} ${a.modelKey}`.toLowerCase();
+    const hay = `${a.name} ${a.job} ${jobName(a)} ${f.name} ${floorName(a.floor)} ${modelLabel(a)} ${a.modelKey}`.toLowerCase();
     if (!hay.includes(q)) al = 0.16;
   }
   if (S.filter) {
@@ -1756,7 +1756,7 @@ function drawMarker(x, y, ch, color, t) {
   cx.fillStyle = rgba(color, 0.95);
   cx.fill();
   cx.fillStyle = '#fff';
-  cx.font = '700 9px Sora, Inter, sans-serif';
+  cx.font = '700 9px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   cx.textAlign = 'center';
   cx.textBaseline = 'middle';
   cx.fillText(ch, x, y + 0.5);
@@ -1783,9 +1783,9 @@ function drawIdleGlyph(a, x, y, s, t, p) {
     }
   } else if (idle.type === 'nap') {
     cx.fillStyle = p.night ? 'rgba(190,214,240,.7)' : 'rgba(90,105,125,.6)';
-    cx.font = '600 8px Sora, Inter, sans-serif';
+    cx.font = '600 8px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
     cx.fillText('z', x + 2, y - 3);
-    cx.font = '600 6px Sora, Inter, sans-serif';
+    cx.font = '600 6px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
     cx.fillText('z', x + 7, y - 9);
   } else if (idle.type === 'plant') {
     cx.fillStyle = p.night ? 'rgba(120,210,180,.6)' : 'rgba(80,150,120,.6)';
@@ -1836,7 +1836,7 @@ function drawBubble(x, y, text, accent, p, alpha) {
   const maxW = 150;
   cx.save();
   cx.globalAlpha = cx.globalAlpha * alpha;
-  cx.font = '500 10.5px Inter, sans-serif';
+  cx.font = '500 10.5px Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   const words = String(text).split(/\s+/);
   const lines = [];
   let line = '';
@@ -1871,13 +1871,12 @@ function drawBubble(x, y, text, accent, p, alpha) {
 }
 
 function drawNameTag(a, x, y, s, p, t) {
-  const f = S.floors[a.floor];
-  const line = `${a.name} · ${f.name}`;
-  const sub = `${STATUS[a.state].label}${a.task ? ' · ' + a.task.title : ''}`;
+  const line = `${a.name} · ${floorName(a.floor)}`;
+  const sub = `${statusName(a.state)}${a.task ? ' · ' + tr(a.task.title) : ''}`;
   cx.save();
-  cx.font = '600 10px Sora, Inter, sans-serif';
+  cx.font = '600 10px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   const w1 = cx.measureText(line).width;
-  cx.font = '400 8.5px Inter, sans-serif';
+  cx.font = '400 8.5px Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   let subText = sub;
   const w2 = cx.measureText(subText).width;
   const w = Math.min(212, Math.max(78, Math.max(w1, w2) + 20));
@@ -1892,9 +1891,9 @@ function drawNameTag(a, x, y, s, p, t) {
   cx.lineWidth = 1;
   cx.stroke();
   cx.fillStyle = '#eef3fb';
-  cx.font = '600 10px Sora, Inter, sans-serif';
+  cx.font = '600 10px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   cx.fillText(line, bx + 7, by + 10.5);
-  cx.font = '400 8.5px Inter, sans-serif';
+  cx.font = '400 8.5px Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   cx.fillStyle = rgba(STATUS[a.state].color, 0.95);
   cx.fillText(subText, bx + 7, by + 19);
   cx.restore();
@@ -2083,8 +2082,8 @@ function drawOverlays(p, t) {
     const i = S.hover.floor;
     const f = S.floors[i];
     const counts = agentsOn(i).reduce((m, a) => { m[a.state] = (m[a.state] || 0) + 1; return m; }, {});
-    const label = `${f.name} · ${f.agents.length} agents${counts.waiting ? ' · ' + counts.waiting + ' waiting' : ''}${counts.stuck ? ' · ' + counts.stuck + ' stuck' : ''}`;
-    cx.font = '500 10.5px Inter, sans-serif';
+    const label = lx(`${f.name} · ${f.agents.length} agents${counts.waiting ? ' · ' + counts.waiting + ' waiting' : ''}${counts.stuck ? ' · ' + counts.stuck + ' stuck' : ''}`, `${floorName(i)} · ${f.agents.length} 个智能体${counts.waiting ? ' · ' + counts.waiting + ' 待处理' : ''}${counts.stuck ? ' · ' + counts.stuck + ' 卡住' : ''}`);
+    cx.font = '500 10.5px Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
     const w = cx.measureText(label).width + 20;
     const x = clamp(SC.w / 2 - w / 2, 12, SC.w - w - 12);
     const y = SC.h - 30;

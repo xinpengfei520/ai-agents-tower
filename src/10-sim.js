@@ -52,9 +52,11 @@ const openQuestions = () => S.agents.filter(a => a.question && a.state === 'wait
 const stuckAgents = () => S.agents.filter(a => a.state === 'stuck' && a.stuck);
 const agentById = id => S.agents.find(a => a.id === id);
 const modelOf = a => MODELS[a.modelKey];
-const agentSpend = a => a.tokensToday / 1e6 * modelOf(a).price;
+const modelLabel = a => a.modelName || modelOf(a).name;
+const modelShortLabel = a => a.modelShort || modelOf(a).short;
+const agentSpend = a => S.live ? (a.liveCost || 0) : a.tokensToday / 1e6 * modelOf(a).price;
 const agentBurnPerHour = a => {
-  if (a.state === 'resting' || a.state === 'stuck') return 0;
+  if (S.live || a.state === 'resting' || a.state === 'stuck') return 0;
   const m = modelOf(a);
   return m.rate * m.price * 0.0036;
 };
@@ -66,7 +68,7 @@ const remainingWorkSeconds = () => {
   const end = new Date(S.now); end.setHours(22, 0, 0, 0);
   return Math.max(0, (end - d) / 1000);
 };
-const projectedSpend = () => totalSpend() + burnNow() / 3600 * remainingWorkSeconds() * 0.82;
+const projectedSpend = () => S.live ? totalSpend() : totalSpend() + burnNow() / 3600 * remainingWorkSeconds() * 0.82;
 const statusCounts = () => {
   const c = { working: 0, waiting: 0, stuck: 0, resting: 0 };
   for (const a of S.agents) c[a.state] = (c[a.state] || 0) + 1;
@@ -163,7 +165,7 @@ function startTask(agent, forcedTitle) {
   agent.bubble = null;
   agent.task = buildTask(agent, forcedTitle);
   beginStep(agent);
-  addFeed(agent, `started ${agent.task.title}`, 'start');
+  addFeed(agent, `started ${agent.task.title}`, 'start', { k: 'start', task: agent.task.title });
   BUS.dirty();
   return true;
 }
@@ -208,7 +210,7 @@ function finishTask(agent) {
   };
   S.finished.unshift(item);
   if (S.finished.length > 30) S.finished.pop();
-  addFeed(agent, `finished ${task.title} · ${fmtDuration(runtime)}`, 'done');
+  addFeed(agent, `finished ${task.title} · ${fmtDuration(runtime)}`, 'done', { k: 'done', task: task.title, sec: runtime });
   agent.task = null;
   agent.state = 'resting';
   agent.idle = null;
@@ -311,12 +313,16 @@ function createQuestion(agent, st) {
   };
   agent.question = q;
   agent.state = 'waiting';
-  addFeed(agent, `asks · ${esc(q.text)}`, 'ask');
+  addFeed(agent, `asks · ${esc(q.text)}`, 'ask', { k: 'ask', q: q.text });
   BUS.dirty();
   BUS.chatSync();
 }
 
 function answerQuestion(agent, kind, text) {
+  if (S.live) {
+    BUS.toast(lx('Read-only view — actions are not enabled yet.', '只读视图 — 暂未开放操作。'));
+    return false;
+  }
   if (!agent || !agent.question) return false;
   const active = typeof document !== 'undefined' ? document.activeElement : null;
   if (active && active.classList && active.classList.contains('reply-input')) active.blur();
@@ -339,9 +345,9 @@ function answerQuestion(agent, kind, text) {
   agent.question = null;
   agent.state = 'working';
   if (agent.task) agent.task.answered = input;
-  addFeed(agent, result, kind === 'skip' ? 'skip' : 'answer');
+  addFeed(agent, result, kind === 'skip' ? 'skip' : 'answer', { k: 'result', result });
   BUS.resolveAction('q:' + q.id, result);
-  BUS.toast(result);
+  BUS.toast(resultText(result));
   BUS.dirty();
   BUS.chatSync();
   if (agent.task) completeStep(agent);
@@ -360,7 +366,7 @@ function maybeStuck(agent) {
     id: newId('s'), reason: s.reason, fix: s.fix, since: S.now,
     until: S.now + rand(150, 240) * 1000, fixing: false, fixerId: null,
   };
-  addFeed(agent, `stuck · ${esc(s.reason)}`, 'stuck');
+  addFeed(agent, `stuck · ${esc(s.reason)}`, 'stuck', { k: 'stuck', reason: s.reason });
   BUS.dirty();
   BUS.chatSync();
   return true;
@@ -374,9 +380,9 @@ function recoverStuck(agent, byFixer, fixer) {
   agent.state = 'working';
   agent.reaction = { type: 'approve', t: 0, dur: 2.2 };
   if (agent.task) { agent.task.steps[agent.task.idx].t = 0; }
-  addFeed(agent, byFixer ? `repaired by ${fixer ? fixer.name : 'Ops'} · ${esc(reason)}` : 'recovered on retry', 'fix');
+  addFeed(agent, byFixer ? `repaired by ${fixer ? fixer.name : 'Ops'} · ${esc(reason)}` : 'recovered on retry', 'fix', byFixer ? { k: 'repaired', fixer: fixer ? fixer.name : null, reason } : { k: 'recovered' });
   BUS.resolveAction('fix:' + agent.id + ':' + stuckId, byFixer ? 'Fixed · back to work' : 'Recovered on retry');
-  BUS.toast(`${agent.name} ${byFixer ? 'repaired · back to work' : 'recovered on retry'}`);
+  BUS.toast(isZh() ? `${agent.name} ${byFixer ? '已修复 · 继续工作' : '重试后恢复'}` : `${agent.name} ${byFixer ? 'repaired · back to work' : 'recovered on retry'}`);
   BUS.dirty();
   BUS.chatSync();
 }
@@ -390,11 +396,15 @@ function pickFixer(exclude) {
 }
 
 function requestFix(agent) {
+  if (S.live) {
+    BUS.toast(lx('Read-only view — actions are not enabled yet.', '只读视图 — 暂未开放操作。'));
+    return false;
+  }
   if (!agent || !agent.stuck) return false;
   if (agent.stuck.fixing) return true;
   const fixer = pickFixer(agent);
   if (!fixer) {
-    BUS.toast('Ops is tied up — retrying in a moment');
+    BUS.toast(isZh() ? '运维正忙 — 稍后自动重试' : 'Ops is tied up — retrying in a moment');
     return false;
   }
   agent.stuck.fixing = true;
@@ -404,8 +414,8 @@ function requestFix(agent) {
     kind: 'fix', targetAgentId: agent.id, destFloor: agent.atFloor,
     destPoint: { x: agent.pos.x + 8, y: agent.pos.y + 4 },
   });
-  addFeed(agent, `fixer dispatched · ${fixer.name} en route`, 'dispatch');
-  BUS.toast(`${fixer.name} is heading to ${agent.name}`);
+  addFeed(agent, `fixer dispatched · ${fixer.name} en route`, 'dispatch', { k: 'dispatch', fixer: fixer.name });
+  BUS.toast(isZh() ? `${fixer.name} 正在前往 ${agent.name}` : `${fixer.name} is heading to ${agent.name}`);
   BUS.resolveAction('fix:' + agent.id + ':' + agent.stuck.id, `${fixer.name} en route`);
   BUS.dirty();
   return true;
@@ -443,7 +453,7 @@ function startErrand(agent) {
   const spots = S.floors[destFloor].spots;
   const destPoint = chance(0.5) ? spots.think : { x: rand(30, 120), y: rand(36, 56) };
   const ok = startTrip(agent, { kind: 'errand', destFloor, destPoint });
-  if (ok) addFeed(agent, `heads up to ${S.floors[destFloor].name}`, 'trip');
+  if (ok) addFeed(agent, `heads up to ${S.floors[destFloor].name}`, 'trip', { k: 'trip', floor: destFloor });
   return ok;
 }
 
@@ -465,11 +475,11 @@ function updateTrip(agent, dt) {
     if (moveToward(agent, tr.destPoint, dt, 24)) {
       if (tr.kind === 'fix') {
         tr.phase = 'repair'; tr.timer = 3.2;
-        addFeed(agent, `repairing ${esc((agentById(tr.targetAgentId) || {}).name || 'the agent')}`, 'fix');
+        addFeed(agent, `repairing ${esc((agentById(tr.targetAgentId) || {}).name || 'the agent')}`, 'fix', { k: 'repairing', target: (agentById(tr.targetAgentId) || {}).name || (isZh() ? '该智能体' : 'the agent') });
         BUS.dirty();
       } else {
         tr.phase = 'dwell'; tr.timer = rand(3.5, 6);
-        agent.bubble = { text: `syncing with ${S.floors[tr.destFloor].name}`, until: S.now + 3200 };
+        agent.bubble = { text: isZh() ? `正在与${S.floors[tr.destFloor].id ? FLOOR_ZH[S.floors[tr.destFloor].id] : S.floors[tr.destFloor].name}同步` : `syncing with ${S.floors[tr.destFloor].name}`, until: S.now + 3200 };
       }
     }
     return;
@@ -762,22 +772,22 @@ function seedFinished() {
 
 function seedFeed() {
   const entries = [
-    { name: 'Vesper', text: 'exported 4 stills · 2 sizes', mins: 4, kind: 'done' },
-    { name: 'Wren', text: 'map scan complete · 18 sources', mins: 9, kind: 'done' },
-    { name: 'Ada', text: 'CI is green again · 38 checks', mins: 14, kind: 'done' },
-    { name: 'Sable', text: 'cleared 12 tickets from the queue', mins: 21, kind: 'done' },
-    { name: 'Pip', text: 'started Podcast edit — Ep. 38', mins: 27, kind: 'start' },
-    { name: 'Iris', text: 'locked the daily plan · 6 floors', mins: 35, kind: 'routine' },
-    { name: 'Juno', text: 'finished Competitor teardown — Northwind', mins: 61, kind: 'done' },
-    { name: 'Mica', text: 'logged 23 parcels at the dock', mins: 88, kind: 'done' },
-    { name: 'Fig', text: 'started color passes for key art', mins: 96, kind: 'start' },
+    { name: 'Vesper', text: 'exported 4 stills · 2 sizes', zh: '导出了 4 张静帧 · 2 种尺寸', mins: 4, kind: 'done' },
+    { name: 'Wren', text: 'map scan complete · 18 sources', zh: '地图扫描完成 · 18 个来源', mins: 9, kind: 'done' },
+    { name: 'Ada', text: 'CI is green again · 38 checks', zh: 'CI 恢复通过 · 38 项检查', mins: 14, kind: 'done' },
+    { name: 'Sable', text: 'cleared 12 tickets from the queue', zh: '清理了队列中的 12 个工单', mins: 21, kind: 'done' },
+    { name: 'Pip', text: 'started Podcast edit — Ep. 38', zh: '开始《播客剪辑 — 第 38 期》', mins: 27, kind: 'start' },
+    { name: 'Iris', text: 'locked the daily plan · 6 floors', zh: '锁定每日计划 · 6 层', mins: 35, kind: 'routine' },
+    { name: 'Juno', text: 'finished Competitor teardown — Northwind', zh: '完成《竞品拆解 — Northwind》', mins: 61, kind: 'done' },
+    { name: 'Mica', text: 'logged 23 parcels at the dock', zh: '在码头记录 23 个包裹', mins: 88, kind: 'done' },
+    { name: 'Fig', text: 'started color passes for key art', zh: '开始主视觉调色', mins: 96, kind: 'start' },
   ];
   for (const e of entries) {
     const a = S.agents.find(x => x.name === e.name);
     if (!a) continue;
     const item = {
       id: newId('f'), at: S.now - e.mins * 60000, agentId: a.id, agentName: a.name,
-      floor: a.floor, text: `${e.name} ${e.text}`, kind: e.kind,
+      floor: a.floor, text: `${e.name} ${e.text}`, zh: e.zh, kind: e.kind,
     };
     S.feed.push(item);
     a.recent.unshift(item);
@@ -786,10 +796,10 @@ function seedFeed() {
 }
 
 /* ─── feed ────────────────────────────────────────────────── */
-function addFeed(agent, text, kind = 'info') {
+function addFeed(agent, text, kind = 'info', meta = null) {
   const item = {
     id: newId('f'), at: S.now, agentId: agent.id, agentName: agent.name,
-    floor: agent.floor, text: agent.name + ' ' + text, kind,
+    floor: agent.floor, text: agent.name + ' ' + text, rawBody: text, meta, kind,
   };
   S.feed.unshift(item);
   if (S.feed.length > 90) S.feed.pop();
@@ -863,30 +873,38 @@ function runRoutine(r, manual) {
   if (!a) return;
   if (a.state === 'stuck' || a.state === 'waiting' || a.trip) {
     a.queuedTask = r.title;
-    if (manual) BUS.toast(`${a.name} is busy — queued for later`);
+    if (manual) BUS.toast(isZh() ? `${a.name} 正忙 — 已排队` : `${a.name} is busy — queued for later`);
     return;
   }
   if (a.state === 'working' && a.task) {
     a.queuedTask = r.title;
-    if (manual) BUS.toast(`Queued for ${a.name}`);
+    if (manual) BUS.toast(isZh() ? `已为 ${a.name} 排队` : `Queued for ${a.name}`);
   } else {
     startTask(a, r.title);
-    if (manual) BUS.toast(`${r.name} started · ${a.name}`);
-    else addFeed(a, `routine · ${r.name}`, 'routine');
+    if (manual) BUS.toast(isZh() ? `${tr(r.name)} 已启动 · ${a.name}` : `${r.name} started · ${a.name}`);
+    else addFeed(a, `routine · ${r.name}`, 'routine', { k: 'routine', name: r.name });
   }
   BUS.dirty();
 }
 
 function toggleRoutine(id) {
+  if (S.live) {
+    BUS.toast(lx('Read-only view — actions are not enabled yet.', '只读视图 — 暂未开放操作。'));
+    return;
+  }
   const r = S.routines.find(x => x.id === id);
   if (!r) return;
   r.enabled = !r.enabled;
   if (r.enabled) r.nextRun = nextRoutineTime(r, S.now + 500);
-  BUS.toast(`${r.name} ${r.enabled ? 'on' : 'paused'}`);
+  BUS.toast(isZh() ? `${tr(r.name)} ${r.enabled ? '已开启' : '已暂停'}` : `${r.name} ${r.enabled ? 'on' : 'paused'}`);
   BUS.dirty();
 }
 
 function runRoutineNow(id) {
+  if (S.live) {
+    BUS.toast(lx('Read-only view — actions are not enabled yet.', '只读视图 — 暂未开放操作。'));
+    return;
+  }
   const r = S.routines.find(x => x.id === id);
   if (r) runRoutine(r, true);
 }
@@ -917,6 +935,10 @@ function updateFx(dt) {
 /* ─── master update ───────────────────────────────────────── */
 function updateSim(dt) {
   S.now = Date.now();
+  if (S.live) {
+    updateFx(dt);
+    return;
+  }
   const ds = dayStartOf(S.now);
   if (ds !== S.dayStart) resetDay(ds);
 
@@ -941,7 +963,7 @@ function resetDay(ds) {
   S.feed = [];
   for (const a of S.agents) { a.tokensToday = 0; a.recent = []; }
   for (const r of S.routines) r.nextRun = nextRoutineTime(r, S.now + 1000);
-  addFeed(S.agents[0], 'new day · towers online', 'routine');
+  addFeed(S.agents[0], 'new day · towers online', 'routine', { k: 'newday' });
   BUS.dirty();
 }
 

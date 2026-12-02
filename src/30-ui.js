@@ -38,12 +38,15 @@ function setHTML(el, html) {
 function initUI() {
   uiReady = true;
   S.theme = document.documentElement.dataset.theme || 'light';
+  applyStaticLang();
   const handleEl = $('.handle');
   if (handleEl) handleEl.textContent = CONFIG.handle;
   const av = $('.avatar');
   if (av) av.textContent = CONFIG.handle.replace('@', '').charAt(0).toUpperCase();
 
   $('#btn-theme').addEventListener('click', () => toggleTheme());
+  const langBtn = $('#btn-lang');
+  if (langBtn) langBtn.addEventListener('click', () => switchLang());
   $('#btn-help').addEventListener('click', () => toggleShortcuts(true));
   $('#btn-ask').addEventListener('click', () => toggleChat());
   $('#btn-building').addEventListener('click', () => selectFloor(null));
@@ -69,7 +72,7 @@ function initUI() {
   chatInput.addEventListener('input', () => {
     if (S.chat.replyTo) {
       const a = agentById(S.chat.replyTo.agentId);
-      chatInput.placeholder = a ? `Reply to ${a.name}…` : 'Write a reply…';
+      chatInput.placeholder = a ? lx(`Reply to ${a.name}…`, `回复 ${a.name}…`) : t('Write a reply…');
     }
   });
 
@@ -108,10 +111,11 @@ function initUI() {
 
 function updateClock() {
   const now = new Date();
-  const t = fmtClock(now);
-  const d = `${fmtDate(now)} · ${S.agents.length} agents`;
+  const clock = fmtClock(now);
+  const suffix = S.live ? ` · ${S.liveError ? t('Bridge offline') : t('live')}` : '';
+  const d = `${fmtDate(now)} · ${S.agents.length} ${t('agents')}${suffix}`;
   const ct = $('#clock-time'), cd = $('#clock-date');
-  if (ct && ct.textContent !== t) ct.textContent = t;
+  if (ct && ct.textContent !== clock) ct.textContent = clock;
   if (cd && cd.textContent !== d) cd.textContent = d;
 }
 
@@ -122,7 +126,7 @@ function setTheme(theme, announce) {
   S.theme = theme;
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem('gbt-theme', theme); } catch (_) {}
-  if (announce) toast(theme === 'dark' ? 'Night lights on' : 'Daylight on');
+  if (announce) toast(theme === 'dark' ? lx('Night lights on', '夜间灯光已开') : lx('Daylight on', '日间模式已开'));
 }
 
 /* ─── selection ───────────────────────────────────────────── */
@@ -177,23 +181,23 @@ function renderKpis() {
   const spend = totalSpend();
   const f = S.filter;
   const html = `
-    <button class="kpi" data-filter="working" data-active="${f === 'working'}" title="Filter working agents">
-      <i class="dot working"></i><b>${c.working}</b><span>working</span>
+    <button class="kpi" data-filter="working" data-active="${f === 'working'}" title="${t('Filter working agents')}">
+      <i class="dot working"></i><b>${c.working}</b><span>${t('working')}</span>
     </button>
-    <button class="kpi" data-filter="waiting" data-active="${f === 'waiting'}" title="Filter waiting agents">
-      <i class="dot waiting"></i><b>${c.waiting}</b><span>waiting</span>
+    <button class="kpi" data-filter="waiting" data-active="${f === 'waiting'}" title="${t('Filter waiting agents')}">
+      <i class="dot waiting"></i><b>${c.waiting}</b><span>${t('waiting')}</span>
     </button>
-    <button class="kpi" data-filter="stuck" data-active="${f === 'stuck'}" title="Filter stuck agents">
-      <i class="dot stuck"></i><b>${c.stuck}</b><span>stuck</span>
+    <button class="kpi" data-filter="stuck" data-active="${f === 'stuck'}" title="${t('Filter stuck agents')}">
+      <i class="dot stuck"></i><b>${c.stuck}</b><span>${t('stuck')}</span>
     </button>
-    <button class="kpi" data-filter="resting" data-active="${f === 'resting'}" title="Filter resting agents">
-      <i class="dot resting"></i><b>${c.resting}</b><span>resting</span>
+    <button class="kpi" data-filter="resting" data-active="${f === 'resting'}" title="${t('Filter resting agents')}">
+      <i class="dot resting"></i><b>${c.resting}</b><span>${t('resting')}</span>
     </button>
-    <button class="kpi spend" data-filter="spend" data-active="${f === 'spend'}" title="Focus the biggest spenders">
-      <span class="spend-ico">$</span><b>${fmtMoney(spend)}</b><span>today</span>
+    <button class="kpi spend" data-filter="spend" data-active="${f === 'spend'}" title="${t('Focus the biggest spenders')}">
+      <span class="spend-ico">$</span><b>${fmtMoney(spend)}</b><span>${t('today')}</span>
     </button>`;
   setHTML($('#kpis'), html);
-  setHTML($('#mobile-live'), `<span title="Working"><i class="dot working"></i>${c.working}</span><span title="Waiting on you"><i class="dot waiting"></i>${c.waiting}</span><span title="Stuck"><i class="dot stuck"></i>${c.stuck}</span>`);
+  setHTML($('#mobile-live'), `<span title="${t('working')}"><i class="dot working"></i>${c.working}</span><span title="${t('waiting')}"><i class="dot waiting"></i>${c.waiting}</span><span title="${t('stuck')}"><i class="dot stuck"></i>${c.stuck}</span>`);
 }
 
 function renderFloors() {
@@ -203,14 +207,14 @@ function renderFloors() {
     list.forEach(a => co[a.state]++);
     const active = S.view.floor === f.index ? 'active' : '';
     const alerts = [
-      co.waiting ? `<span class="mini-alert wait">${co.waiting}Q</span>` : '',
-      co.stuck ? `<span class="mini-alert stuck">${co.stuck}!</span>` : '',
+      co.waiting ? `<span class="mini-alert wait">${co.waiting}${lx('Q', '待')}</span>` : '',
+      co.stuck ? `<span class="mini-alert stuck">${co.stuck}${lx('!', '卡')}</span>` : '',
     ].join('');
     return `<button class="floor-btn ${active}" data-act="floor" data-floor="${f.index}">
       <span class="floor-rail" style="background:${f.accent}"></span>
       <span class="floor-name">
-        <b>${f.name} <span class="floor-num">0${f.index + 1}</span></b>
-        <span>${co.working} working · ${co.waiting} waiting${co.stuck ? ' · ' + co.stuck + ' stuck' : ''}</span>
+        <b>${floorName(f.index)} <span class="floor-num">0${f.index + 1}</span></b>
+        <span>${co.working} ${t('working')} · ${co.waiting} ${t('waiting')}${co.stuck ? ' · ' + co.stuck + ' ' + t('stuck') : ''}</span>
       </span>
       <span class="floor-count">
         <span class="n">${list.length}</span>
@@ -222,7 +226,7 @@ function renderFloors() {
   const activeFloor = S.view.floor != null ? S.floors[S.view.floor] : null;
   const btn = $('#btn-building');
   if (btn) {
-    btn.textContent = activeFloor ? 'Back to tower' : 'Whole tower';
+    btn.textContent = activeFloor ? t('Back to tower') : t('Whole tower');
     btn.disabled = !activeFloor;
     btn.style.opacity = activeFloor ? '1' : '.45';
   }
@@ -240,7 +244,7 @@ function renderWaiting() {
   if (!total) {
     setHTML($('#waiting-body'), `<div class="empty-state">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
-      <span>All clear. Every agent is moving.</span>
+      <span>${S.live ? t('Nothing waiting on you.') : t('All clear. Every agent is moving.')}</span>
     </div>`);
     return;
   }
@@ -252,17 +256,19 @@ function renderWaiting() {
     parts.push(`<article class="wait-card stuck">
       <div class="wait-head">
         <span class="dot stuck"></span>
-        <span class="who"><b>${esc(a.name)}</b><span>${esc(S.floors[a.floor].name)} · floor 0${a.floor + 1}</span></span>
-        <span class="badge red">${s.fixing ? 'Fixing' : 'Stuck'}</span>
-        <span class="t">${mins}m</span>
+        <span class="who"><b>${esc(a.name)}</b><span>${esc(floorName(a.floor))} · ${lx(`floor 0${a.floor + 1}`, `0${a.floor + 1} 层`)}</span></span>
+        <span class="badge red">${s.fixing ? t('Fixing') : t('Stuck')}</span>
+        <span class="t">${lx(`${mins}m`, `${mins} 分`)}</span>
       </div>
-      <div class="why"><div class="k">Why stuck</div><p>${esc(s.reason)}</p></div>
-      <div class="fix-hint"><b>Fix:</b> ${esc(s.fix)}</div>
+      <div class="why"><div class="k">${t('Why stuck')}</div><p>${esc(tr(s.reason))}</p></div>
+      <div class="fix-hint"><b>${t('Fix:')}</b> ${esc(tr(s.fix))}</div>
       <div class="card-actions">
-        ${s.fixing
-          ? `<button class="btn" disabled><span class="spin"></span>${fixer ? esc(fixer.name) + ' en route' : 'Fixer en route'}</button>`
-          : `<button class="btn danger" data-act="fix" data-agent="${a.id}">Fix</button>`}
-        <button class="btn ghost" data-act="open-chat" data-agent="${a.id}">Chat</button>
+        ${S.live
+          ? `<span class="live-note">${t('Read-only')}</span>`
+          : (s.fixing
+            ? `<button class="btn" disabled><span class="spin"></span>${fixer ? esc(fixer.name) + ' ' + t('en route') : t('en route')}</button>`
+            : `<button class="btn danger" data-act="fix" data-agent="${a.id}">${t('Fix')}</button>`)}
+        <button class="btn ghost" data-act="open-chat" data-agent="${a.id}">${t('Chat')}</button>
       </div>
     </article>`);
   }
@@ -273,51 +279,58 @@ function renderWaiting() {
     parts.push(`<article class="wait-card q" data-qid="${q.id}">
       <div class="wait-head">
         <span class="dot waiting"></span>
-        <span class="who"><b>${esc(a.name)}</b><span>${esc(S.floors[a.floor].name)} · floor 0${a.floor + 1}</span></span>
-        <span class="badge amber">Waiting</span>
-        <span class="t">${mins < 1 ? 'now' : mins + 'm'}</span>
+        <span class="who"><b>${esc(a.name)}</b><span>${esc(floorName(a.floor))} · ${lx(`floor 0${a.floor + 1}`, `0${a.floor + 1} 层`)}</span></span>
+        <span class="badge amber">${t('Waiting')}</span>
+        <span class="t">${mins < 1 ? t('now') : lx(`${mins}m`, `${mins} 分`)}</span>
       </div>
-      <p class="qtext">${esc(q.text)}</p>
-      <div class="card-actions">
-        <button class="btn primary" data-act="approve" data-agent="${a.id}">Approve</button>
-        <button class="btn" data-act="reply" data-agent="${a.id}" data-q="${q.id}">Reply</button>
-        <button class="btn ghost" data-act="skip" data-agent="${a.id}">Skip</button>
-      </div>
-      ${open ? `<div class="reply-box">
-        <div class="suggestions">
-          ${q.replies.map(r => `<button class="suggestion" data-act="reply-suggest" data-agent="${a.id}" data-text="${escAttr(r)}">${esc(r)}</button>`).join('')}
+      <p class="qtext">${esc(tr(q.text))}</p>
+      ${S.live ? `
+        <div class="live-options">${(q.replies || []).map(r => `<span>${esc(tr(r))}</span>`).join('')}</div>
+        <div class="card-actions">
+          <span class="live-note">${t('Read-only')}</span>
+          <button class="btn ghost" data-act="open-chat" data-agent="${a.id}">${t('Chat')}</button>
+        </div>` : `
+        <div class="card-actions">
+          <button class="btn primary" data-act="approve" data-agent="${a.id}">${t('Approve')}</button>
+          <button class="btn" data-act="reply" data-agent="${a.id}" data-q="${q.id}">${t('Reply')}</button>
+          <button class="btn ghost" data-act="skip" data-agent="${a.id}">${t('Skip')}</button>
         </div>
-        <div class="reply-row">
-          <input class="reply-input" data-agent="${a.id}" placeholder="Write a note…" aria-label="Reply to ${escAttr(a.name)}">
-          <button data-act="reply-send" data-agent="${a.id}" aria-label="Send reply">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
-          </button>
-        </div>
-      </div>` : ''}
+        ${open ? `<div class="reply-box">
+          <div class="suggestions">
+            ${q.replies.map(r => `<button class="suggestion" data-act="reply-suggest" data-agent="${a.id}" data-text="${escAttr(tr(r))}">${esc(tr(r))}</button>`).join('')}
+          </div>
+          <div class="reply-row">
+            <input class="reply-input" data-agent="${a.id}" placeholder="${t('Write a note…')}" aria-label="Reply to ${escAttr(a.name)}">
+            <button data-act="reply-send" data-agent="${a.id}" aria-label="Send reply">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+            </button>
+          </div>
+        </div>` : ''}`}
     </article>`);
   }
   setHTML($('#waiting-body'), parts.join(''));
 }
 
 function routineCadence(r) {
-  if (r.cadence === 'every') return `every ${r.every} min`;
-  if (r.cadence === 'weekly') return `Fri ${r.at}`;
-  return `daily ${r.at}`;
+  if (r.cadence === 'cron') return r.cronText || lx('event', '事件');
+  if (r.cadence === 'every') return lx(`every ${r.every} min`, `每 ${r.every} 分钟`);
+  if (r.cadence === 'weekly') return lx(`Fri ${r.at}`, `周五 ${r.at}`);
+  return lx(`daily ${r.at}`, `每天 ${r.at}`);
 }
 
 function renderRoutines() {
   const enabled = S.routines.filter(r => r.enabled).length;
   const hint = $('#routines-hint');
-  if (hint) hint.textContent = `${enabled}/${S.routines.length} on`;
+  if (hint) hint.textContent = `${enabled}/${S.routines.length} ${t('on')}`;
   const html = S.routines.map(r => {
-    const left = r.nextRun - S.now;
-    const soon = r.enabled && left < 60000;
-    const cd = r.enabled ? fmtCountdown(left) : 'paused';
+    const left = r.nextRun ? r.nextRun - S.now : null;
+    const soon = r.enabled && left != null && left < 60000;
+    const cd = !r.enabled ? t('paused') : left == null ? (r.cronText || lx('event', '事件')) : fmtCountdown(left);
     return `<div class="routine ${r.enabled ? '' : 'off'}">
-      <div class="info"><b>${esc(r.name)}</b><span>${esc(r.agentName)} · ${routineCadence(r)}</span></div>
+      <div class="info"><b>${esc(tr(r.name))}</b><span>${esc(r.agentName)} · ${routineCadence(r)}</span></div>
       <div class="cd ${soon ? 'soon' : ''}">${cd}</div>
-      <button class="switch" role="switch" aria-checked="${r.enabled}" aria-label="${escAttr(r.name)} schedule" data-act="routine-toggle" data-routine="${r.id}"></button>
-      <button class="run-now" data-act="routine-run" data-routine="${r.id}" title="Run now" aria-label="Run ${escAttr(r.name)} now">
+      <button class="switch" role="switch" aria-checked="${r.enabled}" aria-label="${escAttr(r.name)} schedule" data-act="routine-toggle" data-routine="${r.id}" ${S.live ? 'disabled' : ''}></button>
+      <button class="run-now" data-act="routine-run" data-routine="${r.id}" title="${S.live ? t('Read-only') : t('Run now')}" aria-label="${t('Run now')} ${escAttr(r.name)}" ${S.live ? 'disabled' : ''}>
         <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
       </button>
     </div>`;
@@ -333,18 +346,18 @@ function renderFinished() {
     return `<div class="fin-item ${open ? 'open' : ''}">
       <button class="fin-row" data-act="finish-toggle" data-fin="${it.id}" aria-expanded="${open}">
         <span class="tick"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></span>
-        <span class="t"><b>${esc(it.title)}</b><span>${esc(it.agentName)}</span></span>
+        <span class="t"><b>${esc(tr(it.title))}</b><span>${esc(it.agentName)}</span></span>
         <time>${fmtTimeShort(it.at)}</time>
         <span class="chev">›</span>
       </button>
       ${open ? `<div class="fin-detail">
-        <p class="out">${esc(it.output)}</p>
+        <p class="out">${esc(tr(it.output))}</p>
         <div class="fin-grid">
-          <div class="fin-stat"><span>Runtime</span><b>${fmtDuration(it.runtime)}</b></div>
-          <div class="fin-stat"><span>Cost</span><b>${fmtCost(it.cost)}</b></div>
-          <div class="fin-stat"><span>Tokens</span><b>${fmtTokens(it.tokens)}</b></div>
+          <div class="fin-stat"><span>${t('Runtime')}</span><b>${fmtDuration(it.runtime)}</b></div>
+          <div class="fin-stat"><span>${t('Cost')}</span><b>${fmtCost(it.cost)}</b></div>
+          <div class="fin-stat"><span>${t('Tokens')}</span><b>${fmtTokens(it.tokens)}</b></div>
         </div>
-        <p class="fin-input">My input · <b>${esc(it.input)}</b></p>
+        <p class="fin-input">${t('My input')} · <b>${esc(resultText(it.input))}</b></p>
       </div>` : ''}
     </div>`;
   }).join('');
@@ -368,6 +381,10 @@ function renderContext() {
 
 function buildingContext() {
   const c = statusCounts();
+  const liveCount = S.liveSources.filter(s => s.state === 'live').length;
+  const liveText = S.live
+    ? (S.liveError ? t('Bridge offline') : lx(`${liveCount}/${S.liveSources.length} sources live`, `${liveCount}/${S.liveSources.length} 数据源在线`))
+    : lx('live', '实时');
   const tiles = S.floors.slice().reverse().map(f => {
     const co = { working: 0, waiting: 0, stuck: 0, resting: 0 };
     f.agents.forEach(a => co[a.state]++);
@@ -378,24 +395,24 @@ function buildingContext() {
       co[k] ? `<i style="width:${co[k] / total * 100}%;background:${STATUS[k].color}"></i>` : ''
     ).join('');
     return `<button class="tower-tile" data-act="floor" data-floor="${f.index}">
-      <span class="top"><span class="dot" style="background:${col}"></span><span class="nm">${f.name}</span><span class="fl">0${f.index + 1}</span></span>
-      <span class="bottom">${co.working}w · ${co.waiting}q${co.stuck ? ` · ${co.stuck}!` : ''} · ${co.resting}r</span>
+      <span class="top"><span class="dot" style="background:${col}"></span><span class="nm">${floorName(f.index)}</span><span class="fl">0${f.index + 1}</span></span>
+      <span class="bottom">${lx(`${co.working}w · ${co.waiting}q${co.stuck ? ` · ${co.stuck}!` : ''} · ${co.resting}r`, `${co.working}工 · ${co.waiting}待${co.stuck ? ` · ${co.stuck}卡` : ''} · ${co.resting}休`)}</span>
       <span class="bar">${segs}</span>
     </button>`;
   }).join('');
   return `<div class="ctx-head">
       <div class="tt">
-        <span class="ctx-eyebrow">Command center</span>
-        <span class="ctx-title">Whole tower <span class="dot" style="background:${c.stuck ? 'var(--stuck)' : c.waiting ? 'var(--waiting)' : 'var(--working)'}"></span></span>
-        <span class="ctx-sub">${S.agents.length} agents · ${S.floors.length} floors · live</span>
+        <span class="ctx-eyebrow">${t('Command center')}</span>
+        <span class="ctx-title">${t('Whole tower')} <span class="dot" style="background:${c.stuck ? 'var(--stuck)' : c.waiting ? 'var(--waiting)' : 'var(--working)'}"></span></span>
+        <span class="ctx-sub">${lx(`${S.agents.length} agents · ${S.floors.length} floors · ${liveText}`, `${S.agents.length} 个智能体 · ${S.floors.length} 层 · ${liveText}`)}</span>
       </div>
     </div>
     <div class="tower-grid">${tiles}</div>
     <div class="summary-strip">
-      <span class="it"><span class="dot working"></span>${c.working} working</span>
-      <span class="it"><span class="dot waiting"></span>${c.waiting} waiting</span>
-      <span class="it"><span class="dot stuck"></span>${c.stuck} stuck</span>
-      <span class="it"><span class="dot resting"></span>${c.resting} resting</span>
+      <span class="it"><span class="dot working"></span>${c.working} ${t('working')}</span>
+      <span class="it"><span class="dot waiting"></span>${c.waiting} ${t('waiting')}</span>
+      <span class="it"><span class="dot stuck"></span>${c.stuck} ${t('stuck')}</span>
+      <span class="it"><span class="dot resting"></span>${c.resting} ${t('resting')}</span>
     </div>`;
 }
 
@@ -406,30 +423,30 @@ function floorContext(i) {
   f.agents.forEach(a => co[a.state]++);
   const rows = f.agents.map(a => `<button class="team-row" data-act="agent" data-agent="${a.id}">
     <span class="agent-av"></span>
-    <span class="nm"><b>${esc(a.name)}</b><span>${esc(a.job)}</span></span>
-    <span class="st" style="color:${a.state === 'waiting' ? 'var(--waiting)' : a.state === 'stuck' ? 'var(--stuck)' : a.state === 'working' ? 'var(--working)' : 'var(--ink-3)'}">${a.state}</span>
+    <span class="nm"><b>${esc(a.name)}</b><span>${esc(jobName(a))}</span></span>
+    <span class="st" style="color:${a.state === 'waiting' ? 'var(--waiting)' : a.state === 'stuck' ? 'var(--stuck)' : a.state === 'working' ? 'var(--working)' : 'var(--ink-3)'}">${statusName(a.state)}</span>
   </button>`).join('');
   const st = floorStatus(i);
   return `<div class="ctx-head">
       <div class="tt">
-        <span class="ctx-eyebrow">Floor 0${i + 1} · ${STATUS[st].label}</span>
-        <span class="ctx-title"><span class="dot" style="background:${f.accent}"></span>${f.name}</span>
-        <span class="ctx-sub">${f.agents.length} agents · ${co.working} working · ${co.waiting} waiting${co.stuck ? ' · ' + co.stuck + ' stuck' : ''}</span>
+        <span class="ctx-eyebrow">${lx(`Floor 0${i + 1} · ${STATUS[st].label}`, `0${i + 1} 层 · ${statusName(st)}`)}</span>
+        <span class="ctx-title"><span class="dot" style="background:${f.accent}"></span>${floorName(i)}</span>
+        <span class="ctx-sub">${lx(`${f.agents.length} agents · ${co.working} working · ${co.waiting} waiting${co.stuck ? ' · ' + co.stuck + ' stuck' : ''}`, `${f.agents.length} 个智能体 · ${co.working} 工作中 · ${co.waiting} 待处理${co.stuck ? ' · ' + co.stuck + ' 卡住' : ''}`)}</span>
       </div>
-      <button class="ctx-back" data-act="building" aria-label="Back to tower">
+      <button class="ctx-back" data-act="building" aria-label="${t('Back to tower')}">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
     </div>
     <div class="team-list">${rows}</div>
     <div class="ctx-actions" style="margin-top:10px">
-      <button class="btn primary" data-act="open-chat" data-agent="${f.agents[0] ? f.agents[0].id : ''}">Chat with ${f.agents[0] ? esc(f.agents[0].name) : 'the floor'}</button>
-      <button class="btn" data-act="building">Whole tower</button>
+      <button class="btn primary" data-act="open-chat" data-agent="${f.agents[0] ? f.agents[0].id : ''}">${f.agents[0] ? lx(`Chat with ${esc(f.agents[0].name)}`, `和 ${esc(f.agents[0].name)} 聊聊`) : (isZh() ? '楼层聊天' : 'Floor chat')}</button>
+      <button class="btn" data-act="building">${t('Whole tower')}</button>
     </div>`;
 }
 
 function agentContext(a) {
   const f = S.floors[a.floor];
-  const m = modelOf(a);
+  const modelName = modelLabel(a);
   const task = a.task;
   const steps = task ? task.steps : [];
   const idx = task ? task.idx : 0;
@@ -439,20 +456,20 @@ function agentContext(a) {
     for (let k = from; k < to; k++) {
       const st = steps[k];
       const cls = k < idx ? 'done' : k === idx ? 'now' : 'next';
-      const label = st.kind === 'ask' && k === idx && a.state === 'waiting' ? 'waiting on you' : st.label;
+      const label = st.kind === 'ask' && k === idx && a.state === 'waiting' ? t('waiting on you') : tr(st.label);
       const icon = k < idx ? '<span class="mk">✓</span>' : k === idx ? '<span class="mk"></span>' : '<span class="mk"></span>';
       stepRows += `<div class="step ${cls}">${icon}<span class="lb">${esc(label)}</span></div>`;
     }
   } else {
-    stepRows = `<div class="step next"><span class="mk"></span><span class="lb">between tasks</span></div>`;
+    stepRows = `<div class="step next"><span class="mk"></span><span class="lb">${t('Between tasks')}</span></div>`;
   }
   const runtime = task ? (S.now - task.startedAt) / 1000 : 0;
-  const taskCost = task ? task.tokens / 1e6 * m.price : 0;
+  const taskCost = task ? (S.live ? (task.cost || 0) : task.tokens / 1e6 * modelOf(a).price) : 0;
   const tokens = task ? task.tokens : 0;
-  const recent = (a.recent || []).slice(0, 3).map(r => `<div class="r"><time>${fmtTimeShort(r.at)}</time><p>${esc(r.text.replace(a.name + ' ', ''))}</p></div>`).join('');
-  const statusChip = `<span class="chip status ${a.state}">${a.state}</span>`;
+  const recent = (a.recent || []).slice(0, 3).map(r => `<div class="r"><time>${fmtTimeShort(r.at)}</time><p>${esc(feedBody(r))}</p></div>`).join('');
+  const statusChip = `<span class="chip status ${a.state}">${statusName(a.state)}</span>`;
   const fixBtn = a.state === 'stuck'
-    ? `<button class="btn danger" data-act="fix" data-agent="${a.id}" style="flex:0 0 auto">Fix</button>`
+    ? `<button class="btn danger" data-act="fix" data-agent="${a.id}" style="flex:0 0 auto">${t('Fix')}</button>`
     : '';
   return `<div class="ctx-agent-head">
       <span class="agent-avatar-lg">
@@ -461,27 +478,27 @@ function agentContext(a) {
       </span>
       <div class="nm">
         <b>${esc(a.name)}</b>
-        <span>${esc(a.job)} · ${f.name} · floor 0${a.floor + 1}</span>
-        <div class="chips">${statusChip}<span class="chip">${m.short} model</span><span class="chip">${fmtMoneyShort(agentSpend(a))} today</span></div>
+        <span>${esc(jobName(a))} · ${floorName(a.floor)} · ${lx(`floor 0${a.floor + 1}`, `0${a.floor + 1} 层`)}</span>
+        <div class="chips">${statusChip}<span class="chip" title="${escAttr(modelName)}">${modelShortLabel(a)} ${t('model')}</span><span class="chip">${fmtMoneyShort(agentSpend(a))} ${t('today')}</span></div>
       </div>
-      <button class="ctx-back" data-act="floor" data-floor="${a.floor}" aria-label="Back to floor">
+      <button class="ctx-back" data-act="floor" data-floor="${a.floor}" aria-label="${t('Back to floor')}">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
     </div>
     <div class="task-block">
-      <div class="k">${task ? 'Current task' : 'Status'}</div>
-      <div class="title">${task ? esc(task.title) : (a.state === 'resting' ? 'Resting' : a.state === 'waiting' ? 'Waiting on you' : 'Between tasks')}</div>
+      <div class="k">${task ? t('Current task') : t('Status')}</div>
+      <div class="title">${task ? esc(tr(task.title)) : (a.state === 'resting' ? t('Resting') : a.state === 'waiting' ? t('Waiting on you') : t('Between tasks'))}</div>
       <div class="steps">${stepRows}</div>
     </div>
     <div class="metrics">
-      <div class="metric"><span>Runtime</span><b>${task ? fmtDuration(runtime) : '—'}</b></div>
-      <div class="metric"><span>Task cost</span><b>${fmtCost(taskCost)}</b></div>
-      <div class="metric"><span>Tokens</span><b>${fmtTokens(tokens)}</b></div>
+      <div class="metric"><span>${t('Runtime')}</span><b>${task ? fmtDuration(runtime) : '—'}</b></div>
+      <div class="metric"><span>${t('Task cost')}</span><b>${fmtCost(taskCost)}</b></div>
+      <div class="metric"><span>${t('Tokens')}</span><b>${fmtTokens(tokens)}</b></div>
     </div>
-    <div class="recent">${recent || `<div class="r"><p>No activity yet this session.</p></div>`}</div>
+    <div class="recent">${recent || `<div class="r"><p>${t('No activity yet this session.')}</p></div>`}</div>
     <div class="ctx-actions">
-      <button class="btn primary" data-act="open-chat" data-agent="${a.id}">Open chat</button>
-      <button class="btn" data-act="floor" data-floor="${a.floor}">Floor view</button>
+      <button class="btn primary" data-act="open-chat" data-agent="${a.id}">${t('Open chat')}</button>
+      <button class="btn" data-act="floor" data-floor="${a.floor}">${t('Floor view')}</button>
       ${fixBtn}
     </div>`;
 }
@@ -491,13 +508,13 @@ function renderSpend() {
   const total = totalSpend();
   const budget = CONFIG.budget;
   const pct = total / budget * 100;
-  const proj = projectedSpend();
-  const over = proj > budget;
+  const proj = S.live ? total : projectedSpend();
+  const over = S.live ? total > budget : proj > budget;
   const left = Math.max(0, budget - total);
-  const burn = burnNow();
+  const burn = S.live ? 0 : burnNow();
   const rows = [];
   if (S.spendSplit === 'floor') {
-    const list = S.floors.map(f => ({ name: f.name, value: floorSpend(f.index), color: f.accent }));
+    const list = S.floors.map(f => ({ name: floorName(f.index), value: floorSpend(f.index), color: f.accent }));
     list.sort((a, b) => b.value - a.value);
     const max = Math.max(1, ...list.map(x => x.value));
     for (const it of list) {
@@ -520,24 +537,25 @@ function renderSpend() {
   }
   const top = S.agents.slice().sort((a, b) => agentBurnPerHour(b) - agentBurnPerHour(a))[0];
   const html = `<div class="spend-top">
-      <div class="spend-total"><span class="lbl">Today · live</span><b>${fmtMoney(total)}<span>/ $${budget}</span></b></div>
-      <div class="spend-proj">By 22:00<b class="${over ? 'over' : ''}">${fmtMoney(proj)}</b>${over ? 'over budget' : 'on track'}</div>
+      <div class="spend-total"><span class="lbl">${t('Today · live')}</span><b>${fmtMoney(total)}<span>/ $${budget}</span></b></div>
+      <div class="spend-proj">${S.live ? t('Live total') : t('By 22:00')}<b class="${over ? 'over' : ''}">${fmtMoney(proj)}</b>${S.live ? '' : (over ? t('over budget') : t('on track'))}</div>
     </div>
     <div class="budget-bar">
       <div class="budget-fill" style="width:${clamp(pct, 0, 100).toFixed(1)}%"></div>
-      <div class="budget-mark" style="left:${clamp(proj / budget * 100, 0, 100).toFixed(1)}%" title="Projection"></div>
+      ${S.live ? '' : `<div class="budget-mark" style="left:${clamp(proj / budget * 100, 0, 100).toFixed(1)}%" title="${t('Projection')}"></div>`}
     </div>
-    <div class="budget-note"><span>${pct.toFixed(0)}% of budget</span><span>${over ? 'projected over' : fmtMoneyShort(left) + ' left'}</span></div>
+    <div class="budget-note"><span>${lx(`${pct.toFixed(0)}% of budget`, `预算已用 ${pct.toFixed(0)}%`)}</span><span>${over ? t('projected over') : lx(`${fmtMoneyShort(left)} left`, `剩余 ${fmtMoneyShort(left)}`)}</span></div>
+    ${S.live && S.liveSpend && !S.liveSpend.costKnown ? `<div class="budget-note"><span>${t('Cost not reported')}</span></div>` : ''}
     <div class="spend-toggle">
-      <button class="${S.spendSplit === 'floor' ? 'active' : ''}" data-act="spend-split" data-split="floor">By floor</button>
-      <button class="${S.spendSplit === 'agent' ? 'active' : ''}" data-act="spend-split" data-split="agent">By agent</button>
+      <button class="${S.spendSplit === 'floor' ? 'active' : ''}" data-act="spend-split" data-split="floor">${t('By floor')}</button>
+      <button class="${S.spendSplit === 'agent' ? 'active' : ''}" data-act="spend-split" data-split="agent">${t('By agent')}</button>
     </div>
     <div class="split-list">${rows.join('')}</div>
     <div class="burn">
-      <div class="burn-top"><span class="k">Burning now</span><b>$${burn.toFixed(2)}<em>/hr</em></b></div>
+      <div class="burn-top"><span class="k">${t('Burning now')}</span><b>$${burn.toFixed(2)}<em>/${t('hr')}</em></b></div>
       ${top && agentBurnPerHour(top) > 0
-        ? `<div class="top-burner"><span class="flame">▲</span><span><b>${esc(top.name)}</b> · ${S.floors[top.floor].name}</span><span class="rate">$${agentBurnPerHour(top).toFixed(2)}/hr</span></div>`
-        : `<div class="top-burner"><span class="flame">·</span><span><b>Idle</b> · every agent is resting</span></div>`}
+        ? `<div class="top-burner"><span class="flame">▲</span><span><b>${esc(top.name)}</b> · ${floorName(top.floor)}</span><span class="rate">$${agentBurnPerHour(top).toFixed(2)}/${t('hr')}</span></div>`
+        : `<div class="top-burner"><span class="flame">·</span><span><b>${t('Idle')}</b> · ${t('every agent is resting')}</span></div>`}
     </div>`;
   setHTML($('#spend-body'), html);
 }
@@ -558,7 +576,7 @@ function renderActivity() {
   const items = S.feed.filter(f => !scoped || !scopeAllowed || f.floor === sf);
   const rows = items.slice(0, 40).map(f => {
     const floor = S.floors[f.floor];
-    const text = f.text.startsWith(f.agentName + ' ') ? f.text.slice(f.agentName.length + 1) : f.text;
+    const text = feedBody(f);
     return `<div class="feed-item">
       <time>${fmtTimeShort(f.at)}</time>
       <span class="fd" style="background:${floor ? floor.accent : 'var(--ink-3)'}"></span>
@@ -566,13 +584,13 @@ function renderActivity() {
     </div>`;
   }).join('');
   const html = `<div class="card-head">
-      <h2>Activity</h2>
+      <h2>${t('Activity')}</h2>
       <div class="scope-toggle">
-        <button class="${!scoped ? 'active' : ''}" data-act="feed-scope" data-scope="all" ${scoped ? '' : ''}>All</button>
-        <button class="${scoped ? 'active' : ''}" data-act="feed-scope" data-scope="floor" ${scopeAllowed ? '' : 'disabled'} title="${scopeAllowed ? 'Show this floor' : 'Pick a floor first'}">This floor</button>
+        <button class="${!scoped ? 'active' : ''}" data-act="feed-scope" data-scope="all" ${scoped ? '' : ''}>${t('All')}</button>
+        <button class="${scoped ? 'active' : ''}" data-act="feed-scope" data-scope="floor" ${scopeAllowed ? '' : 'disabled'} title="${scopeAllowed ? t('Show this floor') : t('Pick a floor first')}">${t('This floor')}</button>
       </div>
     </div>
-    <div class="feed" id="feed">${rows || '<div class="feed-empty">No activity yet.</div>'}</div>`;
+    <div class="feed" id="feed">${rows || `<div class="feed-empty">${t('No activity yet.')}</div>`}</div>`;
   const el = $('#activity-body');
   const feedEl = el ? el.querySelector('.feed') : null;
   const keep = feedEl ? feedEl.scrollTop : 0;
@@ -624,30 +642,32 @@ function openChatForAgent(id) {
   $('#chat').setAttribute('aria-hidden', 'false');
   updateChatChrome();
   const { html, actions } = agentAnswer(a, true);
-  S.chat.messages.push({ id: newId('m'), role: 'bot', html, actions, at: S.now });
+  S.chat.messages.push({ id: newId('m'), role: 'bot', html, actions, at: S.now, agentIntro: true });
   renderChatFull();
   setTimeout(() => { const inp = $('#chat-text'); if (inp) inp.focus(); }, 30);
 }
 
 function resetAssistantThread() {
-  const html = `Tower link is live. I can see every floor, every agent, and every dollar.<br><span class="muted">Ask about a floor, an agent, or the money — the header stays current.</span>`;
-  S.chat.messages = [{ id: newId('m'), role: 'bot', html, actions: [], at: S.now }];
+  const html = isZh()
+    ? `大厦已连线。每一层、每个智能体、每一笔花费，我都能看到。<br><span class="muted">可以问我楼层、智能体或花费——顶部状态始终实时。</span>`
+    : `Tower link is live. I can see every floor, every agent, and every dollar.<br><span class="muted">Ask about a floor, an agent, or the money — the header stays current.</span>`;
+  S.chat.messages = [{ id: newId('m'), role: 'bot', html, actions: [], at: S.now, greeting: true }];
 }
 
 function updateChatChrome() {
   const title = $('#chat-title'), sub = $('#chat-sub'), mark = $('#chat-mark');
   if (S.chat.mode === 'agent') {
     const a = agentById(S.chat.agentId);
-    if (title) title.textContent = a ? `Talking to ${a.name}` : 'Agent chat';
-    if (sub) sub.textContent = a ? `${a.job} · ${S.floors[a.floor].name} · floor 0${a.floor + 1}` : '';
+    if (title) title.textContent = a ? lx(`Talking to ${a.name}`, `正在和 ${a.name} 聊天`) : (isZh() ? '智能体聊天' : 'Agent chat');
+    if (sub) sub.textContent = a ? `${jobName(a)} · ${floorName(a.floor)} · ${lx(`floor 0${a.floor + 1}`, `0${a.floor + 1} 层`)}` : '';
     if (mark) { mark.textContent = a ? a.name.charAt(0) : '·'; mark.style.background = a ? `linear-gradient(140deg, ${a.accent}, ${darken(a.accent, 0.35)})` : ''; }
   } else {
-    if (title) title.textContent = 'Ask the tower';
-    if (sub) sub.textContent = 'Live answers from the simulation';
+    if (title) title.textContent = t('Ask the tower');
+    if (sub) sub.textContent = t('Live answers from the simulation');
     if (mark) { mark.textContent = '✦'; mark.style.background = ''; }
   }
   const inp = $('#chat-text');
-  if (inp) inp.placeholder = S.chat.replyTo ? 'Write a reply…' : 'Ask about agents, floors, or spend';
+  if (inp) inp.placeholder = S.chat.replyTo ? t('Write a reply…') : t('Ask about agents, floors, or spend');
 }
 
 function renderChatFull() {
@@ -662,10 +682,10 @@ function renderChatHeader() {
   if (!el) return;
   const { q, s } = chatCounts();
   const parts = [];
-  if (q) parts.push(`${q} waiting`);
-  if (s) parts.push(`${s} stuck`);
+  if (q) parts.push(`${q} ${t('waiting')}`);
+  if (s) parts.push(`${s} ${t('stuck')}`);
   const clear = parts.length === 0;
-  const text = clear ? 'All handled.' : parts.join(' · ');
+  const text = clear ? t('All handled.') : parts.join(' · ');
   if (el.textContent !== text) el.textContent = text;
   el.classList.toggle('clear', clear);
   if (chatWasClear !== clear) {
@@ -679,19 +699,19 @@ function renderChatChips() {
   if (!el) return;
   let html = '';
   if (S.chat.mode === 'agent') {
-    html = `<button class="qchip" data-act="chip" data-prompt="status">What are you doing?</button>
-      <button class="qchip" data-act="chip" data-prompt="recent">Recent activity</button>
-      <button class="qchip" data-act="chip" data-prompt="team">Who else is on this floor?</button>`;
+    html = `<button class="qchip" data-act="chip" data-prompt="status">${t('What are you doing?')}</button>
+      <button class="qchip" data-act="chip" data-prompt="recent">${t('Recent activity')}</button>
+      <button class="qchip" data-act="chip" data-prompt="team">${t('Who else is on this floor?')}</button>`;
   } else {
-    html = `<button class="qchip" data-act="chip" data-prompt="summary">Summary</button>
-      <button class="qchip" data-act="chip" data-prompt="waiting">Who is waiting?</button>
-      <button class="qchip" data-act="chip" data-prompt="failed">What failed?</button>
-      <button class="qchip" data-act="chip" data-prompt="spend">Spend today</button>`;
+    html = `<button class="qchip" data-act="chip" data-prompt="summary">${t('Summary')}</button>
+      <button class="qchip" data-act="chip" data-prompt="waiting">${t('Who is waiting?')}</button>
+      <button class="qchip" data-act="chip" data-prompt="failed">${t('What failed?')}</button>
+      <button class="qchip" data-act="chip" data-prompt="spend">${t('Spend today')}</button>`;
   }
   setHTML(el, html);
   if (S.chat.replyTo) {
     const a = agentById(S.chat.replyTo.agentId);
-    const bar = `<button class="qchip" data-act="chat-cancel-reply">✕ Cancel reply${a ? ' to ' + esc(a.name) : ''}</button>`;
+    const bar = `<button class="qchip" data-act="chat-cancel-reply">✕ ${t('Cancel reply')}${a ? ' ' + esc(a.name) : ''}</button>`;
     if (el.lastElementChild && !el.querySelector('[data-act="chat-cancel-reply"]')) el.insertAdjacentHTML('beforeend', bar);
   }
 }
@@ -703,19 +723,25 @@ function renderChatBody(scroll) {
   const nearBottom = qEl.scrollHeight - qEl.scrollTop - qEl.clientHeight < 60;
   const rows = S.chat.messages.map(m => {
     if (m.role === 'user') {
-      return `<div class="msg user"><div class="bubble">${esc(m.text)}</div><div class="meta">you · ${fmtTimeShort(m.at)}</div></div>`;
+      return `<div class="msg user"><div class="bubble">${esc(m.text)}</div><div class="meta">${t('you')} · ${fmtTimeShort(m.at)}</div></div>`;
     }
     const acts = (m.actions || []).map(k => actionRowHTML(k)).filter(Boolean).join('');
-    return `<div class="msg bot"><div class="body">${m.html}</div>${acts ? `<div class="action-set">${acts}</div>` : ''}<div class="meta"><i></i>tower · ${fmtTimeShort(m.at)}</div></div>`;
+    return `<div class="msg bot"><div class="body">${m.html}</div>${acts ? `<div class="action-set">${acts}</div>` : ''}<div class="meta"><i></i>${t('tower')} · ${fmtTimeShort(m.at)}</div></div>`;
   }).join('');
   const { q, s } = chatCounts();
-  const clearLine = (q + s) === 0 ? `<div class="chat-clear" style="font-size:10px;color:var(--working);display:flex;align-items:center;gap:5px;padding:4px 2px"><span>✓</span> All handled.</div>` : '';
+  const clearLine = (q + s) === 0 ? `<div class="chat-clear" style="font-size:10px;color:var(--working);display:flex;align-items:center;gap:5px;padding:4px 2px"><span>✓</span> ${t('All handled.')}</div>` : '';
   const html = rows + clearLine;
   if (lastHTML.get(el) !== html) {
     lastHTML.set(el, html);
     el.innerHTML = html;
     if (scroll || nearBottom) el.scrollTop = el.scrollHeight;
   }
+}
+
+function actionLine(a) {
+  if (!a) return '';
+  if (a.kind === 'fix') return `${tr(a.reason || a.line)} · ${tr(a.fix || '')}`;
+  return tr(a.line);
 }
 
 function actionRowHTML(key) {
@@ -726,21 +752,21 @@ function actionRowHTML(key) {
   const done = a.state !== 'open';
   let buttons = '';
   if (a.kind === 'question') {
-    buttons = `<button class="btn primary" data-act="chat-approve" data-key="${escAttr(key)}">Approve</button>
-      <button class="btn" data-act="chat-reply-start" data-key="${escAttr(key)}">Reply</button>
-      <button class="btn ghost" data-act="chat-skip" data-key="${escAttr(key)}">Skip</button>`;
+    buttons = `<button class="btn primary" data-act="chat-approve" data-key="${escAttr(key)}">${t('Approve')}</button>
+      <button class="btn" data-act="chat-reply-start" data-key="${escAttr(key)}">${t('Reply')}</button>
+      <button class="btn ghost" data-act="chat-skip" data-key="${escAttr(key)}">${t('Skip')}</button>`;
   } else {
     const fixing = ag && ag.stuck && ag.stuck.fixing;
     buttons = fixing
       ? `<button class="btn" disabled><span class="spin"></span></button>`
-      : `<button class="btn danger" data-act="chat-fix" data-key="${escAttr(key)}">Fix</button>`;
+      : `<button class="btn danger" data-act="chat-fix" data-key="${escAttr(key)}">${t('Fix')}</button>`;
   }
   return `<div class="action-row ${done ? 'is-done' : ''} ${folded ? 'folding' : ''}" data-key="${escAttr(key)}">
     <div class="ar-top">
-      <div class="who"><b>${esc(ag ? ag.name : 'Agent')}</b><span>${esc(a.line)}</span></div>
+      <div class="who"><b>${esc(ag ? ag.name : lx('Agent', '智能体'))}</b><span>${esc(actionLine(a))}</span></div>
       <div class="acts">${buttons}</div>
     </div>
-    <div class="done">✓ <span>${esc(a.result || '')}</span></div>
+    <div class="done">✓ <span>${esc(resultText(a.result || ''))}</span></div>
   </div>`;
 }
 
@@ -766,9 +792,9 @@ function submitChat() {
     addUser(text);
     if (a && a.question && a.question.id === rt.qid) {
       answerQuestion(a, 'reply', text);
-      addBot(`Note sent to <b>${esc(a.name)}</b>. It's back to work.`);
+      addBot(isZh() ? `已把备注发给 <b>${esc(a.name)}</b>，它继续工作了。` : `Note sent to <b>${esc(a.name)}</b>. It's back to work.`);
     } else {
-      addBot(`That question is already closed.`);
+      addBot(t('This question is already closed.'));
     }
     updateChatChrome();
     renderChatChips();
@@ -792,7 +818,8 @@ function sendPrompt(prompt) {
 }
 
 function promptLabel(p) {
-  return { summary: 'Summary', waiting: 'Who is waiting?', failed: 'What failed?', spend: 'Spend today', status: 'What are you doing?', recent: 'Recent activity', team: 'Who else is on this floor?' }[p] || p;
+  const en = { summary: 'Summary', waiting: 'Who is waiting?', failed: 'What failed?', spend: 'Spend today', status: 'What are you doing?', recent: 'Recent activity', team: 'Who else is on this floor?' }[p] || p;
+  return t(en);
 }
 
 function completeAction(key, text, delay = 1400) {
@@ -817,7 +844,7 @@ function refreshActionNode(key) {
     el.classList.toggle('is-done', a.state !== 'open');
     el.classList.toggle('folding', a.state === 'folded');
     const s = el.querySelector('.done span');
-    if (s) s.textContent = a.result || '';
+    if (s) s.textContent = resultText(a.result || '');
   });
 }
 function cssEscape(s) {
@@ -850,7 +877,7 @@ function syncChatActions() {
 }
 
 function ensureQuestionAction(agent) {
-  if (!agent.question) return null;
+  if (S.live || !agent.question) return null;
   const key = 'q:' + agent.question.id;
   if (!S.chat.actions[key]) {
     S.chat.actions[key] = {
@@ -861,11 +888,12 @@ function ensureQuestionAction(agent) {
   return key;
 }
 function ensureFixAction(agent) {
-  if (!agent.stuck) return null;
+  if (S.live || !agent.stuck) return null;
   const key = 'fix:' + agent.id + ':' + agent.stuck.id;
   if (!S.chat.actions[key]) {
     S.chat.actions[key] = {
       key, kind: 'fix', agentId: agent.id, qid: null, stuckId: agent.stuck.id,
+      reason: agent.stuck.reason, fix: agent.stuck.fix,
       line: agent.stuck.reason + ' · ' + agent.stuck.fix, state: 'open', result: '',
     };
   }
@@ -875,21 +903,27 @@ function ensureFixAction(agent) {
 /* ─── answers ─────────────────────────────────────────────── */
 function answerQuery(raw, agentMode) {
   const text = String(raw).toLowerCase().trim();
-  if (agentMode) return agentAnswer(agentMode, false);
-  if (text === 'summary' || text.includes('summary') || text.includes('overview') || text.includes('how is the tower')) return answerSummary();
-  if (text === 'waiting' || text.includes('waiting') || text.includes('needs me') || text.includes('question')) return answerWaiting();
-  if (text === 'failed' || text.includes('fail') || text.includes('stuck') || text.includes('broken') || text.includes('error')) return answerFailed();
-  if (text.includes('spend') || text.includes('cost') || text.includes('burn') || text.includes('budget') || text.includes('money')) {
-    const fl = S.floors.find(f => text.includes(f.name.toLowerCase()));
+  if (agentMode) {
+    if (/recent|activity|最近|动态/.test(text)) return answerRecent(agentMode);
+    if (/team|floor|这层|同事|团队/.test(text)) return answerTeam(agentMode);
+    return agentAnswer(agentMode, false);
+  }
+  if (/summary|overview|how is the tower|摘要|总览|概况|整体|怎么样/.test(text)) return answerSummary();
+  if (/waiting|needs me|question|等|待处理|问题|谁在/.test(text)) return answerWaiting();
+  if (/fail|stuck|broken|error|故障|卡住|出错|失败|修复|修一下/.test(text)) return answerFailed();
+  if (/spend|cost|burn|budget|money|花费|成本|消耗|预算|钱|花|用了/.test(text)) {
+    const fl = S.floors.find(f => text.includes(f.name.toLowerCase()) || text.includes(floorName(f.index)));
     return answerSpend(fl ? fl.index : null);
   }
   const namedAgent = S.agents.find(a => text.includes(a.name.toLowerCase()));
   if (namedAgent) return agentAnswer(namedAgent, false);
-  const namedFloor = S.floors.find(f => text.includes(f.name.toLowerCase()));
+  const namedFloor = S.floors.find(f => text.includes(f.name.toLowerCase()) || text.includes(floorName(f.index)));
   if (namedFloor) return answerFloor(namedFloor.index);
-  if (text.includes('who') || text.includes('team')) return answerSummary();
+  if (/who|team|谁|团队/.test(text)) return answerSummary();
   return {
-    html: `I can answer from the live floor. Try <span class="muted">“what is Atlas doing?”</span>, <span class="muted">“who is waiting?”</span>, <span class="muted">“what failed?”</span>, or <span class="muted">“spend on Studio”</span>.`,
+    html: isZh()
+      ? `我可以根据实时数据回答。试试 <span class="muted">“Atlas 在做什么？”</span>、<span class="muted">“谁在等我？”</span>、<span class="muted">“哪里出故障了？”</span> 或 <span class="muted">“工作室花了多少？”</span>。`
+      : `I can answer from the live floor. Try <span class="muted">“what is Atlas doing?”</span>, <span class="muted">“who is waiting?”</span>, <span class="muted">“what failed?”</span>, or <span class="muted">“spend on Studio”</span>.`,
     actions: [],
   };
 }
@@ -900,9 +934,16 @@ function answerSummary() {
   const proj = projectedSpend();
   const qs = openQuestions();
   const ss = stuckAgents();
-  let html = `<b>${c.working} agents</b> working · <b>${c.waiting}</b> waiting on you · <b>${c.stuck}</b> stuck · ${c.resting} resting.<br>Spend <span class="num">${fmtMoneyShort(spend)}</span> of $${CONFIG.budget}, projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.`;
-  if (qs.length) html += `<br>Waiting: ${qs.slice(0, 3).map(a => `<b>${esc(a.name)}</b>`).join(', ')}.`;
-  if (ss.length) html += `<br>Stuck: ${ss.slice(0, 2).map(a => `<b>${esc(a.name)}</b> — ${esc(a.stuck.reason)}`).join('; ')}.`;
+  let html;
+  if (isZh()) {
+    html = `<b>${c.working} 个</b>智能体工作中 · <b>${c.waiting}</b> 个待你处理 · <b>${c.stuck}</b> 个卡住 · ${c.resting} 个休息中。<br>今日花费 <span class="num">${fmtMoneyShort(spend)}</span> / $${CONFIG.budget}，预计 22:00 达到 <span class="num">${fmtMoneyShort(proj)}</span>。`;
+    if (qs.length) html += `<br>等你处理：${qs.map(a => `<b>${esc(a.name)}</b>`).join('、')}。`;
+    if (ss.length) html += `<br>卡住：${ss.slice(0, 2).map(a => `<b>${esc(a.name)}</b> — ${esc(tr(a.stuck.reason))}`).join('；')}。`;
+  } else {
+    html = `<b>${c.working} agents</b> working · <b>${c.waiting}</b> waiting on you · <b>${c.stuck}</b> stuck · ${c.resting} resting.<br>Spend <span class="num">${fmtMoneyShort(spend)}</span> of $${CONFIG.budget}, projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.`;
+    if (qs.length) html += `<br>Waiting: ${qs.map(a => `<b>${esc(a.name)}</b>`).join(', ')}.`;
+    if (ss.length) html += `<br>Stuck: ${ss.slice(0, 2).map(a => `<b>${esc(a.name)}</b> — ${esc(a.stuck.reason)}`).join('; ')}.`;
+  }
   const actions = [];
   qs.slice(0, 2).forEach(a => { const k = ensureQuestionAction(a); if (k) actions.push(k); });
   ss.slice(0, 1).forEach(a => { const k = ensureFixAction(a); if (k) actions.push(k); });
@@ -911,26 +952,40 @@ function answerSummary() {
 
 function answerWaiting() {
   const qs = openQuestions();
-  if (!qs.length) return { html: `Nothing is waiting on you. <b>All handled.</b>`, actions: [] };
+  if (!qs.length) {
+    return { html: isZh() ? '没有待处理的问题。<b>全部已处理。</b>' : 'Nothing is waiting on you. <b>All handled.</b>', actions: [] };
+  }
   const actions = [];
   const rows = qs.map(a => {
     const k = ensureQuestionAction(a);
     if (k) actions.push(k);
-    return `<b>${esc(a.name)}</b> · ${S.floors[a.floor].name} — “${esc(a.question.text)}”`;
+    return `<b>${esc(a.name)}</b> · ${floorName(a.floor)} — “${esc(tr(a.question.text))}”`;
   }).join('<br>');
-  return { html: `<b>${qs.length} question${qs.length > 1 ? 's' : ''}</b> waiting on you.<br>${rows}`, actions };
+  return {
+    html: isZh()
+      ? `有 <b>${qs.length} 个</b>问题在等你处理。<br>${rows}`
+      : `<b>${qs.length} question${qs.length > 1 ? 's' : ''}</b> waiting on you.<br>${rows}`,
+    actions,
+  };
 }
 
 function answerFailed() {
   const ss = stuckAgents();
-  if (!ss.length) return { html: `No agents are stuck right now. The tower is clean.`, actions: [] };
+  if (!ss.length) {
+    return { html: isZh() ? '眼下没有智能体卡住，大厦运转正常。' : 'No agents are stuck right now. The tower is clean.', actions: [] };
+  }
   const actions = [];
   const rows = ss.map(a => {
     const k = ensureFixAction(a);
     if (k) actions.push(k);
-    return `<b>${esc(a.name)}</b> · ${S.floors[a.floor].name} — ${esc(a.stuck.reason)}<br><span class="muted">Fix: ${esc(a.stuck.fix)}</span>`;
+    return `<b>${esc(a.name)}</b> · ${floorName(a.floor)} — ${esc(tr(a.stuck.reason))}<br><span class="muted">${t('Fix:')} ${esc(tr(a.stuck.fix))}</span>`;
   }).join('<br>');
-  return { html: `<b>${ss.length} agent${ss.length > 1 ? 's' : ''} stuck.</b><br>${rows}`, actions };
+  return {
+    html: isZh()
+      ? `有 <b>${ss.length} 个</b>智能体卡住了。<br>${rows}`
+      : `<b>${ss.length} agent${ss.length > 1 ? 's' : ''} stuck.</b><br>${rows}`,
+    actions,
+  };
 }
 
 function answerSpend(floorIdx) {
@@ -942,13 +997,18 @@ function answerSpend(floorIdx) {
     const f = S.floors[floorIdx];
     const fs = floorSpend(floorIdx);
     const topA = f.agents.slice().sort((a, b) => agentSpend(b) - agentSpend(a))[0];
+    const pct = (fs / Math.max(0.0001, total) * 100).toFixed(0);
     return {
-      html: `<b>${f.name}</b> has spent <span class="num">${fmtMoneyShort(fs)}</span> today — ${(fs / total * 100).toFixed(0)}% of the tower. Top spender: <b>${topA ? esc(topA.name) : '—'}</b> at <span class="num">${topA ? fmtMoneyShort(agentSpend(topA)) : '$0.00'}</span>. Tower burn is <span class="num">$${burn.toFixed(2)}</span>/hr; projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.`,
+      html: isZh()
+        ? `<b>${floorName(floorIdx)}</b> 今日花费 <span class="num">${fmtMoneyShort(fs)}</span>，占全楼 ${pct}%。最高消耗者是 <b>${topA ? esc(topA.name) : '—'}</b>，花费 <span class="num">${topA ? fmtMoneyShort(agentSpend(topA)) : '$0.00'}</span>。当前全楼每小时消耗 <span class="num">$${burn.toFixed(2)}</span>，预计 22:00 达到 <span class="num">${fmtMoneyShort(proj)}</span>。`
+        : `<b>${f.name}</b> has spent <span class="num">${fmtMoneyShort(fs)}</span> today — ${pct}% of the tower. Top spender: <b>${topA ? esc(topA.name) : '—'}</b> at <span class="num">${topA ? fmtMoneyShort(agentSpend(topA)) : '$0.00'}</span>. Tower burn is <span class="num">$${burn.toFixed(2)}</span>/hr; projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.`,
       actions: [],
     };
   }
   return {
-    html: `Today is <span class="num">${fmtMoneyShort(total)}</span> of <span class="num">$${CONFIG.budget}</span> (${(total / CONFIG.budget * 100).toFixed(0)}%). Projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.<br>Burning <span class="num">$${burn.toFixed(2)}</span>/hr${top && agentBurnPerHour(top) > 0 ? ` — <b>${esc(top.name)}</b> is the top burner at <span class="num">$${agentBurnPerHour(top).toFixed(2)}</span>/hr` : ''}.`,
+    html: isZh()
+      ? `今日已花费 <span class="num">${fmtMoneyShort(total)}</span> / <span class="num">$${CONFIG.budget}</span>（${(total / CONFIG.budget * 100).toFixed(0)}%）。预计 22:00 达到 <span class="num">${fmtMoneyShort(proj)}</span>。<br>当前每小时消耗 <span class="num">$${burn.toFixed(2)}</span>${top && agentBurnPerHour(top) > 0 ? ` — 最高消耗者是 <b>${esc(top.name)}</b>（<span class="num">$${agentBurnPerHour(top).toFixed(2)}</span>/小时）` : ''}。`
+      : `Today is <span class="num">${fmtMoneyShort(total)}</span> of <span class="num">$${CONFIG.budget}</span> (${(total / CONFIG.budget * 100).toFixed(0)}%). Projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.<br>Burning <span class="num">$${burn.toFixed(2)}</span>/hr${top && agentBurnPerHour(top) > 0 ? ` — <b>${esc(top.name)}</b> is the top burner at <span class="num">$${agentBurnPerHour(top).toFixed(2)}</span>/hr` : ''}.`,
     actions: [],
   };
 }
@@ -957,11 +1017,17 @@ function answerFloor(i) {
   const f = S.floors[i];
   const co = { working: 0, waiting: 0, stuck: 0, resting: 0 };
   f.agents.forEach(a => co[a.state]++);
-  let html = `<b>${f.name}</b> has ${f.agents.length} agents: ${co.working} working, ${co.waiting} waiting, ${co.stuck} stuck, ${co.resting} resting.<br>Floor spend <span class="num">${fmtMoneyShort(floorSpend(i))}</span> today.`;
+  let html = isZh()
+    ? `<b>${floorName(i)}</b> 有 ${f.agents.length} 个智能体：${co.working} 工作中、${co.waiting} 待处理、${co.stuck} 卡住、${co.resting} 休息中。<br>楼层今日花费 <span class="num">${fmtMoneyShort(floorSpend(i))}</span>。`
+    : `<b>${f.name}</b> has ${f.agents.length} agents: ${co.working} working, ${co.waiting} waiting, ${co.stuck} stuck, ${co.resting} resting.<br>Floor spend <span class="num">${fmtMoneyShort(floorSpend(i))}</span> today.`;
   const qs = f.agents.filter(a => a.question);
   const ss = f.agents.filter(a => a.stuck);
-  if (qs.length) html += `<br>Waiting: ${qs.map(a => `<b>${esc(a.name)}</b> — “${esc(a.question.text)}”`).join('; ')}.`;
-  if (ss.length) html += `<br>Stuck: ${ss.map(a => `<b>${esc(a.name)}</b> — ${esc(a.stuck.reason)}`).join('; ')}.`;
+  if (qs.length) html += isZh()
+    ? `<br>等你处理：${qs.map(a => `<b>${esc(a.name)}</b> — “${esc(tr(a.question.text))}”`).join('；')}。`
+    : `<br>Waiting: ${qs.map(a => `<b>${esc(a.name)}</b> — “${esc(a.question.text)}”`).join('; ')}.`;
+  if (ss.length) html += isZh()
+    ? `<br>卡住：${ss.map(a => `<b>${esc(a.name)}</b> — ${esc(tr(a.stuck.reason))}`).join('；')}。`
+    : `<br>Stuck: ${ss.map(a => `<b>${esc(a.name)}</b> — ${esc(a.stuck.reason)}`).join('; ')}.`;
   const actions = [];
   qs.slice(0, 2).forEach(a => { const k = ensureQuestionAction(a); if (k) actions.push(k); });
   ss.slice(0, 1).forEach(a => { const k = ensureFixAction(a); if (k) actions.push(k); });
@@ -970,30 +1036,44 @@ function answerFloor(i) {
 
 function agentAnswer(a, initial) {
   const f = S.floors[a.floor];
-  const m = modelOf(a);
+  const modelName = modelLabel(a);
+  const modelShort = modelShortLabel(a);
   let html = '';
   const actions = [];
+  const taskTitle = a.task ? tr(a.task.title) : (isZh() ? '当前任务' : 'its task');
   if (a.state === 'stuck' && a.stuck) {
     const k = ensureFixAction(a);
     if (k) actions.push(k);
-    html = `<b>${esc(a.name)}</b> is stuck on <b>${esc(a.task ? a.task.title : 'its task')}</b>.<br>${esc(a.stuck.reason)}<br><span class="muted">Fix: ${esc(a.stuck.fix)}</span>`;
+    html = isZh()
+      ? `<b>${esc(a.name)}</b> 卡在《${esc(taskTitle)}》上。<br>${esc(tr(a.stuck.reason))}<br><span class="muted">修复：${esc(tr(a.stuck.fix))}</span>`
+      : `<b>${esc(a.name)}</b> is stuck on <b>${esc(taskTitle)}</b>.<br>${esc(a.stuck.reason)}<br><span class="muted">Fix: ${esc(a.stuck.fix)}</span>`;
   } else if (a.question) {
     const k = ensureQuestionAction(a);
     if (k) actions.push(k);
-    html = `<b>${esc(a.name)}</b> is waiting on you:<br>“${esc(a.question.text)}”<br><span class="muted">${fmtAgo(a.question.askedAt, S.now)} · ${m.short}</span>`;
+    html = isZh()
+      ? `<b>${esc(a.name)}</b> 正在等你：<br>“${esc(tr(a.question.text))}”<br><span class="muted">${fmtAgo(a.question.askedAt, S.now)} · ${modelShort}</span>`
+      : `<b>${esc(a.name)}</b> is waiting on you:<br>“${esc(a.question.text)}”<br><span class="muted">${fmtAgo(a.question.askedAt, S.now)} · ${modelShort}</span>`;
   } else if (a.state === 'resting' || !a.task) {
-    html = `<b>${esc(a.name)}</b> is between tasks — ${a.idle ? esc(a.idle.type === 'coffee' ? 'at the coffee cart' : a.idle.type === 'plant' ? 'watering the plants' : a.idle.type === 'chat' ? 'talking with the floor' : a.idle.type === 'nap' ? 'taking a short nap' : 'on the sofa') : 'resting'}.<br><span class="muted">${m.name} · ${fmtMoneyShort(agentSpend(a))} today</span>`;
+    const idleEn = a.idle ? (a.idle.type === 'coffee' ? 'at the coffee cart' : a.idle.type === 'plant' ? 'watering the plants' : a.idle.type === 'chat' ? 'talking with the floor' : a.idle.type === 'nap' ? 'taking a short nap' : 'on the sofa') : 'resting';
+    const idleZh = a.idle ? (a.idle.type === 'coffee' ? '在咖啡车旁' : a.idle.type === 'plant' ? '在给植物浇水' : a.idle.type === 'chat' ? '在和同事聊天' : a.idle.type === 'nap' ? '在小睡' : '在沙发上休息') : '休息中';
+    html = isZh()
+      ? `<b>${esc(a.name)}</b> 正在任务间隙——${idleZh}。<br><span class="muted">${modelName} · 今日 ${fmtMoneyShort(agentSpend(a))}</span>`
+      : `<b>${esc(a.name)}</b> is between tasks — ${esc(idleEn)}.<br><span class="muted">${modelName} · ${fmtMoneyShort(agentSpend(a))} today</span>`;
   } else {
     const task = a.task;
     const st = task.steps[task.idx];
     const done = task.idx;
     const total = task.steps.length;
     const runtime = (S.now - task.startedAt) / 1000;
-    const cot = task.tokens / 1e6 * m.price;
-    html = `<b>${esc(a.name)}</b> is working on <b>${esc(task.title)}</b> — step ${done + 1} of ${total}: ${esc(st ? (st.kind === 'ask' && a.state === 'waiting' ? 'waiting on you' : st.label) : 'finishing up')}.<br><span class="num">${fmtDuration(runtime)}</span> in · <span class="num">${fmtCost(cot)}</span> · <span class="num">${fmtTokens(task.tokens)}</span> tokens.<br><span class="muted">${f.name} · ${m.name}</span>`;
+    const cot = S.live ? (task.cost || 0) : task.tokens / 1e6 * modelOf(a).price;
+    const stepEn = st ? (st.kind === 'ask' && a.state === 'waiting' ? 'waiting on you' : st.label) : 'finishing up';
+    const stepZh = st ? (st.kind === 'ask' && a.state === 'waiting' ? t('waiting on you') : tr(st.label)) : '收尾';
+    html = isZh()
+      ? `<b>${esc(a.name)}</b> 正在处理《${esc(taskTitle)}》——第 ${done + 1}/${total} 步：${esc(stepZh)}。<br>已运行 <span class="num">${fmtDuration(runtime)}</span> · <span class="num">${fmtCost(cot)}</span> · <span class="num">${fmtTokens(task.tokens)}</span> 个 token。<br><span class="muted">${floorName(a.floor)} · ${modelName}</span>`
+      : `<b>${esc(a.name)}</b> is working on <b>${esc(taskTitle)}</b> — step ${done + 1} of ${total}: ${esc(stepEn)}.<br><span class="num">${fmtDuration(runtime)}</span> in · <span class="num">${fmtCost(cot)}</span> · <span class="num">${fmtTokens(task.tokens)}</span> tokens.<br><span class="muted">${f.name} · ${modelName}</span>`;
   }
   if (!initial) {
-    const recent = (a.recent || []).slice(0, 2).map(r => `${fmtTimeShort(r.at)} · ${esc(r.text.startsWith(a.name + ' ') ? r.text.slice(a.name.length + 1) : r.text)}`).join('<br>');
+    const recent = (a.recent || []).slice(0, 2).map(r => `${fmtTimeShort(r.at)} · ${esc(feedBody(r))}`).join('<br>');
     if (recent) html += `<br><span class="muted">${recent}</span>`;
   }
   return { html, actions };
@@ -1001,9 +1081,19 @@ function agentAnswer(a, initial) {
 
 function answerRecent(a) {
   const items = (a.recent || []).slice(0, 4);
-  if (!items.length) return { html: `<b>${esc(a.name)}</b> has no activity logged yet.`, actions: [] };
+  if (!items.length) {
+    return { html: isZh() ? `<b>${esc(a.name)}</b> 还没有动态记录。` : `<b>${esc(a.name)}</b> has no activity logged yet.`, actions: [] };
+  }
   return {
-    html: `<b>${esc(a.name)}</b> recently:<br>` + items.map(r => `${fmtTimeShort(r.at)} · ${esc(r.text.startsWith(a.name + ' ') ? r.text.slice(a.name.length + 1) : r.text)}`).join('<br>'),
+    html: (isZh() ? `<b>${esc(a.name)}</b> 最近：<br>` : `<b>${esc(a.name)}</b> recently:<br>`) + items.map(r => `${fmtTimeShort(r.at)} · ${esc(feedBody(r))}`).join('<br>'),
+    actions: [],
+  };
+}
+
+function answerTeam(a) {
+  const f = S.floors[a.floor];
+  return {
+    html: `<b>${floorName(a.floor)}</b>${isZh() ? '：' : ': '}${f.agents.map(x => `<b>${esc(x.name)}</b>${isZh() ? `（${statusName(x.state)}）` : ` (${x.state})`}`).join(' · ')}${isZh() ? '。' : '.'}`,
     actions: [],
   };
 }
@@ -1026,7 +1116,7 @@ function handleChatAction(act, el) {
     updateChatChrome();
     renderChatChips();
     const inp = $('#chat-text');
-    if (inp) { inp.focus(); inp.placeholder = 'Write a reply…'; }
+    if (inp) { inp.focus(); inp.placeholder = t('Write a reply…'); }
   } else if (act === 'chat-cancel-reply') {
     S.chat.replyTo = null;
     updateChatChrome();
@@ -1040,7 +1130,7 @@ function chipPrompt(prompt) {
     if (!a) return;
     addUser(promptLabel(prompt));
     if (prompt === 'recent') { const ans = answerRecent(a); addBot(ans.html, ans.actions); }
-    else if (prompt === 'team') addBot(`<b>${S.floors[a.floor].name}</b>: ${S.floors[a.floor].agents.map(x => `<b>${esc(x.name)}</b> (${x.state})`).join(' · ')}.`, []);
+    else if (prompt === 'team') { const ans = answerTeam(a); addBot(ans.html, ans.actions); }
     else { const ans = agentAnswer(a, false); addBot(ans.html, ans.actions); }
     return;
   }
@@ -1089,7 +1179,7 @@ function onDocClick(e) {
     const input = btn.closest('.reply-row').querySelector('input');
     const a = agentById(btn.dataset.agent);
     if (a && input) {
-      const value = input.value.trim() || 'Looks good';
+      const value = input.value.trim() || lx('Looks good', '看起来不错');
       input.blur();
       answerQuestion(a, 'reply', value);
     }
@@ -1204,7 +1294,7 @@ function toast(text) {
   if (!wrap) return;
   const el = document.createElement('div');
   el.className = 'toast';
-  const color = /fail|stuck|error|tied/i.test(text) ? 'var(--stuck)' : /skip|paused/i.test(text) ? 'var(--waiting)' : 'var(--working)';
+  const color = /fail|stuck|error|tied|失败|卡住|故障|出错|忙/i.test(text) ? 'var(--stuck)' : /skip|paused|跳过|暂停/i.test(text) ? 'var(--waiting)' : 'var(--working)';
   el.innerHTML = `<span class="td" style="background:${color}"></span><span>${esc(text)}</span>`;
   wrap.appendChild(el);
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 280); }, 2600);
@@ -1269,14 +1359,20 @@ function startLoop() {
 /* ─── package boot ────────────────────────────────────────── */
 function boot() {
   const saved = (() => { try { return localStorage.getItem('gbt-theme'); } catch (_) { return null; } })();
+  const savedLang = (() => { try { return localStorage.getItem(LANG_KEY); } catch (_) { return null; } })();
+  S.lang = savedLang === 'en' ? 'en' : 'zh';
+  document.documentElement.lang = S.lang === 'zh' ? 'zh-CN' : 'en';
   const prefers = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const theme = saved || (prefers ? 'dark' : 'light');
   S.theme = theme;
   document.documentElement.dataset.theme = theme;
+  const simMode = new URLSearchParams(location.search).get('sim') === '1';
   initWorld();
+  if (!simMode) initLiveWorld();
   initScene();
   initUI();
   startLoop();
+  if (!simMode) startLive();
 }
 
 boot();

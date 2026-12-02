@@ -1,0 +1,269 @@
+/* ─────────────────────────────────────────────────────────────
+   Live layer — read-only snapshots from the Tower Bridge
+   ───────────────────────────────────────────────────────────── */
+
+function initLiveWorld() {
+  S.live = true;
+  S.liveReady = false;
+  S.liveError = null;
+  S.liveUpdatedAt = 0;
+  S.liveSources = [];
+  S.liveSpend = null;
+  S.liveSnapshot = null;
+  S.now = Date.now();
+  S.dayStart = dayStartOf(S.now);
+  S.floors = CONFIG.departments.map((d, i) => ({
+    ...d, index: i, agents: [], spots: FLOOR_SPOTS[d.id],
+  }));
+  S.agents = [];
+  S.feed = [];
+  S.finished = [];
+  S.routines = [];
+  S.view = { floor: null, agentId: null };
+  S.replyOpen = null;
+}
+
+function liveFloorIndex(id) {
+  const i = S.floors.findIndex(f => f.id === id);
+  return i >= 0 ? i : 0;
+}
+
+function liveTaskFor(agent, tasks) {
+  const list = tasks.filter(t => t.agentId === agent.id);
+  const active = list.find(t => t.state === 'running' || t.state === 'failed');
+  if (!active) return null;
+  const steps = (active.steps || []).map(st => ({
+    kind: 'think',
+    label: st.label || active.state,
+    spot: agent.seat,
+    dur: 1,
+    t: 1,
+    arrived: true,
+    asked: false,
+  }));
+  if (!steps.length) {
+    steps.push({ kind: 'think', label: active.state || 'working', spot: agent.seat, dur: 1, t: 1, arrived: true, asked: false });
+  }
+  const rawIdx = Number.isInteger(active.idx) ? active.idx : steps.length - 1;
+  return {
+    id: active.id,
+    title: active.title || 'Live task',
+    startedAt: active.startedAt || S.now,
+    tokens: active.tokens || 0,
+    cost: active.cost || 0,
+    steps,
+    idx: Math.max(0, Math.min(steps.length - 1, rawIdx)),
+    answered: active.input || '',
+  };
+}
+
+function liveQuestionFor(agent, questions) {
+  const q = questions.find(item => item.agentId === agent.id && item.state === 'open');
+  if (!q) return null;
+  return {
+    id: q.id,
+    text: q.body ? `${q.title} — ${q.body}` : q.title,
+    approve: '',
+    skip: '',
+    replies: q.options || [],
+    askedAt: q.createdAt || S.now,
+    floor: agent.floor,
+    agentId: agent.id,
+  };
+}
+
+function liveEventItem(event) {
+  const floorIdx = event.floor ? S.floors.findIndex(f => f.id === event.floor) : -1;
+  return {
+    id: event.id,
+    at: event.at || S.now,
+    agentId: event.agentId || null,
+    agentName: event.agentName || '',
+    floor: floorIdx >= 0 ? floorIdx : null,
+    text: event.text || '',
+    rawBody: event.text || '',
+    meta: null,
+    kind: event.kind || 'info',
+  };
+}
+
+function applyLiveSnapshot(snap) {
+  if (!snap || !Array.isArray(snap.agents)) return;
+  const previousAgent = S.view.agentId;
+  const previousFloor = S.view.floor;
+  const wasReady = S.liveReady;
+
+  S.liveSnapshot = snap;
+  S.liveSources = Array.isArray(snap.sources) ? snap.sources : [];
+  S.liveSpend = snap.spend || null;
+  S.liveError = null;
+  S.liveUpdatedAt = Date.now();
+  S.now = Date.now();
+  S.replyOpen = null;
+
+  S.floors = CONFIG.departments.map((d, i) => ({
+    ...d, index: i, agents: [], spots: FLOOR_SPOTS[d.id],
+  }));
+  S.agents = [];
+
+  const tasks = Array.isArray(snap.tasks) ? snap.tasks : [];
+  const questions = Array.isArray(snap.questions) ? snap.questions : [];
+
+  snap.agents.forEach((ra, idx) => {
+    const floor = liveFloorIndex(ra.floor);
+    const f = S.floors[floor];
+    const slot = f.agents.length;
+    const xs = f.id === 'hq' ? DESK_X.hq : DESK_X.default;
+    const deskX = xs[slot % xs.length];
+    const agent = {
+      id: ra.id,
+      source: ra.source,
+      name: ra.name || ra.id,
+      job: ra.role || 'agent',
+      floor,
+      atFloor: floor,
+      modelKey: 'pro',
+      modelName: ra.modelName || ra.role || 'Live',
+      modelShort: ra.modelShort || 'live',
+      accent: ra.accent || f.accent,
+      isFixer: false,
+      deskX,
+      seat: { x: deskX + 10, y: SPOT_Y },
+      pos: { x: deskX + 10, y: SPOT_Y },
+      state: ra.status || 'resting',
+      task: null,
+      question: null,
+      stuck: null,
+      trip: null,
+      idle: null,
+      reaction: null,
+      bubble: null,
+      queuedTask: null,
+      tokensToday: ra.tokens || 0,
+      liveCost: ra.cost || 0,
+      walkPhase: rand(0, 6),
+      blinkAt: S.now + rand(2000, 6000),
+      blinking: 0,
+      fidget: rand(0, 100),
+      lastFeedAt: 0,
+      recent: [],
+      startIndex: idx,
+    };
+
+    const task = liveTaskFor(agent, tasks);
+    if (task) agent.task = task;
+
+    const question = liveQuestionFor(agent, questions);
+    if (question) {
+      agent.question = question;
+      agent.state = 'waiting';
+    }
+
+    if (ra.status === 'stuck') {
+      agent.state = 'stuck';
+      agent.stuck = {
+        id: 'live-' + ra.id,
+        reason: ra.stuckReason || lx('Agent needs attention', '智能体需要关注'),
+        fix: ra.stuckFix || lx('Inspect the source', '检查数据源'),
+        since: ra.stuckSince || S.now,
+        fixing: false,
+      };
+    }
+
+    const recent = (snap.events || []).filter(e => e.agentId === agent.id).slice(0, 8).map(liveEventItem);
+    agent.recent = recent;
+    f.agents.push(agent);
+    S.agents.push(agent);
+  });
+
+  S.finished = (snap.finished || []).map(item => ({
+    id: item.id,
+    agentId: item.agentId,
+    agentName: item.agentName || (agentById(item.agentId)?.name || ''),
+    floor: liveFloorIndex(item.floor),
+    title: item.title || 'task',
+    output: item.output || '',
+    runtime: item.runtime || 0,
+    cost: item.cost || 0,
+    tokens: item.tokens || 0,
+    input: item.input || '—',
+    at: item.at || S.now,
+  }));
+
+  S.routines = (snap.routines || []).map(r => {
+    const a = agentById(r.agentId);
+    return {
+      id: r.id,
+      name: r.name || r.id,
+      agentName: a ? a.name : (r.agentId || '—'),
+      agentId: r.agentId || null,
+      cadence: 'cron',
+      cronText: r.cronText || lx('event', '事件'),
+      every: r.cronText || '',
+      title: r.name || r.id,
+      enabled: !r.paused,
+      nextRun: r.nextAt || 0,
+    };
+  });
+
+  S.feed = (snap.events || []).map(liveEventItem).sort((a, b) => b.at - a.at).slice(0, 90);
+
+  if (previousAgent) {
+    const a = agentById(previousAgent);
+    if (a) {
+      S.view.agentId = a.id;
+      S.view.floor = a.floor;
+    } else {
+      S.view.agentId = null;
+      S.view.floor = previousFloor != null && S.floors[previousFloor] ? previousFloor : null;
+    }
+  } else {
+    S.view.agentId = null;
+    S.view.floor = previousFloor != null && S.floors[previousFloor] ? previousFloor : null;
+  }
+
+  S.liveReady = true;
+  if (!wasReady) {
+    computeFit();
+    applyCameraTarget(true);
+  }
+  renderUI(true);
+  updateClock();
+  if (S.chat.open) {
+    updateChatChrome();
+    renderChatFull();
+  }
+}
+
+async function refreshLive() {
+  try {
+    const res = await fetch('/api/tower/snapshot', { cache: 'no-store' });
+    if (!res.ok) throw new Error('snapshot ' + res.status);
+    const snap = await res.json();
+    applyLiveSnapshot(snap);
+  } catch (_) {
+    const first = !S.liveError;
+    S.liveError = 'offline';
+    S.liveUpdatedAt = Date.now();
+    renderUI(true);
+    updateClock();
+    if (first && typeof BUS.toast === 'function') BUS.toast(t('Bridge offline'));
+  }
+}
+
+function startLive() {
+  refreshLive();
+  if (S.liveTimer) clearInterval(S.liveTimer);
+  S.liveTimer = setInterval(refreshLive, 5000);
+  if (typeof EventSource !== 'undefined') {
+    try {
+      const es = new EventSource('/api/tower/stream');
+      es.onmessage = event => {
+        try { applyLiveSnapshot(JSON.parse(event.data)); } catch (_) {}
+      };
+      es.onerror = () => { /* polling remains the fallback */ };
+      S.liveES = es;
+    } catch (_) {}
+  }
+  window.addEventListener('online', refreshLive);
+}

@@ -1,0 +1,21 @@
+{
+  "autoloop": {
+    "claude": "code",
+    "codex": "code",
+    "qoder": "code",
+    "grok": "code",
+    "txclaudeflash": "content",
+    "txclaudeflash-x": "content",
+    "qodercn": "content",
+    "jianliu-poll": "ops",
+    "jianliu": "ops",
+    "agy": "research",
+    "agy-gemini": "research"
+  },
+  "hermes": {
+    "default": "hq",
+    "audio-transcribe": "studio",
+    "content-capture": "research",
+    "content-rewrite": "content"
+  }
+}
