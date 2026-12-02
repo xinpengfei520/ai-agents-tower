@@ -787,13 +787,12 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
     </button>
     <button class="icon-btn lang-btn" id="btn-lang" title="Switch to English" aria-label="Switch language">EN</button>
     <button class="icon-btn" id="btn-help" title="快捷键 (?)" data-i18n-title="Shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
-    <button class="btn-primary" id="btn-ask" title="打开聊天 (C)" data-i18n-title="Open chat (C)">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1.2-5A8 8 0 1 1 21 12Z"/></svg>
-      <span data-i18n="Ask">提问</span>
+    <button class="icon-btn" id="btn-ask" title="打开聊天 (C)" data-i18n-title="Open chat (C)" aria-label="打开聊天">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1.2-5A8 8 0 1 1 21 12Z"/></svg>
     </button>
     <div class="account" title="已连接工作区" data-i18n-title="Connected workspace">
-      <span class="avatar">H</span>
-      <span class="handle">@halcyonlabs</span>
+      <span class="avatar">V</span>
+      <span class="handle">Vance</span>
       <span class="live-dot" aria-hidden="true"></span>
     </div>
   </div>
@@ -914,7 +913,7 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
    Agents: name, floor, job, model (fast · pro · deep)
    ───────────────────────────────────────────────────────────── */
 const CONFIG = {
-  handle: '@halcyonlabs',
+  handle: 'Vance',
   budget: 80,
   departments: [
     { id: 'ops',      name: 'Ops',      accent: '#d99a3e', note: 'queue · fixes · parcels' },

@@ -10,7 +10,7 @@
    Agents: name, floor, job, model (fast · pro · deep)
    ───────────────────────────────────────────────────────────── */
 const CONFIG = {
-  handle: '@halcyonlabs',
+  handle: 'Vance',
   budget: 80,
   departments: [
     { id: 'ops',      name: 'Ops',      accent: '#d99a3e', note: 'queue · fixes · parcels' },
