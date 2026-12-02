@@ -890,7 +890,8 @@ function runRoutine(r, manual) {
 function toggleRoutine(id) {
   if (S.live) {
     const r = S.routines.find(x => x.id === id);
-    if (r) liveRuleAction(r.name, r.enabled ? 'pause' : 'resume');
+    if (r && liveCan(r.source, 'rule-action')) liveRuleAction(r.name, r.enabled ? 'pause' : 'resume');
+    else BUS.toast(lx('Read-only view — actions are not enabled yet.', '只读视图 — 暂未开放操作。'));
     return;
   }
   const r = S.routines.find(x => x.id === id);
@@ -904,7 +905,8 @@ function toggleRoutine(id) {
 function runRoutineNow(id) {
   if (S.live) {
     const r = S.routines.find(x => x.id === id);
-    if (r) liveRuleAction(r.name, 'run');
+    if (r && liveCan(r.source, 'rule-action')) liveRuleAction(r.name, 'run');
+    else BUS.toast(lx('Read-only view — actions are not enabled yet.', '只读视图 — 暂未开放操作。'));
     return;
   }
   const r = S.routines.find(x => x.id === id);

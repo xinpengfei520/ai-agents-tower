@@ -10,6 +10,7 @@ function initLiveWorld() {
   S.liveSources = [];
   S.liveSpend = null;
   S.liveSnapshot = null;
+  S.liveBuildings = [];
   S.now = Date.now();
   S.dayStart = dayStartOf(S.now);
   S.floors = CONFIG.departments.map((d, i) => ({
@@ -62,10 +63,13 @@ function liveQuestionFor(agent, questions) {
   if (!q) return null;
   return {
     id: q.id,
+    source: q.source || 'autoloop',
     text: q.body ? `${q.title} — ${q.body}` : q.title,
     approve: '',
     skip: '',
     replies: q.options || [],
+    recommended: Number.isInteger(q.recommended) ? q.recommended : null,
+    rule: q.rule || '',
     askedAt: q.createdAt || S.now,
     floor: agent.floor,
     agentId: agent.id,
@@ -80,6 +84,8 @@ function liveEventItem(event) {
     agentId: event.agentId || null,
     agentName: event.agentName || '',
     floor: floorIdx >= 0 ? floorIdx : null,
+    source: event.source || null,
+    building: event.building || null,
     text: event.text || '',
     rawBody: event.text || '',
     meta: null,
@@ -95,6 +101,7 @@ function applyLiveSnapshot(snap) {
 
   S.liveSnapshot = snap;
   S.liveSources = Array.isArray(snap.sources) ? snap.sources : [];
+  S.liveBuildings = Array.isArray(snap.buildings) ? snap.buildings : [];
   S.liveSpend = snap.spend || null;
   S.liveError = null;
   S.liveUpdatedAt = Date.now();
@@ -118,6 +125,12 @@ function applyLiveSnapshot(snap) {
     const agent = {
       id: ra.id,
       source: ra.source,
+      sourceId: ra.sourceId || null,
+      agentKey: ra.agentKey || null,
+      building: ra.building || null,
+      capabilities: ra.capabilities || [],
+      sources: ra.sources || [ra.source],
+      installed: ra.installed !== false,
       name: ra.name || ra.id,
       job: ra.role || 'agent',
       floor,
@@ -197,6 +210,8 @@ function applyLiveSnapshot(snap) {
       name: r.name || r.id,
       agentName: a ? a.name : (r.agentId || '—'),
       agentId: r.agentId || null,
+      source: r.source || 'autoloop',
+      building: r.building || null,
       cadence: 'cron',
       cronText: r.cronText || lx('event', '事件'),
       every: r.cronText || '',
@@ -298,11 +313,28 @@ function celebrateLiveAgent(agent, text) {
   renderUI(true);
 }
 
+function liveCaps(sourceId) {
+  const source = S.liveSources.find(s => s.id === sourceId);
+  return Array.isArray(source?.capabilities) ? source.capabilities : [];
+}
+
+function liveCan(sourceId, capability) {
+  return liveCaps(sourceId).includes(capability);
+}
+
 function findLiveQuestion(id) {
   for (const agent of S.agents) {
     if (agent.question && agent.question.id === id) return { agent, question: agent.question };
   }
   return null;
+}
+
+function actionDone(data, okText) {
+  if (data && data.result && data.result.changed === false) {
+    BUS.toast(t('Already handled elsewhere'));
+  } else {
+    BUS.toast(okText);
+  }
 }
 
 function liveAction(action, payload) {
@@ -323,7 +355,12 @@ function liveAction(action, payload) {
 }
 
 async function liveAnswerCard(question, choice, text) {
-  const payload = { cardId: question.id };
+  const source = question.source || 'autoloop';
+  if (!liveCan(source, 'answer-card')) {
+    BUS.toast(t('Read-only view — actions are not enabled yet.'));
+    return;
+  }
+  const payload = { cardId: question.id, source };
   if (Number.isInteger(choice) && choice >= 0) payload.choice = choice;
   if (text) payload.text = text;
   if (payload.choice === undefined && !payload.text) {
@@ -334,9 +371,28 @@ async function liveAnswerCard(question, choice, text) {
   const phrase = lx('Got it — starting work~', '收到，开始干活～');
   if (agent) celebrateLiveAgent(agent, phrase);
   try {
-    await liveAction('answer-card', payload);
+    const data = await liveAction('answer-card', payload);
     if (agent) liveBubble(agent, phrase, 5000);
-    BUS.toast(t('Answer sent'));
+    actionDone(data, t('Answer sent'));
+  } catch (err) {
+    liveBubble(agent, lx('Action failed', '操作失败'));
+    BUS.toast(`${t('Action failed')}: ${err.message}`);
+  }
+}
+
+async function liveApproveCard(question) {
+  const source = question.source || 'autoloop';
+  if (!liveCan(source, 'approve')) {
+    BUS.toast(t('Read-only view — actions are not enabled yet.'));
+    return;
+  }
+  const agent = agentById(question.agentId);
+  const phrase = lx('Got it — starting work~', '收到，开始干活～');
+  if (agent) celebrateLiveAgent(agent, phrase);
+  try {
+    const data = await liveAction('approve-card', { source, cardId: question.id });
+    if (agent) liveBubble(agent, phrase, 5000);
+    actionDone(data, t('Answer sent'));
   } catch (err) {
     liveBubble(agent, lx('Action failed', '操作失败'));
     BUS.toast(`${t('Action failed')}: ${err.message}`);
@@ -345,13 +401,18 @@ async function liveAnswerCard(question, choice, text) {
 
 async function liveResolveCard(question, reason) {
   if (!reason) return;
+  const source = question.source || 'autoloop';
+  if (!liveCan(source, 'resolve-card')) {
+    BUS.toast(t('Read-only view — actions are not enabled yet.'));
+    return;
+  }
   const agent = agentById(question.agentId);
   const phrase = lx('Got it — closing it~', '收到，已结案～');
   if (agent) celebrateLiveAgent(agent, phrase);
   try {
-    await liveAction('resolve-card', { cardId: question.id, reason });
+    const data = await liveAction('resolve-card', { source, cardId: question.id, reason });
     if (agent) liveBubble(agent, phrase, 5000);
-    BUS.toast(t('Card resolved'));
+    actionDone(data, t('Card resolved'));
   } catch (err) {
     liveBubble(agent, lx('Action failed', '操作失败'));
     BUS.toast(`${t('Action failed')}: ${err.message}`);
@@ -360,12 +421,17 @@ async function liveResolveCard(question, reason) {
 
 async function liveCancelTask(agent) {
   if (!agent || !agent.task || !agent.task.id) return;
+  const source = agent.source || agent.task.source || 'autoloop';
+  if (!liveCan(source, 'cancel-run')) {
+    BUS.toast(t('Read-only view — actions are not enabled yet.'));
+    return;
+  }
   const phrase = lx('Got it — stopping~', '收到，先停下～');
   celebrateLiveAgent(agent, phrase);
   try {
-    await liveAction('cancel-run', { runId: agent.task.id });
+    const data = await liveAction('cancel-run', { source, runId: agent.task.id });
     liveBubble(agent, phrase, 5000);
-    BUS.toast(t('Run cancelled'));
+    actionDone(data, t('Run cancelled'));
   } catch (err) {
     liveBubble(agent, lx('Action failed', '操作失败'));
     BUS.toast(`${t('Action failed')}: ${err.message}`);
@@ -375,6 +441,11 @@ async function liveCancelTask(agent) {
 async function liveRuleAction(rule, action) {
   if (!rule) return;
   const r = S.routines.find(x => x.name === rule);
+  const source = r?.source || 'autoloop';
+  if (!liveCan(source, 'rule-action')) {
+    BUS.toast(t('Read-only view — actions are not enabled yet.'));
+    return;
+  }
   const agent = r ? agentById(r.agentId) : null;
   const phrase = action === 'pause'
     ? lx('Got it — pausing~', '收到，先暂停～')
@@ -383,9 +454,9 @@ async function liveRuleAction(rule, action) {
       : lx('Got it — starting work~', '收到，开始干活～');
   if (agent) celebrateLiveAgent(agent, phrase);
   try {
-    await liveAction('rule-action', { rule, action });
+    const data = await liveAction('rule-action', { source, rule, action });
     if (agent) liveBubble(agent, phrase, 5000);
-    BUS.toast(t('Rule updated'));
+    actionDone(data, t('Rule updated'));
   } catch (err) {
     liveBubble(agent, lx('Action failed', '操作失败'));
     BUS.toast(`${t('Action failed')}: ${err.message}`);

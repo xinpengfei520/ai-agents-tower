@@ -272,6 +272,7 @@ const S = {
   liveSources: [],
   liveSpend: null,
   liveSnapshot: null,
+  liveBuildings: [],
   liveBubble: null,
   liveES: null,
   liveTimer: null,

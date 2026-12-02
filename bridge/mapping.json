@@ -17,5 +17,38 @@
     "audio-transcribe": "studio",
     "content-capture": "research",
     "content-rewrite": "content"
+  },
+  "cli": {
+    "claude": "code",
+    "codex": "code",
+    "grok": "code",
+    "antigravity": "research",
+    "hermes": "hq",
+    "pi": "code",
+    "openclaw": "code"
+  },
+  "agentBuildings": {
+    "autoloop:claude": "mac-local",
+    "autoloop:codex": "mac-local",
+    "autoloop:qoder": "mac-local",
+    "autoloop:grok": "mac-local",
+    "autoloop:txclaudeflash": "mac-local",
+    "autoloop:txclaudeflash-x": "mac-local",
+    "autoloop:qodercn": "mac-local",
+    "autoloop:jianliu-poll": "mac-local",
+    "autoloop:jianliu": "mac-local",
+    "autoloop:agy": "mac-local",
+    "autoloop:agy-gemini": "mac-local",
+    "hermes:default": "mac-local",
+    "hermes:audio-transcribe": "mac-local",
+    "hermes:content-capture": "mac-local",
+    "hermes:content-rewrite": "mac-local",
+    "cli-agents:claude": "mac-local",
+    "cli-agents:codex": "mac-local",
+    "cli-agents:grok": "mac-local",
+    "cli-agents:antigravity": "mac-local",
+    "cli-agents:hermes": "mac-local",
+    "cli-agents:pi": "mac-local",
+    "cli-agents:openclaw": "mac-local"
   }
 }

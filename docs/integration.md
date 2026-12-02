@@ -61,17 +61,34 @@ normalized snapshot and action endpoints, never a key.
 - Hermes has no autoloop-style approval cards. Do not fabricate a waiting queue
   for it; a waiting state must come from a real session/approval signal.
 
+### Local CLI agents
+
+- The `cli-agents` connector scans `PATH` and configured candidate paths for
+  Claude Code, Codex, Grok CLI, Antigravity CLI, Hermes CLI, Pi Agent and
+  OpenClaw.
+- It only detects installed executables; it never runs them.
+- Capabilities are `read` only. A future CLI command adapter may add `chat` or
+  task actions per binary, but only behind explicit configuration.
+- Detection metadata is merged onto an existing autoloop/Hermes agent with the
+  same `agentKey`; standalone CLIs become their own agents.
+- `chat` remains a reserved capability. The current UI chat is local Q&A over the
+  snapshot, not a connector message send.
+
 ## 3. Canonical model
 
 ```ts
 type Agent = {
   id: string;                 // "autoloop:txclaudeflash", "hermes:audio-transcribe"
-  source: 'autoloop' | 'hermes' | string;
+  source: 'autoloop' | 'hermes' | 'cli-agents' | string;
+  sourceId?: string;
+  agentKey?: string;          // stable identity used to merge CLI detection
   name: string;
   role: string;
   floor: string;
+  building?: string;
   model?: string;
   status: 'working' | 'waiting' | 'stuck' | 'resting';
+  capabilities: string[];     // read, answer-card, approve, ...
   taskId?: string;
   tokens?: number;
   cost?: number;
@@ -141,6 +158,32 @@ type FeedItem = {
 All IDs are namespaced by source. A source connector may only emit these types;
 the UI does not learn source-specific fields.
 
+### Connector contract
+
+`bridge/connectors/<type>.mjs` exports a factory; the server loads it dynamically from the source's `type`:
+
+```js
+createConnector({ id, config, mapping }) => {
+  id, label, capabilities: string[], building,
+  snapshot(): Promise<SourceSnapshot>,
+  action(name, params): Promise<ActionResult>,
+}
+```
+
+Capabilities are authoritative and checked by both the UI and the bridge:
+
+| connector | read | answer-card | approve | resolve-card | cancel-run | rule-action | chat |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| autoloop | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| hermes | ✓ | — | — | — | — | — | — |
+| cli-agents | ✓ | — | — | — | — | — | — |
+
+`bridge/config.json` owns buildings, enabled sources, credentials references and
+CLI detection. `bridge/mapping.json` owns floors and per-agent buildings.
+Adding a source means adding a connector plus config/mapping entries; the UI
+must not need edits. A connector with no `chat` capability cannot send messages
+from the tower; the existing chat is local Q&A.
+
 ## 4. Mapping
 
 | Tower concept | agent-autoloop | Hermes |
@@ -167,13 +210,17 @@ maps agent/rule IDs to floors, and allow overrides as the roster changes.
 GET  /api/tower/snapshot
 GET  /api/tower/stream          # SSE; event id is the global sequence
 POST /api/tower/actions/answer-card
+POST /api/tower/actions/approve-card
 POST /api/tower/actions/resolve-card
 POST /api/tower/actions/cancel-run
-POST /api/tower/actions/run-rule
-POST /api/tower/actions/pause-rule
-POST /api/tower/actions/resume-rule
+POST /api/tower/actions/rule-action   # { action: "pause" | "resume" | "run" }
 GET  /api/tower/health
 ```
+
+Every action body carries `source`; the bridge resolves the connector and checks
+its capability before forwarding. Unsupported actions return 403. `changed:false`
+from the source is surfaced to the UI as “already handled elsewhere”. Audit
+files are per source under `~/.grok-bot-tower/audit/<source>.jsonl`.
 
 Snapshot shape:
 
@@ -181,7 +228,12 @@ Snapshot shape:
 {
   "seq": 12345,
   "generatedAt": "2026-12-02T04:00:00Z",
-  "sources": [{ "id": "autoloop", "state": "live", "lastEventAt": "..." }],
+  "buildings": [{ "id": "mac-local", "label": "Local Mac" }],
+  "sources": [{
+    "id": "autoloop", "state": "live", "building": "mac-local",
+    "capabilities": ["read", "answer-card", "approve", "resolve-card", "cancel-run", "rule-action"],
+    "lastEventAt": "..."
+  }],
   "agents": [],
   "tasks": [],
   "questions": [],
@@ -192,10 +244,10 @@ Snapshot shape:
 }
 ```
 
-Every action carries an `idempotencyKey`. The bridge validates the action against
-an allowlist, calls the source, records an audit entry, and returns a normalized
-result. Actions that spend money, publish externally or delete data are not
-enabled by default.
+Every action carries `source` and `idempotencyKey`. The bridge validates the
+action against the connector's capabilities, calls the source, records a
+per-source audit entry, and returns a normalized result. A source response with
+`changed:false` becomes “already handled elsewhere” in the UI.
 
 ## 6. Phases
 
@@ -279,20 +331,25 @@ endpoints/auth and the autoloop meeting event schema.
 
 ## 10. Implemented in Phases 1–2
 
-- `bridge/server.mjs` — live bridge; serves the app on `127.0.0.1:4174`,
-  exposes snapshot/health/SSE, and keeps credentials server-side.
-- `bridge/mapping.json` — agent/profile → department floor mapping.
-- `src/40-live.js` — maps real snapshots into the existing tower state and
-  disables simulation while live.
+- `bridge/server.mjs` — HTTP/SSE/action router; serves the app on
+  `127.0.0.1:4174`, merges connector snapshots, and keeps credentials
+  server-side.
+- `bridge/connectors/autoloop.mjs` — autoloop snapshot + actions.
+- `bridge/connectors/hermes.mjs` — read-only profile snapshots.
+- `bridge/connectors/cli-agents.mjs` — local CLI detection (read-only).
+- `bridge/core/` — connector config, merge, per-source audit, shared utilities.
+- `bridge/config.json` — buildings, sources, per-source settings, CLI detection.
+- `bridge/mapping.json` — agent/profile → floor and building mapping.
+- `src/40-live.js` — maps real snapshots into the tower state, gates actions by
+  source capabilities, and disables simulation while live.
 - `index.html` — built with live mode by default; `?sim=1` keeps the simulation
   preview available for UI work.
-- **Phase 2 autoloop actions**:
-  - `POST /api/tower/actions/answer-card`
-  - `POST /api/tower/actions/resolve-card`
-  - `POST /api/tower/actions/cancel-run`
-  - `POST /api/tower/actions/rule-action` (`pause` / `resume` / `run`)
+- **Actions**:
+  - `answer-card`, `approve-card`, `resolve-card`, `cancel-run`, `rule-action`
   - UI actions apply immediately, focus the target agent and show a speech
     bubble; the bridge keeps an idempotency cache and appends action metadata
-    (no credential, no card text) to `~/.grok-bot-tower/audit.jsonl`.
-- Hermes remains read-only in this phase. Agent chat is local Q&A over the live
-  snapshot; it does not send messages to Hermes.
+    (no credential, no card text) to `~/.grok-bot-tower/audit/<source>.jsonl`.
+  - Unsupported connector actions return 403; `changed:false` is surfaced as
+    “already handled elsewhere”.
+- Hermes remains read-only. Agent chat is local Q&A over the live snapshot; it
+  does not send messages to Hermes. `chat` is a reserved capability.

@@ -102,6 +102,7 @@ const ZH_UI = {
   'Run cancelled': '已取消运行',
   'Rule updated': '规则已更新',
   'Action failed': '操作失败',
+  'Already handled elsewhere': '已在别处处理',
   'Answer this card?': '确认提交这个选择？',
   'Reason for resolving?': '结案原因？',
   'Choice required': '请选择一个选项或输入回复。',

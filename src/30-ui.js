@@ -266,9 +266,9 @@ function renderWaiting() {
       <div class="fix-hint"><b>${t('Fix:')}</b> ${esc(tr(s.fix))}</div>
       <div class="card-actions">
         ${S.live
-          ? (a.task
+          ? (a.task && liveCan(a.source, 'cancel-run')
             ? `<button class="btn danger" data-act="live-cancel" data-agent="${a.id}">${t('Cancel run')}</button>`
-            : `<span class="live-note">${t('live')}</span>`)
+            : `<span class="live-note">${t('Read-only')}</span>`)
           : (s.fixing
             ? `<button class="btn" disabled><span class="spin"></span>${fixer ? esc(fixer.name) + ' ' + t('en route') : t('en route')}</button>`
             : `<button class="btn danger" data-act="fix" data-agent="${a.id}">${t('Fix')}</button>`)}
@@ -280,6 +280,11 @@ function renderWaiting() {
     const q = a.question;
     const open = S.replyOpen === q.id;
     const mins = Math.max(0, Math.round((S.now - q.askedAt) / 60000));
+    const caps = liveCaps(q.source);
+    const canAnswer = caps.includes('answer-card');
+    const canApprove = caps.includes('approve') && q.recommended != null;
+    const canResolve = caps.includes('resolve-card');
+    const hasActions = canAnswer || canApprove || canResolve;
     parts.push(`<article class="wait-card q" data-qid="${q.id}">
       <div class="wait-head">
         <span class="dot waiting"></span>
@@ -289,16 +294,18 @@ function renderWaiting() {
       </div>
       <p class="qtext">${esc(tr(q.text))}</p>
       ${S.live ? `
-        <div class="live-options">${(q.replies || []).map((r, i) => `<button class="suggestion" data-act="live-answer" data-card="${q.id}" data-choice="${i}">${esc(tr(r))}</button>`).join('')}</div>
-        ${q.recommended != null && q.replies && q.replies[q.recommended] ? `<div class="live-hint">${t('Recommended')}: ${esc(tr(q.replies[q.recommended]))}</div>` : ''}
-        <div class="reply-row live-reply">
+        ${canAnswer ? `<div class="live-options">${(q.replies || []).map((r, i) => `<button class="suggestion" data-act="live-answer" data-card="${q.id}" data-choice="${i}">${esc(tr(r))}</button>`).join('')}</div>` : ''}
+        ${canApprove && q.replies && q.replies[q.recommended] ? `<div class="live-hint">${t('Recommended')}: ${esc(tr(q.replies[q.recommended]))}</div>` : ''}
+        ${canAnswer ? `<div class="reply-row live-reply">
           <input class="reply-input" data-card="${q.id}" placeholder="${t('Write a note…')}" aria-label="${t('Reply')} ${escAttr(a.name)}">
           <button data-act="live-answer-text" data-card="${q.id}" aria-label="${t('Send')}">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
           </button>
-        </div>
+        </div>` : ''}
         <div class="card-actions">
-          <button class="btn" data-act="live-resolve" data-card="${q.id}">${t('Resolve')}</button>
+          ${canApprove ? `<button class="btn primary" data-act="live-approve" data-card="${q.id}">${t('Approve')}</button>` : ''}
+          ${canResolve ? `<button class="btn" data-act="live-resolve" data-card="${q.id}">${t('Resolve')}</button>` : ''}
+          ${!hasActions ? `<span class="live-note">${t('Read-only')}</span>` : ''}
           <button class="btn ghost" data-act="open-chat" data-agent="${a.id}">${t('Chat')}</button>
         </div>` : `
         <div class="card-actions">
@@ -337,13 +344,15 @@ function renderRoutines() {
     const left = r.nextRun ? r.nextRun - S.now : null;
     const soon = r.enabled && left != null && left < 60000;
     const cd = !r.enabled ? t('paused') : left == null ? (r.cronText || lx('event', '事件')) : fmtCountdown(left);
+    const canRule = !S.live || liveCan(r.source, 'rule-action');
     return `<div class="routine ${r.enabled ? '' : 'off'}">
       <div class="info"><b>${esc(tr(r.name))}</b><span>${esc(r.agentName)} · ${routineCadence(r)}</span></div>
       <div class="cd ${soon ? 'soon' : ''}">${cd}</div>
-      <button class="switch" role="switch" aria-checked="${r.enabled}" aria-label="${escAttr(r.name)} schedule" data-act="routine-toggle" data-routine="${r.id}"></button>
-      <button class="run-now" data-act="routine-run" data-routine="${r.id}" title="${t('Run now')}" aria-label="${t('Run now')} ${escAttr(r.name)}">
-        <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-      </button>
+      ${canRule ? `
+        <button class="switch" role="switch" aria-checked="${r.enabled}" aria-label="${escAttr(r.name)} schedule" data-act="routine-toggle" data-routine="${r.id}"></button>
+        <button class="run-now" data-act="routine-run" data-routine="${r.id}" title="${t('Run now')}" aria-label="${t('Run now')} ${escAttr(r.name)}">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>` : `<span class="live-note">${t('Read-only')}</span>`}
     </div>`;
   }).join('');
   setHTML($('#routines-list'), html);
@@ -510,7 +519,7 @@ function agentContext(a) {
     <div class="ctx-actions">
       <button class="btn primary" data-act="open-chat" data-agent="${a.id}">${t('Open chat')}</button>
       <button class="btn" data-act="floor" data-floor="${a.floor}">${t('Floor view')}</button>
-      ${S.live && task ? `<button class="btn danger" data-act="live-cancel" data-agent="${a.id}">${t('Cancel run')}</button>` : fixBtn}
+      ${S.live ? (task && liveCan(a.source, 'cancel-run') ? `<button class="btn danger" data-act="live-cancel" data-agent="${a.id}">${t('Cancel run')}</button>` : '') : fixBtn}
     </div>`;
 }
 
@@ -1166,6 +1175,11 @@ function onDocClick(e) {
     const choice = Number(btn.dataset.choice);
     if (!Number.isInteger(choice) || choice < 0) return;
     liveAnswerCard(found.question, choice);
+    return;
+  }
+  if (act === 'live-approve') {
+    const found = findLiveQuestion(btn.dataset.card);
+    if (found) liveApproveCard(found.question);
     return;
   }
   if (act === 'live-answer-text') {

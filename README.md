@@ -27,23 +27,32 @@
 
 ## 当前能力
 
-- **实时数据**
-  - agent-autoloop：Agent、run、card、规则、动态、花费
-  - Hermes：profile、session、model、token、估算成本
+- **多 connector 架构**
+  - `autoloop`：Agent、run、card、规则、动态、花费
+  - `hermes`：profile、session、model、token、估算成本
+  - `cli-agents`：自动检测本机 CLI Agent
 - **实时刷新**：Bridge 轮询 + SSE，前端自动更新
+- **能力驱动 UI**
+  - connector 声明 `read / answer-card / approve / resolve-card / cancel-run / rule-action`
+  - 前端只显示当前来源支持的按钮；不支持就隐藏
 - **autoloop 审批与授权**
-  - 回答 / 结案卡片
+  - 回答 / 批准 / 结案卡片
   - 取消运行
   - 暂停 / 恢复 / 立即运行规则
 - **动作反馈**
   - 点击即生效，不再弹出原生确认框
   - 自动定位到对应楼层和 Agent，放大特写
   - 机器人头顶显示动作气泡
-  - 动作写入审计日志
+  - 动作按来源写入独立审计日志
+- **多楼栋配置**
+  - `bridge/config.json` 声明 buildings
+  - `bridge/mapping.json` 声明 Agent / profile 的楼层和楼栋
 - **仿真预览**
   - `?sim=1` 打开原来的内置模拟，不连接真实服务
 
-Hermes 目前仍是 **只读**；它的审批和对话仍走自己的飞书/微信通道。Agent 聊天是基于实时快照的本地问答，不会向 Hermes 发送消息。
+本机检测结果以 `/api/tower/health` 的 `cli-agents` detail 为准，会列出已检测和缺失的 CLI。
+
+Hermes 目前仍是 **只读**；它的审批和对话仍走自己的飞书/微信通道。Agent 聊天是基于实时快照的本地问答，不会向 Hermes 发送消息。`chat` 能力预留在 connector 接口中，但当前没有来源启用真实发送。
 
 ## 快速启动
 
@@ -118,12 +127,25 @@ Hermes 数据库以 **只读** 方式打开，不写入。当前识别这些 pro
 - `content-capture`
 - `content-rewrite`
 
+### Local CLIs
+
+`cli-agents` connector 只做本机检测，不执行 CLI：
+
+- 按 `PATH` 和配置里的候选路径检查可执行文件
+- 检测 Claude Code、Codex、Grok CLI、Antigravity CLI、Hermes CLI、Pi Agent、OpenClaw
+- 已安装且没有被 autoloop/Hermes 覆盖的，会成为独立 Agent
+- 与 autoloop/Hermes 同一个 Agent 的，只补充 `installed` / `binaryPath` 元数据，不重复造机器人
+- 当前能力只有 `read`；真实发送/执行需要后续为具体 CLI 增加命令适配器
+
+检测配置在 `bridge/config.json` 的 `sources.cli-agents.detect`。
+
 ## 真实动作
 
 Bridge 提供：
 
 ```http
 POST /api/tower/actions/answer-card
+POST /api/tower/actions/approve-card
 POST /api/tower/actions/resolve-card
 POST /api/tower/actions/cancel-run
 POST /api/tower/actions/rule-action
@@ -134,14 +156,16 @@ GET  /api/tower/health
 
 动作特性：
 
+- 请求带 `source`；Bridge 按 connector 能力校验，不支持直接 403
 - 前端点击即生效，无原生确认弹框
 - 自动定位到目标 Agent、放大、显示气泡
 - 每个动作带 `idempotencyKey`，Bridge 做 5 分钟幂等缓存
-- 动作元数据写入 `~/.grok-bot-tower/audit.jsonl`
+- 动作元数据按来源写入 `~/.grok-bot-tower/audit/<source>.jsonl`
   - 不记录密钥
   - 不记录卡片正文
 - 只接受 loopback 来源
 - 动作成功后立即刷新快照
+- 源服务返回 `changed:false` 时，前端提示“已在别处处理”
 
 多入口审批时，**源服务是最终真相**：
 
@@ -154,8 +178,11 @@ GET  /api/tower/health
 ```text
 .
 ├── bridge/
-│   ├── server.mjs          # 本地 Bridge：读取、归一化、动作、审计
-│   └── mapping.json        # 真实 Agent / profile → 楼层映射
+│   ├── server.mjs          # HTTP / SSE / 动作路由 / 快照合并
+│   ├── config.json         # buildings、sources、CLI 检测配置
+│   ├── mapping.json        # Agent / profile → 楼层 / 楼栋映射
+│   ├── core/               # config、merge、audit、通用工具
+│   └── connectors/         # autoloop、hermes、cli-agents 独立适配器
 ├── src/
 │   ├── 00-core.js          # CONFIG、状态、工具
 │   ├── 05-i18n.js          # 中英文
@@ -185,9 +212,15 @@ GET  /api/tower/health
 | `AUTOLOOP_URL` | config 中的 `url` | 覆盖 autoloop hub 地址 |
 | `AUTOLOOP_OWNER_KEY` | config 中的 owner | 覆盖 owner key |
 
-### 楼层映射
+### Connector 配置
 
-编辑 `bridge/mapping.json`：
+`bridge/config.json` 声明：
+
+- `buildings`：楼栋 / 机器列表
+- `sources`：启用哪些 connector，以及每个来源的独立配置
+- `sources.cli-agents.detect`：CLI 名称、候选命令、候选路径
+
+`bridge/mapping.json` 声明 Agent / profile 的楼层与楼栋：
 
 ```json
 {
@@ -198,11 +231,39 @@ GET  /api/tower/health
   "hermes": {
     "default": "hq",
     "audio-transcribe": "studio"
+  },
+  "cli": {
+    "pi": "code",
+    "openclaw": "code"
+  },
+  "agentBuildings": {
+    "autoloop:claude": "mac-local",
+    "hermes:default": "mac-local"
   }
 }
 ```
 
-未映射的 Agent 会落到当前最空的兼容部门楼层；不需要改前端。
+未映射的 Agent 会落到当前最空的兼容部门楼层；来源的 `building` 默认来自 `config.json`，单个 Agent 可用 `agentBuildings` 覆盖。新增来源/Agent 不需要改前端。
+
+### 能力矩阵
+
+| connector | read | answer-card | approve | resolve-card | cancel-run | rule-action | chat |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| autoloop | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| hermes | ✓ | — | — | — | — | — | — |
+| cli-agents | ✓ | — | — | — | — | — | — |
+
+前端根据来源能力显示/隐藏按钮。控制器不会调用未声明能力。
+
+### 新增一个 Agent 服务
+
+1. 新建 `bridge/connectors/<type>.mjs`，导出 `createConnector({ id, config, mapping })`
+2. 返回 `{ id, label, capabilities, building, snapshot(), action() }`
+3. 在 `bridge/config.json` 的 `sources` 增加一项，`type` 指向该模块
+4. 在 `bridge/mapping.json` 配置 Agent / profile 的楼层、楼栋
+5. 重启 Bridge；前端不需要改
+
+connector 的 `snapshot()` 必须返回统一模型；`action()` 只实现自己声明过的能力。凭据由 connector 自己读取，不要放进前端。
 
 ## 开发
 
@@ -224,7 +285,7 @@ node build.mjs
 
 ## 安全边界
 
-- Bridge 是唯一持有 autoloop owner key 的进程
+- Bridge 是唯一持有各来源凭据的进程
 - 密钥不进入 HTML、localStorage、浏览器请求或 git
 - Hermes 数据库只读；不写源数据库
 - Bridge 只绑定 loopback；动作只接受 loopback 来源
@@ -234,9 +295,11 @@ node build.mjs
 ## 当前限制 / 下一步
 
 - Hermes 仍是只读；Hermes 审批和消息发送尚未接入
+- Local CLIs 目前只检测和展示，不自动执行；`chat` 能力预留但未启用
 - 统一审批目前主要是 autoloop；多来源审批一致性仍是目标
-- Bridge 还没有拆成正式的 connector 插件体系；新增来源需要新增适配逻辑
-- 多楼栋、入职仪式、会议室、离职流程还在 [docs/vision.md](docs/vision.md) 的路线图中
+- 多楼栋数据已经进入快照和配置，但前端仍是单楼视图
+- 后续开源方向：自动检测本机 Agent、按检测结果自动建楼、生成一份可用的 `config.json` / `mapping.json`
+- 入职仪式、会议室、楼层增长、离职流程在 [docs/vision.md](docs/vision.md)
 
 更完整的架构和契约见：
 

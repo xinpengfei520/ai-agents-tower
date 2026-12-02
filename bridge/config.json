@@ -1,0 +1,129 @@
+{
+  "buildings": [
+    {
+      "id": "mac-local",
+      "label": "Local Mac",
+      "host": "127.0.0.1"
+    },
+    {
+      "id": "ecs-prod",
+      "label": "ECS",
+      "host": "ecs"
+    }
+  ],
+  "sources": {
+    "autoloop": {
+      "enabled": true,
+      "building": "mac-local",
+      "credentials": {
+        "type": "agent-autoloop",
+        "configFile": "~/.agent-autoloop/config.json",
+        "urlEnv": "AUTOLOOP_URL",
+        "keyEnv": "AUTOLOOP_OWNER_KEY"
+      },
+      "type": "autoloop"
+    },
+    "hermes": {
+      "enabled": true,
+      "building": "mac-local",
+      "baseUrl": "http://127.0.0.1:56914",
+      "profiles": [
+        {
+          "id": "default",
+          "label": "Default",
+          "db": "~/.hermes/state.db"
+        },
+        {
+          "id": "audio-transcribe",
+          "label": "Audio",
+          "db": "~/.hermes/profiles/audio-transcribe/state.db"
+        },
+        {
+          "id": "content-capture",
+          "label": "Capture",
+          "db": "~/.hermes/profiles/content-capture/state.db"
+        },
+        {
+          "id": "content-rewrite",
+          "label": "Rewrite",
+          "db": "~/.hermes/profiles/content-rewrite/state.db"
+        }
+      ],
+      "type": "hermes"
+    },
+    "cli-agents": {
+      "enabled": true,
+      "building": "mac-local",
+      "detect": {
+        "claude": {
+          "label": "Claude Code",
+          "role": "Coding CLI",
+          "commands": [
+            "claude"
+          ],
+          "paths": []
+        },
+        "codex": {
+          "label": "Codex",
+          "role": "Coding CLI",
+          "commands": [
+            "codex"
+          ],
+          "paths": []
+        },
+        "grok": {
+          "label": "Grok CLI",
+          "role": "CLI agent",
+          "commands": [
+            "grok"
+          ],
+          "paths": [
+            "~/.grok/bin/grok"
+          ]
+        },
+        "antigravity": {
+          "label": "Antigravity CLI",
+          "role": "CLI agent",
+          "commands": [
+            "agy",
+            "antigravity"
+          ],
+          "paths": [
+            "~/.local/bin/agy"
+          ]
+        },
+        "hermes": {
+          "label": "Hermes CLI",
+          "role": "CLI agent",
+          "commands": [
+            "hermes"
+          ],
+          "paths": [
+            "~/.hermes/hermes-agent/.hermes/bin/hermes"
+          ]
+        },
+        "pi": {
+          "label": "Pi Agent",
+          "role": "CLI agent",
+          "commands": [
+            "pi",
+            "pi-agent",
+            "pi-cli"
+          ],
+          "paths": []
+        },
+        "openclaw": {
+          "label": "OpenClaw",
+          "role": "CLI agent",
+          "commands": [
+            "openclaw",
+            "claw",
+            "openclaw-cli"
+          ],
+          "paths": []
+        }
+      },
+      "type": "cli-agents"
+    }
+  }
+}
