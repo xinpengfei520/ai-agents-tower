@@ -28,9 +28,8 @@
 ## 当前能力
 
 - **多 connector 架构**
-  - `autoloop`：Agent、run、card、规则、动态、花费
-  - `hermes`：profile、session、model、token、估算成本
-  - `cli-agents`：自动检测本机 CLI Agent
+  - `autoloop`：Agent、run、card、规则、动态、花费；也是唯一写入/审批来源
+  - `hermes`：profile、session、model、token、估算成本（只读）
 - **实时刷新**：Bridge 轮询 + SSE，前端自动更新
 - **能力驱动 UI**
   - connector 声明 `read / answer-card / approve / resolve-card / cancel-run / rule-action`
@@ -50,9 +49,11 @@
 - **仿真预览**
   - `?sim=1` 打开原来的内置模拟，不连接真实服务
 
-本机检测结果以 `/api/tower/health` 的 `cli-agents` detail 为准，会列出已检测和缺失的 CLI。
+所有项目/任务都建议统一转成 **agent-autoloop** 的 rule/run/card；Claude Code、Codex、Grok、Antigravity、Pi、OpenClaw 等 Agent 由 autoloop 自己配置和适配。Tower Bridge 只消费 autoloop 的 agent inventory，不再直接扫描本机 CLI。
 
-Hermes 目前仍是 **只读**；它的审批和对话仍走自己的飞书/微信通道。Agent 聊天是基于实时快照的本地问答，不会向 Hermes 发送消息。`chat` 能力预留在 connector 接口中，但当前没有来源启用真实发送。
+Hermes 目前仍是 **只读**；保留它用于 session、token、cost 和 profile 健康观测。它的审批和对话仍走自己的飞书/微信通道。Agent 聊天是基于实时快照的本地问答，不会向 Hermes 发送消息。`chat` 能力预留在 connector 接口中，但当前没有来源启用真实发送。
+
+如果 autoloop 离线，Tower 会进入降级模式：保留最后一次快照、顶部显示降级提示、autoloop 动作暂停；恢复后自动恢复。Hermes 只读数据仍可继续显示。
 
 ## 快速启动
 
@@ -127,17 +128,18 @@ Hermes 数据库以 **只读** 方式打开，不写入。当前识别这些 pro
 - `content-capture`
 - `content-rewrite`
 
-### Local CLIs
+活跃判断使用“session 未结束 + 最后一条消息在 15 分钟内”，不是 `started_at`。Bridge 默认每 5 秒轮询一次，所以状态是准实时，不是事件推送。
 
-`cli-agents` connector 只做本机检测，不执行 CLI：
+### Agent inventory
 
-- 按 `PATH` 和配置里的候选路径检查可执行文件
-- 检测 Claude Code、Codex、Grok CLI、Antigravity CLI、Hermes CLI、Pi Agent、OpenClaw
-- 已安装且没有被 autoloop/Hermes 覆盖的，会成为独立 Agent
-- 与 autoloop/Hermes 同一个 Agent 的，只补充 `installed` / `binaryPath` 元数据，不重复造机器人
-- 当前能力只有 `read`；真实发送/执行需要后续为具体 CLI 增加命令适配器
+Agent 的发现和适配统一归 **agent-autoloop**：
 
-检测配置在 `bridge/config.json` 的 `sources.cli-agents.detect`。
+- Claude Code、Codex、Grok、Antigravity、Pi Agent、OpenClaw 等由 autoloop 配置
+- Tower Bridge 只读 `/v1/state.agents`，不直接扫描或执行本机 CLI
+- 本机安装检测、自动建楼、一键配置属于 autoloop / 安装器层
+- 新增 Agent 不需要改前端；只需要 autoloop 配置和映射
+
+这样 Bridge 不直接面对各种本地 CLI，减少协议差异和凭证暴露面。
 
 ## 真实动作
 
@@ -179,10 +181,10 @@ GET  /api/tower/health
 .
 ├── bridge/
 │   ├── server.mjs          # HTTP / SSE / 动作路由 / 快照合并
-│   ├── config.json         # buildings、sources、CLI 检测配置
+│   ├── config.json         # buildings、sources、connector 配置
 │   ├── mapping.json        # Agent / profile → 楼层 / 楼栋映射
 │   ├── core/               # config、merge、audit、通用工具
-│   └── connectors/         # autoloop、hermes、cli-agents 独立适配器
+│   └── connectors/         # autoloop、hermes 独立适配器
 ├── src/
 │   ├── 00-core.js          # CONFIG、状态、工具
 │   ├── 05-i18n.js          # 中英文
@@ -218,7 +220,7 @@ GET  /api/tower/health
 
 - `buildings`：楼栋 / 机器列表
 - `sources`：启用哪些 connector，以及每个来源的独立配置
-- `sources.cli-agents.detect`：CLI 名称、候选命令、候选路径
+- Agent 发现由 autoloop 自己配置；Bridge 不扫描本机 CLI
 
 `bridge/mapping.json` 声明 Agent / profile 的楼层与楼栋：
 
@@ -251,7 +253,6 @@ GET  /api/tower/health
 |---|---:|---:|---:|---:|---:|---:|---:|
 | autoloop | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | hermes | ✓ | — | — | — | — | — | — |
-| cli-agents | ✓ | — | — | — | — | — | — |
 
 前端根据来源能力显示/隐藏按钮。控制器不会调用未声明能力。
 
@@ -295,10 +296,11 @@ node build.mjs
 ## 当前限制 / 下一步
 
 - Hermes 仍是只读；Hermes 审批和消息发送尚未接入
-- Local CLIs 目前只检测和展示，不自动执行；`chat` 能力预留但未启用
-- 统一审批目前主要是 autoloop；多来源审批一致性仍是目标
+- 所有任务/审批建议统一走 autoloop；Hermes 只做只读观测
+- 本机 CLI 安装检测、自动建楼、一键配置属于 autoloop / 安装器层
+- `chat` 能力预留但未启用；当前聊天是本地快照问答
 - 多楼栋数据已经进入快照和配置，但前端仍是单楼视图
-- 后续开源方向：自动检测本机 Agent、按检测结果自动建楼、生成一份可用的 `config.json` / `mapping.json`
+- autoloop 离线时进入降级模式；最后一次快照保留、动作暂停
 - 入职仪式、会议室、楼层增长、离职流程在 [docs/vision.md](docs/vision.md)
 
 更完整的架构和契约见：

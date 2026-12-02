@@ -356,6 +356,8 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         generatedAt: cache.data?.generatedAt || null,
         buildings: cache.data?.buildings || [],
+        degraded: !!cache.data?.degraded,
+        degradedSources: cache.data?.degradedSources || [],
         sources: cache.data?.sources || [],
         stats: cache.data?.stats || null,
       });

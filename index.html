@@ -110,6 +110,15 @@ body::after{
   background:var(--bar-bg);backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);
   border-bottom:1px solid var(--line);
 }
+.degraded-banner{
+  position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:28;
+  max-width:min(92vw,720px);padding:6px 12px;border-radius:999px;
+  background:var(--soft-amber);color:#8a580c;border:1px solid rgba(200,140,30,.35);
+  font-size:10.5px;font-weight:600;line-height:1.3;text-align:center;
+  box-shadow:0 8px 24px -16px rgba(30,40,60,.5);backdrop-filter:blur(14px);
+}
+html[data-theme="dark"] .degraded-banner{color:#ffd08a;border-color:rgba(240,170,60,.3)}
+.degraded-banner[hidden]{display:none}
 .brand{display:flex;align-items:center;gap:10px;min-width:186px}
 .brand-mark{
   width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
@@ -677,6 +686,7 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
 }
 @media (max-width:980px){
   #topbar{height:56px;padding:0 12px;gap:8px}
+  .degraded-banner{top:62px;font-size:9.5px;max-width:94vw;padding:5px 9px}
   .brand{min-width:0;gap:8px}
   .brand-mark{width:30px;height:30px;border-radius:9px}
   .brand-text strong{font-size:13px}
@@ -788,6 +798,8 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
     </div>
   </div>
 </header>
+
+<div id="degraded-banner" class="degraded-banner" role="status" aria-live="polite" hidden></div>
 
 <aside class="panel" id="panel-left" aria-label="Floors, queue and routines">
   <section class="card" id="card-floors">
@@ -1160,6 +1172,7 @@ const S = {
   live: false,
   liveReady: false,
   liveError: null,
+  liveDegraded: false,
   liveUpdatedAt: 0,
   liveSources: [],
   liveSpend: null,
@@ -1621,6 +1634,13 @@ const ZH_CONTENT = {
   'Use the licensed fallback': '使用已授权字体',
   'Queue backlog over threshold': '队列积压超过阈值',
   'Raise worker concurrency': '提高工作进程并发',
+
+  // Hermes session titles
+  'Feishu session': '飞书会话',
+  'WeChat session': '微信会话',
+  'CLI session': 'CLI 会话',
+  'One-shot session': '单次会话',
+  'Hermes session': 'Hermes 会话',
 
   // outputs
   'Summary sent to #research · 6 sources cited': '摘要已发到 #research · 引用 6 个来源',
@@ -4919,6 +4939,7 @@ function initLiveWorld() {
   S.live = true;
   S.liveReady = false;
   S.liveError = null;
+  S.liveDegraded = false;
   S.liveUpdatedAt = 0;
   S.liveSources = [];
   S.liveSpend = null;
@@ -5017,6 +5038,7 @@ function applyLiveSnapshot(snap) {
   S.liveBuildings = Array.isArray(snap.buildings) ? snap.buildings : [];
   S.liveSpend = snap.spend || null;
   S.liveError = null;
+  S.liveDegraded = !!snap.degraded || (snap.sources || []).some(s => s.state !== 'live');
   S.liveUpdatedAt = Date.now();
   S.now = Date.now();
   S.replyOpen = null;
@@ -5182,6 +5204,7 @@ async function refreshLive() {
   } catch (_) {
     const first = !S.liveError;
     S.liveError = 'offline';
+    S.liveDegraded = true;
     S.liveUpdatedAt = Date.now();
     renderUI(true);
     updateClock();
@@ -5232,7 +5255,9 @@ function liveCaps(sourceId) {
 }
 
 function liveCan(sourceId, capability) {
-  return liveCaps(sourceId).includes(capability);
+  if (S.liveError) return false;
+  const source = S.liveSources.find(s => s.id === sourceId);
+  return !!source && source.state === 'live' && liveCaps(sourceId).includes(capability);
 }
 
 function findLiveQuestion(id) {
@@ -5492,7 +5517,8 @@ function initUI() {
 function updateClock() {
   const now = new Date();
   const clock = fmtClock(now);
-  const suffix = S.live ? ` · ${S.liveError ? t('Bridge offline') : t('live')}` : '';
+  const liveLabel = S.liveError ? t('Bridge offline') : S.liveDegraded ? lx('degraded', '降级') : t('live');
+  const suffix = S.live ? ` · ${liveLabel}` : '';
   const d = `${fmtDate(now)} · ${S.agents.length} ${t('agents')}${suffix}`;
   const ct = $('#clock-time'), cd = $('#clock-date');
   if (ct && ct.textContent !== clock) ct.textContent = clock;
@@ -5548,6 +5574,7 @@ function renderUI(force) {
   renderContext();
   renderSpend();
   renderActivity();
+  renderDegraded();
   if (S.chat.open) { renderChatHeader(); renderChatChips(); }
   if (focusReplyPending) {
     focusReplyPending = false;
@@ -5556,6 +5583,32 @@ function renderUI(force) {
       if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
     });
   }
+}
+
+function renderDegraded() {
+  const el = $('#degraded-banner');
+  if (!el) return;
+  if (!S.live) {
+    el.hidden = true;
+    el.textContent = '';
+    return;
+  }
+  const offline = (S.liveSources || []).filter(s => s.state !== 'live');
+  if (!S.liveError && !offline.length) {
+    el.hidden = true;
+    el.textContent = '';
+    return;
+  }
+  if (S.liveError) {
+    el.textContent = lx('Bridge offline · showing the last snapshot', '桥接服务离线 · 显示最后一次快照');
+  } else {
+    const names = offline.map(s => s.label || s.id).join(', ');
+    const autoloopOffline = offline.some(s => s.id === 'autoloop');
+    el.textContent = autoloopOffline
+      ? lx(`Degraded: ${names} offline · actions paused`, `降级：${names} 离线 · 操作已暂停`)
+      : lx(`Partial data: ${names} offline · showing the last snapshot`, `部分数据源离线：${names} · 显示最后一次快照`);
+  }
+  el.hidden = false;
 }
 
 function renderKpis() {
@@ -5660,10 +5713,9 @@ function renderWaiting() {
     const q = a.question;
     const open = S.replyOpen === q.id;
     const mins = Math.max(0, Math.round((S.now - q.askedAt) / 60000));
-    const caps = liveCaps(q.source);
-    const canAnswer = caps.includes('answer-card');
-    const canApprove = caps.includes('approve') && q.recommended != null;
-    const canResolve = caps.includes('resolve-card');
+    const canAnswer = liveCan(q.source, 'answer-card');
+    const canApprove = liveCan(q.source, 'approve') && q.recommended != null;
+    const canResolve = liveCan(q.source, 'resolve-card');
     const hasActions = canAnswer || canApprove || canResolve;
     parts.push(`<article class="wait-card q" data-qid="${q.id}">
       <div class="wait-head">

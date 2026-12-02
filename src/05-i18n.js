@@ -436,6 +436,13 @@ const ZH_CONTENT = {
   'Queue backlog over threshold': '队列积压超过阈值',
   'Raise worker concurrency': '提高工作进程并发',
 
+  // Hermes session titles
+  'Feishu session': '飞书会话',
+  'WeChat session': '微信会话',
+  'CLI session': 'CLI 会话',
+  'One-shot session': '单次会话',
+  'Hermes session': 'Hermes 会话',
+
   // outputs
   'Summary sent to #research · 6 sources cited': '摘要已发到 #research · 引用 6 个来源',
   'Draft saved · 812 words · ready for review': '草稿已保存 · 812 字 · 待审阅',

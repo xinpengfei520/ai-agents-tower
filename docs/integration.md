@@ -57,31 +57,37 @@ normalized snapshot and action endpoints, never a key.
 - Session, cron and usage endpoints require authentication (401 without it).
   For the read-only phase, prefer read-only SQLite access to each profile's
   `state.db`; pin the schema version and degrade gracefully if it changes.
+- Active state = open `ended_at` plus a recent `messages.timestamp` (15 min),
+  not the original `started_at`; a session can run for days. The bridge polls
+  every 5 seconds by default, so this is near-real-time, not event push.
 - Never write to Hermes databases. Actions go through the gateway later.
 - Hermes has no autoloop-style approval cards. Do not fabricate a waiting queue
   for it; a waiting state must come from a real session/approval signal.
 
-### Local CLI agents
+### Agent inventory
 
-- The `cli-agents` connector scans `PATH` and configured candidate paths for
-  Claude Code, Codex, Grok CLI, Antigravity CLI, Hermes CLI, Pi Agent and
-  OpenClaw.
-- It only detects installed executables; it never runs them.
-- Capabilities are `read` only. A future CLI command adapter may add `chat` or
-  task actions per binary, but only behind explicit configuration.
-- Detection metadata is merged onto an existing autoloop/Hermes agent with the
-  same `agentKey`; standalone CLIs become their own agents.
+- All projects and tasks are intended to flow through **agent-autoloop** as
+  rules/runs/cards. Claude Code, Codex, Grok, Antigravity, Pi Agent, OpenClaw
+  and similar tools are configured and adapted inside autoloop.
+- The Bridge must not scan or execute local CLIs. It consumes
+  `/v1/state.agents` as the agent inventory.
+- Installation detection, auto-building floors and one-click setup belong to
+  autoloop / the installer.
+- Hermes profiles remain a separate **read-only** source for session, token,
+  cost and health. Hermes approvals stay in its native Feishu/WeChat channels.
 - `chat` remains a reserved capability. The current UI chat is local Q&A over the
   snapshot, not a connector message send.
+- Non-autoloop tasks are allowed to appear as read-only observations; they do
+  not become a second approval/write path.
 
 ## 3. Canonical model
 
 ```ts
 type Agent = {
   id: string;                 // "autoloop:txclaudeflash", "hermes:audio-transcribe"
-  source: 'autoloop' | 'hermes' | 'cli-agents' | string;
+  source: 'autoloop' | 'hermes' | string;
   sourceId?: string;
-  agentKey?: string;          // stable identity used to merge CLI detection
+  agentKey?: string;          // stable identity; useful for future dedupe
   name: string;
   role: string;
   floor: string;
@@ -176,10 +182,10 @@ Capabilities are authoritative and checked by both the UI and the bridge:
 |---|---:|---:|---:|---:|---:|---:|---:|
 | autoloop | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | hermes | ✓ | — | — | — | — | — | — |
-| cli-agents | ✓ | — | — | — | — | — | — |
 
-`bridge/config.json` owns buildings, enabled sources, credentials references and
-CLI detection. `bridge/mapping.json` owns floors and per-agent buildings.
+`bridge/config.json` owns buildings, enabled sources and credentials references.
+`bridge/mapping.json` owns floors and per-agent buildings. Agent detection is
+owned by autoloop / the installer, not the bridge.
 Adding a source means adding a connector plus config/mapping entries; the UI
 must not need edits. A connector with no `chat` capability cannot send messages
 from the tower; the existing chat is local Q&A.
@@ -248,6 +254,18 @@ Every action carries `source` and `idempotencyKey`. The bridge validates the
 action against the connector's capabilities, calls the source, records a
 per-source audit entry, and returns a normalized result. A source response with
 `changed:false` becomes “already handled elsewhere” in the UI.
+
+## 5.1 Degraded mode
+
+When autoloop or Hermes is offline:
+
+- Keep the last successful snapshot; never clear the tower to empty.
+- Mark the source `stale` and set `degraded` / `degradedSources` in the snapshot.
+- Show a banner: degraded, last snapshot, actions paused.
+- `liveCan()` requires `source.state === "live"`, so stale-source action
+  controls disappear (approve/answer/cancel/routines).
+- Autoloop recovery clears the banner and restores actions automatically.
+- Hermes read-only data can remain visible even while autoloop is degraded.
 
 ## 6. Phases
 
@@ -336,10 +354,10 @@ endpoints/auth and the autoloop meeting event schema.
   server-side.
 - `bridge/connectors/autoloop.mjs` — autoloop snapshot + actions.
 - `bridge/connectors/hermes.mjs` — read-only profile snapshots.
-- `bridge/connectors/cli-agents.mjs` — local CLI detection (read-only).
 - `bridge/core/` — connector config, merge, per-source audit, shared utilities.
-- `bridge/config.json` — buildings, sources, per-source settings, CLI detection.
+- `bridge/config.json` — buildings, sources, per-source settings.
 - `bridge/mapping.json` — agent/profile → floor and building mapping.
+- Agent inventory / CLI detection is owned by autoloop or the installer.
 - `src/40-live.js` — maps real snapshots into the tower state, gates actions by
   source capabilities, and disables simulation while live.
 - `index.html` — built with live mode by default; `?sim=1` keeps the simulation

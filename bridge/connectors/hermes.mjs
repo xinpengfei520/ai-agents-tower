@@ -45,11 +45,15 @@ function readProfile(profile) {
       from sessions
     `).get();
     const recent = db.prepare(`
-      select id, source, display_name, model, message_count, tool_call_count,
-             input_tokens, output_tokens, started_at, ended_at
-      from sessions
-      order by started_at desc
-      limit 5
+      select s.id, s.source, s.display_name, s.model, s.message_count, s.tool_call_count,
+             s.input_tokens, s.output_tokens, s.started_at, s.ended_at,
+             (select max(m.timestamp) from messages m where m.session_id = s.id) as last_message_at
+      from sessions s
+      order by coalesce(
+        (select max(m.timestamp) from messages m where m.session_id = s.id),
+        s.started_at
+      ) desc
+      limit 10
     `).all();
     const usage = new Map();
     for (const row of db.prepare(`
@@ -80,6 +84,17 @@ function readProfile(profile) {
   } finally {
     db.close();
   }
+}
+
+function sessionTitle(session) {
+  const display = String(session.display_name || '').trim();
+  if (display && !/^(oc|ou|on|cli)_/.test(display)) return clip(display, 100);
+  const source = String(session.source || '').toLowerCase();
+  if (source === 'feishu') return 'Feishu session';
+  if (source === 'weixin') return 'WeChat session';
+  if (source === 'cli') return 'CLI session';
+  if (source === 'oneshot') return 'One-shot session';
+  return 'Hermes session';
 }
 
 export function createHermesConnector({ id = 'hermes', config = {}, mapping = {}, building = 'mac-local' } = {}) {
@@ -123,7 +138,11 @@ export function createHermesConnector({ id = 'hermes', config = {}, mapping = {}
     for (const profile of profiles) {
       const recent = profile.recent || [];
       const latest = recent[0] || null;
-      const activeSession = recent.find(s => s.ended_at == null && Number(s.started_at) > nowSec - 900) || null;
+      const activeSession = recent.find(s => {
+        if (s.ended_at != null) return false;
+        const lastActivity = Number(s.last_message_at || s.started_at || 0);
+        return lastActivity > nowSec - 900;
+      }) || null;
       const statusName = activeSession ? 'working' : 'resting';
       const model = latest?.model || 'Hermes';
       const agentId = `${id}:${profile.id}`;
@@ -168,7 +187,7 @@ export function createHermesConnector({ id = 'hermes', config = {}, mapping = {}
           source: id,
           agentId,
           building: buildingId,
-          title: clip(activeSession.display_name || activeSession.source || 'Hermes session', 100),
+          title: sessionTitle(activeSession),
           state: 'running',
           startedAt: secToMs(activeSession.started_at),
           finishedAt: null,
@@ -206,7 +225,7 @@ export function createHermesConnector({ id = 'hermes', config = {}, mapping = {}
             at: ended,
           });
         }
-        const at = ended || started || fetchedAt;
+        const at = ended || secToMs(session.last_message_at) || started || fetchedAt;
         events.push({
           id: `${id}:event:${session.id}`,
           source: id,

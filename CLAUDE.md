@@ -69,9 +69,9 @@ New UI must work in both modes unless explicitly guarded. Simulation-only fake m
 `bridge/server.mjs` is the HTTP/SSE/action router. Source-specific logic lives in `bridge/connectors/`; shared config, merge, audit and utility code lives in `bridge/core/`.
 
 - **agent-autoloop** (`connectors/autoloop.mjs`): reads `AUTOLOOP_URL` or `~/.agent-autoloop/config.json` and calls the production hub `GET /v1/state`; actions forward to the hub. The local `~/.agent-autoloop/hub.db` is a stale projection and is not a live source.
-- **Hermes** (`connectors/hermes.mjs`): reads `http://127.0.0.1:56914/api/status` and opens each profile's `state.db` read-only via `node:sqlite`.
-- **cli-agents** (`connectors/cli-agents.mjs`): scans `PATH` and configured candidate paths for Claude Code, Codex, Grok CLI, Antigravity CLI, Hermes CLI, Pi Agent and OpenClaw. It never executes them; capabilities are `read` only. Detection metadata is merged onto matching autoloop/Hermes agents instead of creating duplicates.
-- `bridge/config.json` declares buildings, enabled sources and per-source settings (including CLI detection). `bridge/mapping.json` maps agent/profile IDs to floors and optional per-agent buildings. Neither requires frontend edits.
+- **Hermes** (`connectors/hermes.mjs`): reads `http://127.0.0.1:56914/api/status` and opens each profile's `state.db` read-only via `node:sqlite`. Active sessions are detected by an open `ended_at` plus a recent `messages.timestamp` (15 min), not by `started_at`; long-running sessions can start days ago.
+- **Agent inventory** belongs to agent-autoloop. Claude Code, Codex, Grok, Antigravity, Pi Agent, OpenClaw and similar tools are configured inside autoloop; the bridge must not scan or execute local CLIs. It only reads `/v1/state.agents`.
+- `bridge/config.json` declares buildings, enabled sources and per-source settings. `bridge/mapping.json` maps agent/profile IDs to floors and optional per-agent buildings. Neither requires frontend edits.
 - The server dynamically imports `connectors/<type>.mjs` from each source's `type`. Adding a connector means adding the module plus config/mapping entries; do not add hardcoded imports to `server.mjs`.
 
 Connector capability declarations are authoritative:
@@ -80,7 +80,6 @@ Connector capability declarations are authoritative:
 |---|---|
 | autoloop | `read`, `answer-card`, `approve`, `resolve-card`, `cancel-run`, `rule-action` |
 | hermes | `read` |
-| cli-agents | `read` |
 
 The bridge serves:
 
@@ -97,7 +96,7 @@ Actions require a `source`, are checked against the connector's capabilities, us
 
 Source of truth rules:
 
-- autoloop hub owns runs/cards/rules; Hermes owns sessions/tokens/cost; local CLI detection only reports installed tools.
+- autoloop hub owns runs/cards/rules and is the only write/approval source; Hermes owns sessions/tokens/cost and is read-only.
 - The tower is eventually consistent. An approval made in Feishu can win; the next snapshot reflects it.
 - Never write to a source database. Never add a second path that mutates autoloop/Hermes from the browser.
 - New connectors must declare capabilities, own their credentials/health, and normalize into the canonical snapshot; the UI must gate actions by `source.capabilities`.
@@ -109,6 +108,7 @@ Source of truth rules:
 - Frequent panels use `setHTML()` with a last-HTML cache, `pointerHeld`, and focus restoration to avoid stealing clicks. Do not replace their `innerHTML` directly.
 - Live actions intentionally do **not** use native confirm/prompt dialogs. They apply immediately, focus/zoom the target agent (`S.camera.agentFocus`), and show a short speech bubble (`agent.bubble` / `S.liveBubble`).
 - Action controls are gated by `S.liveSources[].capabilities` via `liveCaps()` / `liveCan()`. If a connector does not declare `answer-card`, `approve`, `cancel-run`, etc., the corresponding control must be hidden.
+- `liveCan()` also requires `source.state === "live"`. Stale/offline sources become read-only; `S.liveDegraded` drives the degraded banner and the last snapshot is retained.
 - Hermes is read-only. The agent chat is local Q&A over the snapshot; it does not send messages to Hermes. `chat` is a reserved connector capability.
 
 ## Invariants
@@ -117,8 +117,10 @@ Source of truth rules:
 - In live mode, every displayed number must come from a real source. Do not fill missing cost/token data with simulation values; show `—` or the existing “cost not reported” state.
 - New sources/agents go through a connector + `config.json` / `mapping.json` normalization, not by hardcoding them into the scene or panels.
 - Connector capabilities drive UI buttons. If a source does not declare `cancel-run`, `approve`, etc., the action must not be shown or sent.
-- CLI detection is read-only; do not execute detected CLIs without a dedicated, explicitly configured command adapter.
+- Do not scan or execute local CLIs in the bridge. Agent discovery belongs to autoloop / the installer; the bridge consumes autoloop's agent inventory.
 - `chat` is a reserved capability. The current chat UI is local Q&A over the snapshot; it is not a connector message send.
+- Only autoloop is writable today; Hermes is read-only. Do not add a second write path casually.
+- Degraded mode is required: keep the last snapshot, show a banner, and disable stale-source actions when autoloop is offline. Clear the banner automatically on recovery.
 - Do not put credentials in HTML, localStorage, browser requests, or git. Each connector reads its own credentials at runtime.
 - Preserve the live/simulation split; don't let live mode accidentally run seeded simulation mutations.
 - `docs/integration.md` is the contract reference; `docs/vision.md` is the spatial roadmap.

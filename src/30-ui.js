@@ -112,7 +112,8 @@ function initUI() {
 function updateClock() {
   const now = new Date();
   const clock = fmtClock(now);
-  const suffix = S.live ? ` · ${S.liveError ? t('Bridge offline') : t('live')}` : '';
+  const liveLabel = S.liveError ? t('Bridge offline') : S.liveDegraded ? lx('degraded', '降级') : t('live');
+  const suffix = S.live ? ` · ${liveLabel}` : '';
   const d = `${fmtDate(now)} · ${S.agents.length} ${t('agents')}${suffix}`;
   const ct = $('#clock-time'), cd = $('#clock-date');
   if (ct && ct.textContent !== clock) ct.textContent = clock;
@@ -168,6 +169,7 @@ function renderUI(force) {
   renderContext();
   renderSpend();
   renderActivity();
+  renderDegraded();
   if (S.chat.open) { renderChatHeader(); renderChatChips(); }
   if (focusReplyPending) {
     focusReplyPending = false;
@@ -176,6 +178,32 @@ function renderUI(force) {
       if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
     });
   }
+}
+
+function renderDegraded() {
+  const el = $('#degraded-banner');
+  if (!el) return;
+  if (!S.live) {
+    el.hidden = true;
+    el.textContent = '';
+    return;
+  }
+  const offline = (S.liveSources || []).filter(s => s.state !== 'live');
+  if (!S.liveError && !offline.length) {
+    el.hidden = true;
+    el.textContent = '';
+    return;
+  }
+  if (S.liveError) {
+    el.textContent = lx('Bridge offline · showing the last snapshot', '桥接服务离线 · 显示最后一次快照');
+  } else {
+    const names = offline.map(s => s.label || s.id).join(', ');
+    const autoloopOffline = offline.some(s => s.id === 'autoloop');
+    el.textContent = autoloopOffline
+      ? lx(`Degraded: ${names} offline · actions paused`, `降级：${names} 离线 · 操作已暂停`)
+      : lx(`Partial data: ${names} offline · showing the last snapshot`, `部分数据源离线：${names} · 显示最后一次快照`);
+  }
+  el.hidden = false;
 }
 
 function renderKpis() {
@@ -280,10 +308,9 @@ function renderWaiting() {
     const q = a.question;
     const open = S.replyOpen === q.id;
     const mins = Math.max(0, Math.round((S.now - q.askedAt) / 60000));
-    const caps = liveCaps(q.source);
-    const canAnswer = caps.includes('answer-card');
-    const canApprove = caps.includes('approve') && q.recommended != null;
-    const canResolve = caps.includes('resolve-card');
+    const canAnswer = liveCan(q.source, 'answer-card');
+    const canApprove = liveCan(q.source, 'approve') && q.recommended != null;
+    const canResolve = liveCan(q.source, 'resolve-card');
     const hasActions = canAnswer || canApprove || canResolve;
     parts.push(`<article class="wait-card q" data-qid="${q.id}">
       <div class="wait-head">

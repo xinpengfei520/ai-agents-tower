@@ -89,11 +89,17 @@ export function mergeSnapshots(snapshots, { buildings = [], now = Date.now() } =
   }
   stats.waiting += questions.filter(q => !q.agentId).length;
 
+  const degradedSources = sources
+    .filter(s => s.state !== 'live')
+    .map(s => ({ id: s.id, label: s.label, state: s.state }));
+
   return {
     version: 0,
     seq: Math.max(0, ...sources.map(s => Number(s.lastEventAt) || 0)),
     generatedAt: new Date(now).toISOString(),
     buildings,
+    degraded: degradedSources.length > 0,
+    degradedSources,
     sources,
     agents: primary,
     tasks,

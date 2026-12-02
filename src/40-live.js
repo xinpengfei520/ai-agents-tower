@@ -6,6 +6,7 @@ function initLiveWorld() {
   S.live = true;
   S.liveReady = false;
   S.liveError = null;
+  S.liveDegraded = false;
   S.liveUpdatedAt = 0;
   S.liveSources = [];
   S.liveSpend = null;
@@ -104,6 +105,7 @@ function applyLiveSnapshot(snap) {
   S.liveBuildings = Array.isArray(snap.buildings) ? snap.buildings : [];
   S.liveSpend = snap.spend || null;
   S.liveError = null;
+  S.liveDegraded = !!snap.degraded || (snap.sources || []).some(s => s.state !== 'live');
   S.liveUpdatedAt = Date.now();
   S.now = Date.now();
   S.replyOpen = null;
@@ -269,6 +271,7 @@ async function refreshLive() {
   } catch (_) {
     const first = !S.liveError;
     S.liveError = 'offline';
+    S.liveDegraded = true;
     S.liveUpdatedAt = Date.now();
     renderUI(true);
     updateClock();
@@ -319,7 +322,9 @@ function liveCaps(sourceId) {
 }
 
 function liveCan(sourceId, capability) {
-  return liveCaps(sourceId).includes(capability);
+  if (S.liveError) return false;
+  const source = S.liveSources.find(s => s.id === sourceId);
+  return !!source && source.state === 'live' && liveCaps(sourceId).includes(capability);
 }
 
 function findLiveQuestion(id) {

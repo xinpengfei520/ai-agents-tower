@@ -268,6 +268,7 @@ const S = {
   live: false,
   liveReady: false,
   liveError: null,
+  liveDegraded: false,
   liveUpdatedAt: 0,
   liveSources: [],
   liveSpend: null,
