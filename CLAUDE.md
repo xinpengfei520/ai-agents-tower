@@ -92,7 +92,7 @@ The bridge serves:
 - `POST /api/tower/actions/cancel-run`
 - `POST /api/tower/actions/rule-action` (`pause` / `resume` / `run`)
 
-Actions require a `source`, are checked against the connector's capabilities, use an in-memory idempotency cache, accept only loopback origins, append metadata (not secrets or card text) to `~/.grok-bot-tower/audit/<source>.jsonl`, then refresh the snapshot. A source response with `changed:false` is surfaced as “already handled elsewhere”.
+Actions require a `source`, are checked against the connector's capabilities, use an in-memory idempotency cache, accept only loopback origins, append metadata (not secrets or card text) to `~/.ai-agents-tower/audit/<source>.jsonl`, then refresh the snapshot. A source response with `changed:false` is surfaced as “already handled elsewhere”.
 
 Source of truth rules:
 

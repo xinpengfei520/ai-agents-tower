@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   GrokBot Tower
+   AI Agents Tower
    A live simulation of an always-on agent team.
    ───────────────────────────────────────────────────────────── */
 'use strict';

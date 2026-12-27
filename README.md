@@ -1,4 +1,4 @@
-# GrokBot Tower / 智能体指挥中心
+# AI Agents Tower / 智能体指挥中心
 
 一个用等距玻璃大厦呈现的 **Agent 实时指挥中心**。  
 默认中文，右上角 `EN / 中` 可切换语言。
@@ -162,7 +162,7 @@ GET  /api/tower/health
 - 前端点击即生效，无原生确认弹框
 - 自动定位到目标 Agent、放大、显示气泡
 - 每个动作带 `idempotencyKey`，Bridge 做 5 分钟幂等缓存
-- 动作元数据按来源写入 `~/.grok-bot-tower/audit/<source>.jsonl`
+- 动作元数据按来源写入 `~/.ai-agents-tower/audit/<source>.jsonl`
   - 不记录密钥
   - 不记录卡片正文
 - 只接受 loopback 来源

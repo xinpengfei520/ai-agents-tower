@@ -226,7 +226,7 @@ GET  /api/tower/health
 Every action body carries `source`; the bridge resolves the connector and checks
 its capability before forwarding. Unsupported actions return 403. `changed:false`
 from the source is surfaced to the UI as “already handled elsewhere”. Audit
-files are per source under `~/.grok-bot-tower/audit/<source>.jsonl`.
+files are per source under `~/.ai-agents-tower/audit/<source>.jsonl`.
 
 Snapshot shape:
 
@@ -366,7 +366,7 @@ endpoints/auth and the autoloop meeting event schema.
   - `answer-card`, `approve-card`, `resolve-card`, `cancel-run`, `rule-action`
   - UI actions apply immediately, focus the target agent and show a speech
     bubble; the bridge keeps an idempotency cache and appends action metadata
-    (no credential, no card text) to `~/.grok-bot-tower/audit/<source>.jsonl`.
+    (no credential, no card text) to `~/.ai-agents-tower/audit/<source>.jsonl`.
   - Unsupported connector actions return 403; `changed:false` is surfaced as
     “already handled elsewhere”.
 - Hermes remains read-only. Agent chat is local Q&A over the live snapshot; it

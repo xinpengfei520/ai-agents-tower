@@ -10,7 +10,7 @@ function safeSource(source) {
 
 export async function auditAction(source, action, target, ok, detail) {
   try {
-    const dir = path.join(HOME, '.grok-bot-tower', 'audit');
+    const dir = path.join(HOME, '.ai-agents-tower', 'audit');
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
     const file = path.join(dir, `${safeSource(source)}.jsonl`);
     const line = JSON.stringify({

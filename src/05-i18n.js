@@ -558,7 +558,7 @@ function feedBody(item) {
 
 function applyStaticLang() {
   document.documentElement.lang = isZh() ? 'zh-CN' : 'en';
-  document.title = isZh() ? 'GrokBot Tower · 智能体指挥中心' : 'GrokBot Tower · Live agent command center';
+  document.title = isZh() ? 'AI Agents Tower · 智能体指挥中心' : 'AI Agents Tower · Live agent command center';
   document.querySelectorAll('[data-i18n]').forEach(el => {
     el.textContent = t(el.getAttribute('data-i18n'));
   });
