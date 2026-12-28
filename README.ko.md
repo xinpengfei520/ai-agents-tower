@@ -176,8 +176,78 @@ python3 -m http.server 4173 --bind 127.0.0.1
 | `TOWER_PORT` | `4174` | Bridge HTTP 포트 |
 | `TOWER_HOST` | `127.0.0.1` | 바인드 호스트 (루프백 권장) |
 | `TOWER_REFRESH_MS` | `5000` | 커넥터 폴링 및 SSE 갱신 주기 (ms) |
+| `TOWER_ALLOWED_ORIGINS` | `""` | 로컬 Bridge 접속을 허용할 HTTPS 오리진 목록 (쉼표 구분, 예: `https://your-domain.com`) |
 | `AUTOLOOP_URL` | `~/.agent-autoloop/config.json`에서 로드 | `agent-autoloop` hub URL 덮어쓰기 |
 | `AUTOLOOP_OWNER_KEY` | `~/.agent-autoloop/config.json`에서 로드 | `agent-autoloop` owner key 덮어쓰기 |
+
+### 배포된 HTTPS 도메인에서 로컬 Bridge 자동 연결 (상시 실행 및 문제 해결)
+
+Vercel 등에 배포된 정적 페이지는 로드 시와 탭 복귀 시 로컬 `http://127.0.0.1:4174/api/tower/health`를 자동 탐색합니다. 본인 PC에서 Tower Bridge가 실행 중이고 해당 도메인이 허용되어 있으면 즉시 실시간 모드로 전환되며, 다른 방문자에게는 22개 에이전트 시뮬레이션 데모가 표시됩니다.
+
+#### 1. `bridge/config.local.json`에 HTTPS 오리진 허용 추가
+
+```json
+{
+  "allowedOrigins": ["https://your-domain.com"]
+}
+```
+
+#### 2. Tower Bridge 백그라운드 상시 실행 (macOS `launchd`)
+
+터미널을 닫거나 재부팅해도 Bridge가 꺼지지 않도록 `~/Library/LaunchAgents/com.ai-agents-tower.bridge.plist`를 등록하세요(`node` 경로와 저장소 경로를 본인 환경에 맞게 수정):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.ai-agents-tower.bridge</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/path/to/node</string>
+    <string>--no-warnings</string>
+    <string>/path/to/ai-agents-tower/bridge/server.mjs</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/path/to/ai-agents-tower</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/Users/YOU/.ai-agents-tower/bridge.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOU/.ai-agents-tower/bridge.err.log</string>
+</dict>
+</plist>
+```
+
+서비스 관리 명령어:
+
+```bash
+# 시작 및 로그인 시 자동 실행 등록
+mkdir -p ~/.ai-agents-tower
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.ai-agents-tower.bridge.plist
+
+# 설정 변경 후 재시작
+launchctl kickstart -k gui/$(id -u)/com.ai-agents-tower.bridge
+
+# 중지 및 해제
+launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.ai-agents-tower.bridge.plist
+```
+
+#### 3. 문제 해결: 여전히 시뮬레이션만 보이거나 실시간 데이터가 없을 때
+
+아래 순서대로 점검하세요:
+
+1. **로컬 Bridge 실행 여부 확인**:
+   ```bash
+   lsof -i :4174
+   curl -i -H "Origin: https://your-domain.com" http://127.0.0.1:4174/api/tower/health
+   ```
+   연결이 거부되면 `node --no-warnings bridge/server.mjs` 또는 위 LaunchAgent를 시작하세요.
+2. **CORS 및 Private Network 헤더 확인**: `curl` 응답에 `Access-Control-Allow-Origin: https://your-domain.com`과 `Access-Control-Allow-Private-Network: true`가 모두 포함되어야 합니다. 누락 시 `bridge/config.local.json`의 `allowedOrigins`(끝에 `/` 제외)를 확인하고 Bridge를 재시작하세요.
+3. **브라우저 호환성 확인**:
+   - **Chrome / Edge / Arc**: HTTPS → `http://127.0.0.1:4174` 연결 지원. 로컬 네트워크 접근 권한 팝업이 뜨면 **허용**을 누르고 새로고침하세요.
+   - **Safari**: Mixed Content 정책으로 HTTPS → `http://127.0.0.1` 요청을 차단해 시뮬레이션으로 폴백합니다. Chrome 계열 브라우저를 사용하거나 `http://127.0.0.1:4174/`로 직접 접속하세요.
+4. **커넥터 상태 및 로그 확인**: `http://127.0.0.1:4174/api/tower/health`의 `sources[].state`·`detail` 및 `~/.ai-agents-tower/bridge.err.log`를 확인하세요.
 
 ### 키보드 단축키
 
@@ -263,7 +333,7 @@ ai-agents-tower/
 <details>
 <summary><b>Vercel에 배포하면 로컬 에이전트 대신 시뮬레이션이 보이는 이유는 무엇인가요?</b></summary>
 
-Vercel은 정적 `index.html`만 호스팅하므로 로컬 PC의 SQLite DB(`~/.hermes/**/state.db`)나 로컬 CLI에 접근할 수 없습니다. Bridge가 감지되지 않는 온라인 환경에서는 자동으로 22개 에이전트 시뮬레이션 데모가 실행됩니다. 실제 데이터를 보려면 로컬에서 `node --no-warnings bridge/server.mjs`를 실행하고 `http://127.0.0.1:4174/`를 열어주세요.
+Vercel은 정적 `index.html`만 호스팅하므로 로컬 PC의 SQLite DB(`~/.hermes/**/state.db`)나 로컬 CLI에 직접 접근할 수 없습니다. 본인 PC에서 배포된 HTTPS URL을 열면 프론트엔드가 `http://127.0.0.1:4174/api/tower/health`를 자동 탐색해 로컬 Bridge가 실행 중이고 오리진이 허용된 경우 실시간 모드로 전환됩니다. 계속 시뮬레이션이 보인다면 [배포된 HTTPS 도메인에서 로컬 Bridge 자동 연결 (상시 실행 및 문제 해결)](#배포된-https-도메인에서-로컬-bridge-자동-연결-상시-실행-및-문제-해결)을 참고해 백그라운드 서비스, `allowedOrigins`, 브라우저 설정을 점검하세요.
 </details>
 
 <details>

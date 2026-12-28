@@ -176,8 +176,78 @@ python3 -m http.server 4173 --bind 127.0.0.1
 | `TOWER_PORT` | `4174` | Bridge 监听端口 |
 | `TOWER_HOST` | `127.0.0.1` | 监听地址（强烈建议保持 loopback） |
 | `TOWER_REFRESH_MS` | `5000` | 数据源轮询与 SSE 推送间隔（毫秒） |
+| `TOWER_ALLOWED_ORIGINS` | `""` | 允许跨域连接本机 Bridge 的线上 HTTPS 域名（逗号分隔，例如 `https://your-domain.com`） |
 | `AUTOLOOP_URL` | 读取 `~/.agent-autoloop/config.json` | 覆盖 `agent-autoloop` hub 地址 |
 | `AUTOLOOP_OWNER_KEY` | 读取 `~/.agent-autoloop/config.json` | 覆盖 `agent-autoloop` owner key |
+
+### 线上域名连接本机实时数据（后台常驻与无数据排查）
+
+部署在 Vercel 等静态托管平台上的页面，在打开时及切回标签页时会自动探测本机 `http://127.0.0.1:4174/api/tower/health`。当你本机运行着 Tower Bridge 且放行了该域名时，页面会自动切换为**真实实时模式**；其他访客访问时则自动展示 **22 个智能体的仿真演示**。
+
+#### 1. 在 `bridge/config.local.json` 放行你的线上域名
+
+```json
+{
+  "allowedOrigins": ["https://your-domain.com"]
+}
+```
+
+#### 2. 配置本机后台常驻服务（macOS `launchd`）
+
+为避免关闭终端或重启电脑后 Bridge 停止导致线上变回演示数据，建议将 Bridge 注册为 macOS 用户级 `LaunchAgent`（`~/Library/LaunchAgents/com.ai-agents-tower.bridge.plist`，请将路径替换为你本机的 `node` 与仓库路径）：
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.ai-agents-tower.bridge</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/path/to/node</string>
+    <string>--no-warnings</string>
+    <string>/path/to/ai-agents-tower/bridge/server.mjs</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/path/to/ai-agents-tower</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/Users/YOU/.ai-agents-tower/bridge.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOU/.ai-agents-tower/bridge.err.log</string>
+</dict>
+</plist>
+```
+
+常用服务管理命令：
+
+```bash
+# 启动并设置开机自启
+mkdir -p ~/.ai-agents-tower
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.ai-agents-tower.bridge.plist
+
+# 修改配置后重启服务
+launchctl kickstart -k gui/$(id -u)/com.ai-agents-tower.bridge
+
+# 停止并卸载服务
+launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.ai-agents-tower.bridge.plist
+```
+
+#### 3. 排查清单：线上仍显示演示数据 / 没有实时数据怎么办？
+
+按以下顺序逐项排查：
+
+1. **检查本机 Bridge 服务是否在运行**：
+   ```bash
+   lsof -i :4174
+   curl -i -H "Origin: https://your-domain.com" http://127.0.0.1:4174/api/tower/health
+   ```
+   如果没有任何监听进程或连接被拒，说明本地 Bridge 未启动——执行 `node --no-warnings bridge/server.mjs` 或按上文启动 `LaunchAgent`。
+2. **核对 CORS 与私有网络响应头**：上面 `curl` 返回头中必须包含 `Access-Control-Allow-Origin: https://your-domain.com` 和 `Access-Control-Allow-Private-Network: true`。若缺失，请检查 `bridge/config.local.json` 的 `allowedOrigins`（带 `https://`、末尾不要加 `/`）并重启 Bridge。
+3. **核对浏览器兼容性**：
+   - **Chrome / Edge / Arc**：支持 HTTPS 页面直连 `http://127.0.0.1:4174`；若首次弹出「允许访问本地网络设备」，请点击**允许**并刷新。
+   - **Safari**：会拦截 HTTPS 页面请求 `http://127.0.0.1`（Mixed Content）并自动降级为演示模式，建议改用 Chrome/Edge/Arc，或直接打开 `http://127.0.0.1:4174/`。
+4. **检查上游数据源与日志**：查看 `http://127.0.0.1:4174/api/tower/health` 中各 `sources[].state` 与 `detail`，确认 `agent-autoloop`、`Hermes`、`opentoken` 服务正常，并可查看 `~/.ai-agents-tower/bridge.err.log` 定位报错。
 
 ### 快捷键
 
@@ -263,7 +333,7 @@ ai-agents-tower/
 <details>
 <summary><b>为什么部署到 Vercel 后看到的是仿真数据，而不是我本机的 Agent？</b></summary>
 
-Vercel 只托管静态前端 `index.html`，无法访问你电脑本地的 SQLite 数据库（`~/.hermes/**/state.db`）或本机 CLI。当线上域名未检测到 Bridge 时，页面会自动切换为 22 个智能体的交互式仿真演示模式。如需连接真实服务，请在本机运行 `node --no-warnings bridge/server.mjs` 并访问 `http://127.0.0.1:4174/`。
+Vercel 只托管静态前端 `index.html`，无法直接访问你电脑本地的 SQLite 数据库（`~/.hermes/**/state.db`）或本机 CLI。在你自己的电脑打开线上 HTTPS 域名时，页面会自动探测 `http://127.0.0.1:4174/api/tower/health`，只要本机 Tower Bridge 正在运行且放行了该域名就会自动切为实时模式。如果仍然看到演示数据，请按 [线上域名连接本机实时数据（后台常驻与无数据排查）](#线上域名连接本机实时数据后台常驻与无数据排查) 检查本机 Bridge 服务、`allowedOrigins` 配置以及浏览器兼容性。
 </details>
 
 <details>

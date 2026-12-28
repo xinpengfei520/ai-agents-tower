@@ -176,8 +176,78 @@ Default templates live in [bridge/config.json](bridge/config.json) and [bridge/m
 | `TOWER_PORT` | `4174` | Bridge HTTP port |
 | `TOWER_HOST` | `127.0.0.1` | Bind host (loopback recommended) |
 | `TOWER_REFRESH_MS` | `5000` | Connector polling & SSE refresh interval (ms) |
+| `TOWER_ALLOWED_ORIGINS` | `""` | Comma-separated HTTPS origins allowed to connect to the local Bridge (e.g. `https://your-domain.com`) |
 | `AUTOLOOP_URL` | From `~/.agent-autoloop/config.json` | Override `agent-autoloop` hub URL |
 | `AUTOLOOP_OWNER_KEY` | From `~/.agent-autoloop/config.json` | Override `agent-autoloop` owner key |
+
+### Connect a deployed HTTPS domain & keep Bridge running
+
+A deployed static site (such as Vercel) automatically probes your local loopback Bridge (`http://127.0.0.1:4174/api/tower/health`) on load and when switching back to the tab. On your own machine it upgrades seamlessly to live data; for everyone else it stays in simulation demo mode.
+
+#### 1. Allow your HTTPS origin in `bridge/config.local.json`
+
+```json
+{
+  "allowedOrigins": ["https://your-domain.com"]
+}
+```
+
+#### 2. Keep Tower Bridge running in the background (macOS `launchd`)
+
+Save a user LaunchAgent at `~/Library/LaunchAgents/com.ai-agents-tower.bridge.plist` (replace `node` path and repo path with your own):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.ai-agents-tower.bridge</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/path/to/node</string>
+    <string>--no-warnings</string>
+    <string>/path/to/ai-agents-tower/bridge/server.mjs</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/path/to/ai-agents-tower</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/Users/YOU/.ai-agents-tower/bridge.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOU/.ai-agents-tower/bridge.err.log</string>
+</dict>
+</plist>
+```
+
+Manage the background service:
+
+```bash
+# Start & enable at login
+mkdir -p ~/.ai-agents-tower
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.ai-agents-tower.bridge.plist
+
+# Restart after editing bridge config
+launchctl kickstart -k gui/$(id -u)/com.ai-agents-tower.bridge
+
+# Stop & unload
+launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.ai-agents-tower.bridge.plist
+```
+
+#### 3. Troubleshooting: still seeing simulation / no live data?
+
+Walk through these checks in order:
+
+1. **Check whether the local Bridge process is running**:
+   ```bash
+   lsof -i :4174
+   curl -i -H "Origin: https://your-domain.com" http://127.0.0.1:4174/api/tower/health
+   ```
+   If connection is refused, start `node --no-warnings bridge/server.mjs` or bootstrap the LaunchAgent above.
+2. **Verify CORS & Private Network headers**: the `curl` output above must include both `Access-Control-Allow-Origin: https://your-domain.com` and `Access-Control-Allow-Private-Network: true`. If missing, add your exact origin (with `https://`, no trailing slash) to `allowedOrigins` in `bridge/config.local.json` and restart the Bridge.
+3. **Check browser compatibility**:
+   - **Chrome / Edge / Arc**: supports HTTPS → `http://127.0.0.1:4174`. If prompted to allow local network access, click **Allow** and reload.
+   - **Safari**: blocks HTTPS pages from calling `http://127.0.0.1` (Mixed Content) and falls back to simulation mode. Use Chrome/Edge/Arc or open `http://127.0.0.1:4174/` directly.
+4. **Inspect connector health & logs**: check `sources[].state` and `detail` in `http://127.0.0.1:4174/api/tower/health`, ensure upstream services (`autoloop`, `hermes`, `opentoken`) are running, and inspect `~/.ai-agents-tower/bridge.err.log`.
 
 ### Keyboard shortcuts
 
@@ -263,7 +333,7 @@ ai-agents-tower/
 <details>
 <summary><b>Why does the Vercel deployment show simulated agents instead of my local agents?</b></summary>
 
-Vercel hosts only the static `index.html` frontend and cannot access local SQLite databases (`~/.hermes/**/state.db`) or local CLIs on your laptop. When no Bridge is detected on the origin, AI Agents Tower automatically boots into the 22-agent simulation demo. Run `node --no-warnings bridge/server.mjs` locally at `http://127.0.0.1:4174/` to connect your live agents.
+Vercel hosts only the static `index.html` frontend and cannot directly read local databases (`~/.hermes/**/state.db`) or local CLIs on your laptop. When you open your deployed HTTPS URL on your own machine, the frontend automatically probes `http://127.0.0.1:4174/api/tower/health` and upgrades to live data if your local Tower Bridge is running and allows that origin. If you still see simulation data, follow [Connect a deployed HTTPS domain & keep Bridge running](#connect-a-deployed-https-domain--keep-bridge-running) to start the Bridge background service, configure `allowedOrigins`, and check Chrome vs. Safari behavior.
 </details>
 
 <details>

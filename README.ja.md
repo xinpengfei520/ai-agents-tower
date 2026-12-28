@@ -176,8 +176,78 @@ python3 -m http.server 4173 --bind 127.0.0.1
 | `TOWER_PORT` | `4174` | Bridge の HTTP ポート |
 | `TOWER_HOST` | `127.0.0.1` | バインドアドレス（ループバック推奨） |
 | `TOWER_REFRESH_MS` | `5000` | コネクタポーリング & SSE 更新間隔（ms） |
+| `TOWER_ALLOWED_ORIGINS` | `""` | ローカル Bridge へ接続を許可する HTTPS オリジン（カンマ区切り、例：`https://your-domain.com`） |
 | `AUTOLOOP_URL` | `~/.agent-autoloop/config.json` より取得 | `agent-autoloop` hub URL を上書き |
 | `AUTOLOOP_OWNER_KEY` | `~/.agent-autoloop/config.json` より取得 | `agent-autoloop` owner key を上書き |
+
+### 公開 HTTPS ドメインとローカル Bridge の接続（常駐化・トラブルシューティング）
+
+Vercel 等の静的サイトは、読み込み時およびタブ復帰時に自動でローカルの `http://127.0.0.1:4174/api/tower/health` を探索します。自分のマシンで Tower Bridge が起動しておりオリジンが許可されていればライブモードへ切り替わり、外部の訪問者には 22 体のシミュレーションデモを表示します。
+
+#### 1. `bridge/config.local.json` で HTTPS オリジンを許可する
+
+```json
+{
+  "allowedOrigins": ["https://your-domain.com"]
+}
+```
+
+#### 2. Tower Bridge をバックグラウンド常駐させる（macOS `launchd`）
+
+ターミナル終了や再起動で Bridge が止まらないよう、`~/Library/LaunchAgents/com.ai-agents-tower.bridge.plist` を登録します（`node` とリポジトリのパスを環境に合わせて変更してください）：
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.ai-agents-tower.bridge</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/path/to/node</string>
+    <string>--no-warnings</string>
+    <string>/path/to/ai-agents-tower/bridge/server.mjs</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/path/to/ai-agents-tower</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/Users/YOU/.ai-agents-tower/bridge.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOU/.ai-agents-tower/bridge.err.log</string>
+</dict>
+</plist>
+```
+
+サービス管理コマンド：
+
+```bash
+# 起動とログイン時自動開始を有効化
+mkdir -p ~/.ai-agents-tower
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.ai-agents-tower.bridge.plist
+
+# 設定変更後の再起動
+launchctl kickstart -k gui/$(id -u)/com.ai-agents-tower.bridge
+
+# 停止と解除
+launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.ai-agents-tower.bridge.plist
+```
+
+#### 3. トラブルシューティング：実データが出ずシミュレーションのままになる場合
+
+上から順に確認してください：
+
+1. **ローカル Bridge の稼働確認**：
+   ```bash
+   lsof -i :4174
+   curl -i -H "Origin: https://your-domain.com" http://127.0.0.1:4174/api/tower/health
+   ```
+   接続拒否される場合は `node --no-warnings bridge/server.mjs` または上記 LaunchAgent を起動してください。
+2. **CORS / Private Network ヘッダー確認**：`curl` 応答に `Access-Control-Allow-Origin: https://your-domain.com` と `Access-Control-Allow-Private-Network: true` が含まれるか確認し、無ければ `bridge/config.local.json` の `allowedOrigins`（末尾スラッシュなし）を修正して再起動します。
+3. **ブラウザ制約の確認**：
+   - **Chrome / Edge / Arc**：HTTPS → `http://127.0.0.1:4174` に対応。ローカルネットワークアクセス許可ダイアログが出たら**許可**して再読み込みします。
+   - **Safari**：Mixed Content として HTTPS → `http://127.0.0.1` を遮断するためデモ表示になります。Chrome 系を使うか `http://127.0.0.1:4174/` を直接開いてください。
+4. **上流ソースとログ確認**：`http://127.0.0.1:4174/api/tower/health` の `sources[].state` / `detail` および `~/.ai-agents-tower/bridge.err.log` を確認します。
 
 ### キーボードショートカット
 
@@ -263,7 +333,7 @@ ai-agents-tower/
 <details>
 <summary><b>Vercel にデプロイするとローカルのエージェントではなくシミュレーションが表示されるのはなぜですか？</b></summary>
 
-Vercel は静的ファイル `index.html` のみを配信するため、ローカル PC 内の SQLite（`~/.hermes/**/state.db`）や CLI へ直接アクセスできません。Bridge が検出されない環境では自動的に 22 体のシミュレーションデモを起動します。実データを見る場合はローカルで `node --no-warnings bridge/server.mjs` を起動し、`http://127.0.0.1:4174/` を開いてください。
+Vercel は静的ファイル `index.html` のみを配信するため、ローカル PC 内の SQLite（`~/.hermes/**/state.db`）や CLI へ直接アクセスできません。自分の PC から公開 HTTPS URL を開いた場合は自動で `http://127.0.0.1:4174/api/tower/health` を探索し、ローカル Bridge が起動かつ許可されていればライブ表示へ切り替わります。引き続きデモ表示になる場合は [公開 HTTPS ドメインとローカル Bridge の接続（常駐化・トラブルシューティング）](#公開-https-ドメインとローカル-bridge-の接続常駐化トラブルシューティング) に沿って常駐サービス・`allowedOrigins`・ブラウザ設定を確認してください。
 </details>
 
 <details>
