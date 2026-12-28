@@ -4,6 +4,7 @@
 
 [English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-agents.vance.xin-2FAE83.svg)](https://agents.vance.xin)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%2F%20Node%2022%2B-3DDC84.svg)](https://github.com/xinpengfei520/ai-agents-tower)
 [![Stack](https://img.shields.io/badge/Stack-Canvas%202D%20%2B%20Vanilla%20JS-4D5FE0.svg)](https://github.com/xinpengfei520/ai-agents-tower)
 [![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-2FAE83.svg)](https://github.com/xinpengfei520/ai-agents-tower)
@@ -22,11 +23,18 @@
   <sub>分层可视化控制面：单文件 Canvas 2D 前端、本地 Tower Bridge、插件化 Connector 与真实运行的智能体服务。</sub>
 </p>
 
+<p align="center">
+  <a href="https://agents.vance.xin">
+    <img src="https://img.shields.io/badge/Live_Demo-agents.vance.xin-2FAE83?style=for-the-badge" alt="打开在线演示" />
+  </a>
+</p>
+
 ---
 
 ## 目录
 
 - [为什么选择这个项目](#为什么选择这个项目)
+- [在线演示](#在线演示)
 - [功能特性](#功能特性)
 - [架构](#架构)
 - [环境要求](#环境要求)
@@ -48,6 +56,20 @@
 ## 为什么选择这个项目
 
 当你在本机和云端同时运行 [agent-autoloop](https://github.com/KKKKhazix/agent-autoloop)、[Hermes Agent](https://github.com/NousResearch/hermes-agent) 及多个 CLI 智能体时，状态、审批卡片和 Token 消耗往往散落在不同终端与飞书/微信会话里。**AI Agents Tower** 不是另一个 Agent 执行引擎，而是一个轻量、零依赖的**空间化可视化控制面**：各 Agent 继续在原有服务中独立运行，本地 Bridge 负责统一拉取状态、按能力门控转发审批动作，前端只需一个单文件 `index.html` 即可呈现整座大厦的实时运转。
+
+## 在线演示
+
+无需本地部署，点击即刻体验完整交互式仿真大厦：**[https://agents.vance.xin](https://agents.vance.xin)**
+
+<p align="center">
+  <a href="https://agents.vance.xin">
+    <img src="docs/images/demo.webp" alt="AI Agents Tower 交互式仿真运行预览" width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>仿真模式动态预览：日/夜间双主题、顶栏状态筛选三端联动、审批反馈动画、楼层平滑聚焦与实时问答抽屉。点击预览图即可在线体验。</sub>
+</p>
 
 ## 功能特性
 

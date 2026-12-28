@@ -4,6 +4,7 @@
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-agents.vance.xin-2FAE83.svg)](https://agents.vance.xin)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%2F%20Node%2022%2B-3DDC84.svg)](https://github.com/xinpengfei520/ai-agents-tower)
 [![Stack](https://img.shields.io/badge/Stack-Canvas%202D%20%2B%20Vanilla%20JS-4D5FE0.svg)](https://github.com/xinpengfei520/ai-agents-tower)
 [![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-2FAE83.svg)](https://github.com/xinpengfei520/ai-agents-tower)
@@ -22,11 +23,18 @@
   <sub>Layered visual control plane: single-file Canvas 2D UI, local Tower Bridge, pluggable connectors, and live agent services.</sub>
 </p>
 
+<p align="center">
+  <a href="https://agents.vance.xin">
+    <img src="https://img.shields.io/badge/Live_Demo-agents.vance.xin-2FAE83?style=for-the-badge" alt="Open Live Demo" />
+  </a>
+</p>
+
 ---
 
 ## Table of contents
 
 - [Why this project](#why-this-project)
+- [Live demo](#live-demo)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Requirements](#requirements)
@@ -48,6 +56,20 @@
 ## Why this project
 
 Running multiple AI coding and automation agents across [agent-autoloop](https://github.com/KKKKhazix/agent-autoloop), [Hermes Agent](https://github.com/NousResearch/hermes-agent), and local CLI tools quickly fragments visibility across terminals, IM bots, and dashboards. **AI Agents Tower** provides a calm, spatial, zero-dependency visual control plane: agents continue running in their own native services and channels, while a lightweight local Bridge normalizes state, enforces capability boundaries, and forwards approved actions to a single self-contained `index.html`.
+
+## Live demo
+
+Try the interactive simulation online (no setup required): **[https://agents.vance.xin](https://agents.vance.xin)**
+
+<p align="center">
+  <a href="https://agents.vance.xin">
+    <img src="docs/images/demo.webp" alt="AI Agents Tower interactive simulation preview" width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>Interactive simulation preview: dark/light themes, synchronized topbar status filters, approval reactions, smooth floor zoom, and live Q&A chat. Click to try online.</sub>
+</p>
 
 ## Features
 

@@ -4,6 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어**
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-agents.vance.xin-2FAE83.svg)](https://agents.vance.xin)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%2F%20Node%2022%2B-3DDC84.svg)](https://github.com/xinpengfei520/ai-agents-tower)
 [![Stack](https://img.shields.io/badge/Stack-Canvas%202D%20%2B%20Vanilla%20JS-4D5FE0.svg)](https://github.com/xinpengfei520/ai-agents-tower)
 [![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-2FAE83.svg)](https://github.com/xinpengfei520/ai-agents-tower)
@@ -22,11 +23,18 @@
   <sub>계층형 비주얼 컨트롤 플레인: 단일 파일 Canvas 2D UI, 로컬 Tower Bridge, 플러그인형 커넥터, 실시간 에이전트 서비스.</sub>
 </p>
 
+<p align="center">
+  <a href="https://agents.vance.xin">
+    <img src="https://img.shields.io/badge/Live_Demo-agents.vance.xin-2FAE83?style=for-the-badge" alt="라이브 데모 열기" />
+  </a>
+</p>
+
 ---
 
 ## 목차
 
 - [이 프로젝트 소개](#이-프로젝트-소개)
+- [라이브 데모](#라이브-데모)
 - [기능](#기능)
 - [아키텍처](#아키텍처)
 - [요구 사항](#요구-사항)
@@ -48,6 +56,20 @@
 ## 이 프로젝트 소개
 
 [agent-autoloop](https://github.com/KKKKhazix/agent-autoloop), [Hermes Agent](https://github.com/NousResearch/hermes-agent) 및 여러 로컬 CLI 에이전트를 동시에 운영하다 보면 상태, 승인 카드, 토큰 사용량이 터미널과 메신저 전반에 흩어지게 됩니다. **AI Agents Tower**는 또 다른 실행 엔진이 아니라 가볍고 의존성이 없는 **공간형 비주얼 컨트롤 플레인**입니다. 각 에이전트는 기존 서비스에서 계속 실행되고, 로컬 Bridge가 상태를 정규화하고 승인 액션을 전달하여 단일 `index.html` 화면에 실시간으로 보여줍니다.
+
+## 라이브 데모
+
+설치 없이 바로 인터랙티브 시뮬레이션을 체험해 보세요: **[https://agents.vance.xin](https://agents.vance.xin)**
+
+<p align="center">
+  <a href="https://agents.vance.xin">
+    <img src="docs/images/demo.webp" alt="AI Agents Tower 인터랙티브 시뮬레이션 미리보기" width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>시뮬레이션 미리보기: 다크/라이트 테마, 상단 상태 필터 연동, 승인 리액션, 층별 스무스 줌, 실시간 Q&A 채팅. 클릭하여 온라인으로 체험하세요.</sub>
+</p>
 
 ## 기능
 
