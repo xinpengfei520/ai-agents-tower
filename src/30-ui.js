@@ -1810,17 +1810,24 @@ function boot() {
     startLive();
   } else if (!forceSim) {
     // Remote deployment (e.g. Vercel): run simulation immediately with zero flash,
-    // and silently upgrade to live mode if a same-origin or local loopback Bridge is available.
-    probeBridge(1800).then(base => {
-      if (base == null || S.live) return;
-      S.bridgeBase = base;
-      S.simDemo = false;
-      initLiveWorld();
-      computeFit();
-      applyCameraTarget(true);
-      renderUI(true);
-      updateClock();
-      startLive();
+    // and silently upgrade to live mode if a local loopback or same-origin Bridge is available.
+    const tryUpgrade = () => {
+      if (S.live) return;
+      probeBridge(2400).then(base => {
+        if (base == null || S.live) return;
+        S.bridgeBase = base;
+        S.simDemo = false;
+        initLiveWorld();
+        computeFit();
+        applyCameraTarget(true);
+        renderUI(true);
+        updateClock();
+        startLive();
+      });
+    };
+    tryUpgrade();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && S.simDemo && !S.live) tryUpgrade();
     });
   }
 }

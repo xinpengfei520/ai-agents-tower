@@ -150,13 +150,19 @@ html[data-theme="dark"] .degraded-banner{color:#ffd08a;border-color:rgba(240,170
 .degraded-banner[hidden]{display:none}
 .brand{display:flex;align-items:center;gap:10px;min-width:186px}
 .brand-mark{
-  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;
-  background:var(--accent-soft-bg);color:var(--primary-accent);
-  border:1px solid var(--accent-soft-border);
-  box-shadow:0 4px 12px -6px rgba(225,120,44,.32);
+  width:34px;height:34px;display:grid;place-items:center;flex:none;
   position:relative;overflow:hidden;
 }
-html[data-theme="dark"] .brand-mark{background:var(--accent-soft-bg);color:var(--primary-accent);border-color:var(--accent-soft-border)}
+.brand-flask{width:100%;height:100%;object-fit:contain;display:block;margin:0;padding:0}
+.brand-flask-dark{display:none}
+html[data-theme="dark"] .brand-flask-light,
+html.dark .brand-flask-light{display:none}
+html[data-theme="dark"] .brand-flask-dark,
+html.dark .brand-flask-dark{display:block}
+@media (prefers-color-scheme: dark){
+  html:not([data-theme="light"]):not(.light) .brand-flask-light{display:none}
+  html:not([data-theme="light"]):not(.light) .brand-flask-dark{display:block}
+}
 .brand-text{display:flex;flex-direction:column;line-height:1.1;min-width:0}
 .brand-text strong{font-family:var(--font-display);font-size:14.5px;font-weight:600;letter-spacing:-.015em;white-space:nowrap}
 .brand-text span{font-size:9.5px;color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase;margin-top:3px;white-space:nowrap}

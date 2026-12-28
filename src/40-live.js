@@ -351,14 +351,19 @@ async function probeBridgeOrigin(base, timeoutMs = 1500) {
   }
 }
 
-async function probeBridge(timeoutMs = 1800) {
+async function probeBridge(timeoutMs = 2400) {
   if (location.protocol === 'file:') return null;
   const params = new URLSearchParams(location.search);
   const explicit = sanitizeBridgeBase(params.get('bridge'));
   const candidates = [];
   if (explicit) candidates.push(explicit);
-  candidates.push('');
-  if (!isLoopbackHost()) candidates.push('http://127.0.0.1:4174');
+  if (isLoopbackHost()) {
+    candidates.push('');
+  } else {
+    // On remote static hosts (e.g. Vercel), check local loopback Bridge first so
+    // the owner's machine upgrades immediately without waiting on a remote 404.
+    candidates.push('http://127.0.0.1:4174', 'http://localhost:4174', '');
+  }
   const unique = Array.from(new Set(candidates));
   for (const base of unique) {
     if (await probeBridgeOrigin(base, timeoutMs)) return base;

@@ -361,14 +361,22 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (url.pathname === '/api/tower/health') {
-      if (!cache.data) await refresh();
+      if (!cache.data) refresh().catch(() => {});
+      const fallbackSources = connectors.map(c => ({
+        id: c.id,
+        label: c.label,
+        state: 'warming',
+        building: c.building,
+        capabilities: c.capabilities || ['read'],
+      }));
       sendJson(req, res, 200, {
         ok: true,
+        warming: !cache.data,
         generatedAt: cache.data?.generatedAt || null,
-        buildings: cache.data?.buildings || [],
+        buildings: cache.data?.buildings || CONFIG.buildings || [],
         degraded: !!cache.data?.degraded,
         degradedSources: cache.data?.degradedSources || [],
-        sources: cache.data?.sources || [],
+        sources: cache.data?.sources || fallbackSources,
         stats: cache.data?.stats || null,
       });
       return;
