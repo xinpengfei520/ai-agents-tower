@@ -84,7 +84,7 @@ normalized snapshot and action endpoints, never a key.
 
 ```ts
 type Agent = {
-  id: string;                 // "autoloop:txclaudeflash", "hermes:audio-transcribe"
+  id: string;                 // "autoloop:claude", "hermes:default"
   source: 'autoloop' | 'hermes' | string;
   sourceId?: string;
   agentKey?: string;          // stable identity; useful for future dedupe

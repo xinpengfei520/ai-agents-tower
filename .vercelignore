@@ -1,0 +1,8 @@
+.git
+.playwright-mcp
+.build-check.js
+dist
+gbt-*.png
+*.log
+bridge/config.local.json
+bridge/mapping.local.json

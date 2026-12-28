@@ -121,9 +121,10 @@ function computeFit() {
     if (iy < minY) minY = iy; if (iy > maxY) maxY = iy;
   }
   const bw = maxX - minX, bh = maxY - minY;
-  const padX = 22, padY = 18;
-  const zoom = Math.max(0.2, Math.min((r.w - padX * 2) / bw, (r.h - padY * 2) / bh));
-  const x = r.x + r.w / 2 - (minX + maxX) / 2 * zoom;
+  const padLeft = S.layout.mobile ? 62 : 68;
+  const padRight = S.layout.mobile ? 14 : 22, padY = 18;
+  const zoom = Math.max(0.2, Math.min((r.w - padLeft - padRight) / bw, (r.h - padY * 2) / bh));
+  const x = r.x + padLeft + (r.w - padLeft - padRight) / 2 - (minX + maxX) / 2 * zoom;
   const y = r.y + r.h / 2 - (minY + maxY) / 2 * zoom;
   return { zoom, x, y, minX, maxX, minY, maxY };
 }
@@ -878,13 +879,6 @@ function drawWallDecor(i, bz, p, t, fc) {
       fillPoly([[x, 0.62, bz + 10], [x + 6, 0.62, bz + 10], [x + 6, 0.62, bz + 24], [x, 0.62, bz + 24]], rgba(fc.accent, 0.14));
     }
   }
-  // floor number on back wall
-  const q = P(PLATE_W - 20, 0.7, bz + 24);
-  cx.font = '600 8px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
-  cx.fillStyle = rgba(p.night ? '#dbe9ff' : '#5a564d', 0.55);
-  cx.textAlign = 'right';
-  cx.fillText(`0${i + 1}`, q[0] - 6, q[1]);
-  cx.textAlign = 'left';
 }
 
 function wallQuad(x0, x1, z0, z1, y = 0.66) {
@@ -1015,13 +1009,13 @@ function drawKpiWall(x0, x1, z0, z1, p, t, fc) {
     linePts([[xA, 0.72, vA], [xB, 0.72, vB]], rgba('#9fe8ff', 0.75), 1.1, 0.8);
   }
   const spend = totalSpend();
-  const q = P(x0 + 5, 0.72, z1 - 4);
+  const q = P(x0 + 6, 0.72, z0 + 3.5);
   cx.font = '600 7px JetBrains Mono, "PingFang SC", monospace';
   cx.fillStyle = rgba(p.night ? '#cfe6ff' : '#e8f2ff', 0.9);
-  cx.fillText(`$${spend.toFixed(1)} / ${CONFIG.budget}`, q[0], q[1]);
-  const q2 = P(x1 - 4, 0.72, z1 - 4);
+  cx.fillText(S.live ? `$${spend.toFixed(2)}` : `$${spend.toFixed(1)} / ${CONFIG.budget}`, q[0], q[1]);
+  const q2 = P(x1 - 5, 0.72, z0 + 3.5);
   cx.textAlign = 'right';
-  cx.fillStyle = 'rgba(150,220,200,.8)';
+  cx.fillStyle = 'rgba(150,220,200,.85)';
   cx.fillText(isZh() ? '实时' : 'LIVE', q2[0], q2[1]);
   cx.textAlign = 'left';
 }
@@ -1109,26 +1103,44 @@ function drawLed(i, bz, p, fc, t) {
 
 function drawFloorSign(i, z0, bz, p, fc) {
   const f = S.floors[i];
-  const q = P(CUT + 5, PLATE_D, z0 + SLAB * 0.5);
+  const anchor = P(0, PLATE_D - CUT, z0 + SLAB * 0.5);
   const label = lx(`0${i + 1}  ${f.name.toUpperCase()}`, `0${i + 1}  ${floorName(i)}`);
   cx.font = '600 8.5px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   const tw = cx.measureText(label).width;
-  const w = tw + 22, h = 13;
-  const x = q[0] - 2, y = q[1] - h / 2;
+  const w = tw + 20, h = 15;
+  const gap = S.layout.mobile ? 6 : 12;
+  const minLeft = S.layout.mobile ? 6 : (S.layout.rect.x + 4);
+  const x = Math.max(minLeft, anchor[0] - gap - w);
+  const y = anchor[1] - h / 2;
   const base = cx.globalAlpha;
-  cx.globalAlpha = base * 0.94;
-  roundRectPath(x, y, w, h, 4);
+  const active = S.view.floor === i || S.hover.floor === i;
+  // Architectural leader line connecting plaque to slab edge
+  if (x + w + 2 < anchor[0]) {
+    cx.globalAlpha = base * (active ? 0.85 : 0.42);
+    cx.strokeStyle = active ? fc.accent : (p.night ? 'rgba(170,200,240,.65)' : 'rgba(60,76,102,.45)');
+    cx.lineWidth = active ? 1.1 : 0.8;
+    cx.beginPath();
+    cx.moveTo(x + w + 1, anchor[1]);
+    cx.lineTo(anchor[0] - 2, anchor[1]);
+    cx.stroke();
+    cx.beginPath();
+    cx.arc(anchor[0] - 1, anchor[1], active ? 2.1 : 1.5, 0, Math.PI * 2);
+    cx.fillStyle = fc.accent;
+    cx.fill();
+  }
+  cx.globalAlpha = base * (active ? 0.98 : 0.9);
+  roundRectPath(x, y, w, h, 4.5);
   cx.fillStyle = p.labelBg;
   cx.fill();
-  cx.strokeStyle = rgba(fc.accent, 0.4);
-  cx.lineWidth = 0.6;
+  cx.strokeStyle = rgba(fc.accent, active ? 0.85 : 0.4);
+  cx.lineWidth = active ? 1 : 0.65;
   cx.stroke();
   cx.beginPath();
   cx.arc(x + 7, y + h / 2, 2.2, 0, Math.PI * 2);
   cx.fillStyle = fc.accent;
   cx.fill();
   cx.fillStyle = p.labelInk;
-  cx.fillText(label, x + 12, y + h - 4.2);
+  cx.fillText(label, x + 12.5, y + h - 4.7);
   cx.globalAlpha = base;
 }
 
@@ -1603,8 +1615,9 @@ function agentAlpha(a) {
   }
   if (S.filter) {
     if (S.filter === 'spend') {
-      const avg = totalSpend() / S.agents.length;
-      if (agentSpend(a) < avg) al = Math.min(al, 0.16);
+      const sum = S.agents.reduce((acc, item) => acc + agentSpend(item), 0);
+      const avg = S.agents.length ? sum / S.agents.length : 0;
+      if (avg > 0 && agentSpend(a) < avg) al = Math.min(al, 0.16);
     } else if (a.state !== S.filter) al = Math.min(al, 0.14);
   }
   if (S.view.floor != null && a.atFloor !== S.view.floor && a.atFloor > S.view.floor) al = Math.min(al, S.fade[a.atFloor] ?? 1);

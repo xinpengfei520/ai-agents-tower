@@ -85,6 +85,18 @@ const fmtMoneyShort = v => '$' + v.toFixed(2);
 const fmtCost = v => (v > 0 && v < 0.01) ? '$' + v.toFixed(3) : '$' + v.toFixed(2);
 const fmtNum = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
 const fmtTokens = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
+const fmtTokenRank = n => {
+  const v = Number(n) || 0;
+  if (S.lang === 'zh') {
+    if (v >= 1e8) return (v / 1e8).toFixed(2) + '亿';
+    if (v >= 1e4) return (v / 1e4).toFixed(1) + '万';
+    return Math.round(v).toLocaleString('en-US');
+  }
+  if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+  if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+  if (v >= 1e3) return (v / 1e3).toFixed(1) + 'k';
+  return String(Math.round(v));
+};
 const fmtClock = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
 const ZH_WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const fmtDate = d => {

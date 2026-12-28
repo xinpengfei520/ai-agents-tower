@@ -265,10 +265,25 @@ function applyLiveSnapshot(snap) {
 async function refreshLive() {
   try {
     const res = await fetch('/api/tower/snapshot', { cache: 'no-store' });
-    if (!res.ok) throw new Error('snapshot ' + res.status);
+    if (!res.ok) {
+      if ((res.status === 404 || res.status === 405) && !S.liveReady && !S.forceLive) {
+        fallbackToSimulation();
+        return;
+      }
+      throw new Error('snapshot ' + res.status);
+    }
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!ct.includes('application/json')) {
+      if (!S.liveReady && !S.forceLive) {
+        fallbackToSimulation();
+        return;
+      }
+      throw new Error('non-json snapshot');
+    }
     const snap = await res.json();
     applyLiveSnapshot(snap);
   } catch (_) {
+    if (!S.live) return;
     const first = !S.liveError;
     S.liveError = 'offline';
     S.liveDegraded = true;
@@ -277,6 +292,52 @@ async function refreshLive() {
     updateClock();
     if (first && typeof BUS.toast === 'function') BUS.toast(t('Bridge offline'));
   }
+}
+
+function stopLive() {
+  if (S.liveTimer) { clearInterval(S.liveTimer); S.liveTimer = null; }
+  if (S.liveES) { try { S.liveES.close(); } catch (_) {} S.liveES = null; }
+  window.removeEventListener('online', refreshLive);
+}
+
+function fallbackToSimulation() {
+  stopLive();
+  S.live = false;
+  S.liveReady = false;
+  S.liveError = null;
+  S.liveDegraded = false;
+  S.simDemo = true;
+  initWorld();
+  computeFit();
+  applyCameraTarget(true);
+  renderUI(true);
+  updateClock();
+}
+
+async function probeBridge(timeoutMs = 1800) {
+  if (location.protocol === 'file:') return false;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch('/api/tower/health', {
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined,
+    });
+    if (!res.ok) return false;
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!ct.includes('application/json')) return false;
+    const data = await res.json();
+    return !!(data && data.ok === true && Array.isArray(data.sources));
+  } catch (_) {
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function isLoopbackHost() {
+  const h = String(location.hostname || '').toLowerCase();
+  return h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]';
 }
 
 function startLive() {

@@ -60,7 +60,14 @@ const agentBurnPerHour = a => {
   const m = modelOf(a);
   return m.rate * m.price * 0.0036;
 };
-const totalSpend = () => S.agents.reduce((s, a) => s + agentSpend(a), 0);
+const totalSpend = () => {
+  if (S.live && S.liveSpend && S.liveSpend.local) return Number(S.liveSpend.today) || 0;
+  return S.agents.reduce((s, a) => s + agentSpend(a), 0);
+};
+const totalTokensToday = () => {
+  if (S.live && S.liveSpend && S.liveSpend.local) return Number(S.liveSpend.tokensToday) || 0;
+  return S.agents.reduce((s, a) => s + (a.tokensToday || 0), 0);
+};
 const floorSpend = i => agentsOn(i).reduce((s, a) => s + agentSpend(a), 0);
 const burnNow = () => S.agents.reduce((s, a) => s + agentBurnPerHour(a), 0);
 const remainingWorkSeconds = () => {

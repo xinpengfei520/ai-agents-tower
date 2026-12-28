@@ -65,12 +65,22 @@ export function mergeSnapshots(snapshots, { buildings = [], now = Date.now() } =
     roundsWeek: 0,
     costKnown: sources.length > 0,
     costEstimated: false,
+    local: null,
+    localSource: null,
     sources: {},
   };
+  let authoritativeSpend = null;
   for (const snap of snapshots) {
     if (snap?.discovery) continue;
     const s = snap?.spend;
     if (!s) continue;
+    if (snap.source?.id) spend.sources[snap.source.id] = s;
+    if (s.authoritative) {
+      if (snap.source?.state !== 'offline') {
+        authoritativeSpend = { sourceId: snap.source?.id || null, spend: s };
+      }
+      continue;
+    }
     spend.today += s.today || 0;
     spend.week += s.week || 0;
     spend.tokensToday += s.tokensToday || 0;
@@ -79,7 +89,15 @@ export function mergeSnapshots(snapshots, { buildings = [], now = Date.now() } =
     spend.roundsWeek += s.roundsWeek || 0;
     spend.costKnown = spend.costKnown && !!s.costKnown;
     spend.costEstimated = spend.costEstimated || !!s.costEstimated;
-    if (snap.source?.id) spend.sources[snap.source.id] = s;
+  }
+  if (authoritativeSpend) {
+    const s = authoritativeSpend.spend;
+    spend.today = s.today || 0;
+    spend.tokensToday = s.tokensToday || 0;
+    spend.costKnown = !!s.costKnown;
+    spend.costEstimated = !!s.costEstimated;
+    spend.local = s.detail || null;
+    spend.localSource = authoritativeSpend.sourceId;
   }
 
   const stats = emptyStats();

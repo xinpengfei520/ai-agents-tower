@@ -2,6 +2,11 @@
 .playwright-mcp/
 gbt-*.png
 .build-check.js
+dist/
+
+# local bridge overrides
+bridge/config.local.json
+bridge/mapping.local.json
 
 # macOS
 .DS_Store

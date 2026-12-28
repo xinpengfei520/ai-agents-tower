@@ -30,7 +30,9 @@
 - **多 connector 架构**
   - `autoloop`：Agent、run、card、规则、动态、花费；也是唯一写入/审批来源
   - `hermes`：profile、session、model、token、估算成本（只读）
+  - `opentoken`：复用本机 `opentoken` 统计当日消耗（含缓存口径）与等效 API 预估费用（只读）
 - **实时刷新**：Bridge 轮询 + SSE，前端自动更新
+- **自动模式探测**：本地运行 Bridge 时自动展示真实智能体与本机用量；部署到 Vercel 等纯静态线上环境（无 Bridge）时，自动进入交互式仿真演示模式
 - **能力驱动 UI**
   - connector 声明 `read / answer-card / approve / resolve-card / cancel-run / rule-action`
   - 前端只显示当前来源支持的按钮；不支持就隐藏
@@ -75,7 +77,7 @@ node --no-warnings bridge/server.mjs
 
 `--no-warnings` 只是隐藏 `node:sqlite` 的实验性提示，不影响功能。
 
-### 仿真模式
+### 仿真模式 / 部署到 Vercel
 
 ```bash
 open 'http://127.0.0.1:4174/?sim=1'
@@ -85,10 +87,14 @@ open 'http://127.0.0.1:4174/?sim=1'
 
 ```bash
 python3 -m http.server 4173 --bind 127.0.0.1
-open 'http://127.0.0.1:4173/?sim=1'
+open 'http://127.0.0.1:4173/'
 ```
 
-仿真模式不会读取任何真实服务，也不会执行真实动作。
+无 Bridge 时会自动回退到仿真演示模式，不会读取任何真实服务，也不会执行真实动作。
+
+**Vercel 部署（推荐通过 GitHub 关联自动部署）**：
+
+仓库内置了 `vercel.json`，导入 GitHub 仓库到 Vercel 后保持默认设置即可（自动执行 `node build.mjs` 并将单文件 `index.html` 输出到 `dist/`）。线上域名无 Bridge 时会自动展示仿真演示模式；若通过反向代理在同域名挂载了 Bridge（`/api/tower/health` 返回 `{ "ok": true }`），页面会自动切换为实时模式。
 
 ## 架构定位
 
@@ -222,21 +228,16 @@ GET  /api/tower/health
 - `sources`：启用哪些 connector，以及每个来源的独立配置
 - Agent 发现由 autoloop 自己配置；Bridge 不扫描本机 CLI
 
-`bridge/mapping.json` 声明 Agent / profile 的楼层与楼栋：
+`bridge/mapping.json` 声明 Agent / profile 的楼层与楼栋；如需保留本机个人配置且不提交到仓库，可创建 `bridge/config.local.json` 和 `bridge/mapping.local.json`（已加入 `.gitignore`，启动时自动合并覆盖）：
 
 ```json
 {
   "autoloop": {
     "claude": "code",
-    "qodercn": "content"
+    "antigravity": "research"
   },
   "hermes": {
-    "default": "hq",
-    "audio-transcribe": "studio"
-  },
-  "cli": {
-    "pi": "code",
-    "openclaw": "code"
+    "default": "hq"
   },
   "agentBuildings": {
     "autoloop:claude": "mac-local",
@@ -324,3 +325,7 @@ node build.mjs
 
 **端口被占用**  
 用 `TOWER_PORT=4180 node --no-warnings bridge/server.mjs` 换个端口。
+
+## License
+
+MIT — 见 [LICENSE](LICENSE)。

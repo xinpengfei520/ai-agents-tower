@@ -2,13 +2,8 @@
   "buildings": [
     {
       "id": "mac-local",
-      "label": "Local Mac",
+      "label": "Local",
       "host": "127.0.0.1"
-    },
-    {
-      "id": "ecs-prod",
-      "label": "ECS",
-      "host": "ecs"
     }
   ],
   "sources": {
@@ -32,24 +27,19 @@
           "id": "default",
           "label": "Default",
           "db": "~/.hermes/state.db"
-        },
-        {
-          "id": "audio-transcribe",
-          "label": "Audio",
-          "db": "~/.hermes/profiles/audio-transcribe/state.db"
-        },
-        {
-          "id": "content-capture",
-          "label": "Capture",
-          "db": "~/.hermes/profiles/content-capture/state.db"
-        },
-        {
-          "id": "content-rewrite",
-          "label": "Rewrite",
-          "db": "~/.hermes/profiles/content-rewrite/state.db"
         }
       ],
       "type": "hermes"
+    },
+    "opentoken": {
+      "enabled": true,
+      "type": "opentoken",
+      "label": "OpenToken",
+      "building": "mac-local",
+      "binary": "~/.opentoken/launcher/opentoken",
+      "fallbackBinary": "~/.local/bin/opentoken",
+      "pricingUrl": "https://scys.com/tokenrank/api/subapp/pricing",
+      "refreshMs": 30000
     }
   }
 }

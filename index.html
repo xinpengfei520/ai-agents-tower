@@ -146,17 +146,40 @@ html[data-theme="dark"] .brand-mark{background:linear-gradient(145deg,#2b3854,#1
 .kpi span{font-size:10.5px;color:var(--ink-2)}
 .kpi .dot{width:6px;height:6px;border-radius:50%;flex:none;position:relative}
 .kpi .dot::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:inherit;opacity:.16}
-.kpi[data-active="true"]{background:var(--chip);border-color:var(--line-strong);box-shadow:0 0 0 1px var(--line-strong) inset}
+.kpi[data-active="true"]{background:var(--chip-hover);border-color:var(--line-strong);box-shadow:0 0 0 1px var(--line-strong) inset}
+.kpi[data-empty="true"]{opacity:.52}
+.kpi[data-empty="true"]:hover{opacity:.78;transform:none}
 .kpi.spend{padding-right:11px}
 .kpi.spend b{color:var(--ink);font-size:11px}
 .kpi .spend-ico{width:13px;height:13px;display:grid;place-items:center;border-radius:50%;background:var(--soft-violet);color:var(--accent)}
 .kpi.spend[data-active="true"] .spend-ico{background:var(--accent);color:#fff}
+.search-wrap{margin-left:auto;margin-right:-10px;position:relative}
 .search{
-  margin-left:auto;margin-right:-10px;display:flex;align-items:center;justify-content:center;gap:0;height:32px;width:32px;padding:0;
+  display:flex;align-items:center;justify-content:center;gap:0;height:32px;width:32px;padding:0;
   border:1px solid var(--line-strong);border-radius:9px;background:rgba(255,255,255,.18);
   color:var(--ink-3);transition:width .25s ease,padding .25s ease,border-color .2s ease,background .2s ease;
   cursor:text;overflow:hidden;
 }
+.search-drop{
+  position:absolute;top:calc(100% + 6px);right:0;width:248px;max-height:280px;overflow-y:auto;
+  background:rgba(255,255,255,.97);border:1px solid var(--line-strong);border-radius:12px;padding:4px;
+  box-shadow:0 22px 48px -18px rgba(10,20,40,.42);backdrop-filter:blur(24px);z-index:80;
+  display:flex;flex-direction:column;gap:2px;
+}
+html[data-theme="dark"] .search-drop{background:rgba(16,24,39,.97)}
+.search-item{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;width:100%;
+  padding:7px 8px;border-radius:8px;text-align:left;transition:background .14s;
+}
+.search-item:hover{background:var(--chip)}
+.search-item .sn{display:flex;flex-direction:column;min-width:0;line-height:1.18}
+.search-item .sn b{font-size:11.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-item .sn span{font-size:9px;color:var(--ink-3);margin-top:1px}
+.search-item .ss{font-size:9px;color:var(--ink-3);white-space:nowrap}
+.search-item .ss.working{color:var(--working)}
+.search-item .ss.waiting{color:var(--waiting)}
+.search-item .ss.stuck{color:var(--stuck)}
+.search-empty{padding:10px 8px;font-size:10.5px;color:var(--ink-3);text-align:center}
 .search:focus-within,.search.open{width:200px;padding:0 9px;gap:7px;justify-content:flex-start;border-color:var(--line-strong);background:rgba(255,255,255,.5)}
 html[data-theme="dark"] .search{background:rgba(255,255,255,.035)}
 html[data-theme="dark"] .search:focus-within,html[data-theme="dark"] .search.open{background:rgba(255,255,255,.06)}
@@ -250,6 +273,9 @@ html[data-theme="dark"] .pill-count{color:#ffc978}
 }
 .floor-btn:hover{background:var(--chip)}
 .floor-btn.active{background:var(--chip);box-shadow:0 0 0 1px var(--line) inset}
+.floor-btn.quiet .floor-name span{opacity:.72}
+.floor-btn.dimmed{opacity:.38}
+.floor-btn.match{background:var(--chip)}
 .floor-rail{width:4px;height:26px;border-radius:3px;position:relative;opacity:.9}
 .floor-rail::after{content:"";position:absolute;inset:0;border-radius:3px;background:inherit;filter:blur(5px);opacity:.5}
 .floor-name{display:flex;flex-direction:column;line-height:1.12;min-width:0}
@@ -281,6 +307,8 @@ html[data-theme="dark"] .empty-state{color:#7ee0b5}
 .wait-card.stuck::before{background:var(--stuck)}
 .wait-card.q::before{background:var(--waiting)}
 .wait-head{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.wait-head.wait-focus{width:100%;text-align:left;padding:2px 3px;margin:-2px -3px 5px;border-radius:7px;transition:background .14s}
+.wait-head.wait-focus:hover{background:var(--chip)}
 .wait-head .who{display:flex;flex-direction:column;line-height:1.15;min-width:0}
 .wait-head .who b{font-size:11.5px;font-weight:600;font-family:var(--font-display);letter-spacing:-.005em}
 .wait-head .who span{font-size:9.5px;color:var(--ink-3);margin-top:1px}
@@ -401,6 +429,35 @@ html[data-theme="dark"] .fin-stat{background:rgba(255,255,255,.04)}
 .ctx-sub{font-size:10.5px;color:var(--ink-3)}
 .ctx-back{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--ink-2);border:1px solid var(--line);flex:none}
 .ctx-back:hover{background:var(--chip)}
+.clear-filter{color:var(--ink-2);background:var(--chip);border:1px solid var(--line);font-weight:500}
+.roster-list{
+  display:flex;flex-direction:column;gap:2px;margin:0 -4px;max-height:236px;overflow-y:auto;
+  scrollbar-width:none;
+}
+.roster-list::-webkit-scrollbar{display:none}
+.roster-row{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;width:100%;
+  padding:6px 8px;border-radius:9px;text-align:left;transition:background .14s;
+}
+.roster-row:hover{background:var(--chip)}
+.roster-row.stuck{background:var(--soft-red)}
+.roster-row.stuck:hover{background:rgba(224,82,82,.18)}
+.roster-row.waiting{background:var(--soft-amber)}
+.roster-row .rm{display:flex;flex-direction:column;min-width:0;line-height:1.18}
+.roster-row .rt{display:flex;align-items:center;gap:5px;min-width:0}
+.roster-row .rt b{font-size:11px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster-row .rf{
+  font-style:normal;font-size:8.5px;color:var(--ink-3);background:var(--chip);
+  padding:1px 5px;border-radius:4px;flex:none;white-space:nowrap;
+}
+.roster-row .rs{font-size:9px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster-row .st{font-size:8.5px;font-weight:500;color:var(--ink-3);white-space:nowrap}
+.roster-row .st.working{color:var(--working)}
+.roster-row .st.waiting{color:var(--waiting)}
+.roster-row .st.stuck{color:var(--stuck)}
+.roster-empty{padding:14px 8px;text-align:center;font-size:10.5px;color:var(--ink-3)}
+@keyframes cardPulse{0%{box-shadow:0 0 0 0 rgba(77,95,224,.45),var(--card-shadow)}70%{box-shadow:0 0 0 6px rgba(77,95,224,0),var(--card-shadow)}100%{box-shadow:var(--card-shadow)}}
+.card.pulse-focus{animation:cardPulse 1s ease;border-color:rgba(77,95,224,.48)}
 .tower-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tower-tile{
   border:1px solid var(--line);border-radius:9px;padding:8px 8px 7px;text-align:left;background:rgba(255,255,255,.24);
@@ -487,6 +544,28 @@ html[data-theme="dark"] .metric{background:rgba(255,255,255,.035)}
 .ctx-actions .btn{flex:1;justify-content:center}
 
 /* ── spend ───────────────────────────────────────────────── */
+.usage-head{margin-bottom:9px}
+.usage-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:7px}
+.usage-tile{
+  border:1px solid var(--line);border-radius:10px;padding:9px 10px 8px;
+  background:rgba(255,255,255,.26);display:flex;flex-direction:column;min-width:0;
+}
+html[data-theme="dark"] .usage-tile{background:rgba(255,255,255,.03)}
+.usage-lbl{font-size:9px;letter-spacing:.04em;color:var(--ink-3);font-weight:500;margin-bottom:4px}
+.usage-val{display:flex;align-items:baseline;gap:4px;line-height:1.08;white-space:nowrap}
+.usage-val b{
+  font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:-.035em;
+  font-variant-numeric:tabular-nums;color:var(--ink);
+}
+.usage-val em{font-style:normal;font-size:10px;font-weight:500;color:var(--ink-3)}
+.usage-hint{font-size:9px;color:var(--ink-3);margin-top:4px}
+.usage-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:9px;padding-top:8px;border-top:1px solid var(--line);
+  font-size:9.5px;color:var(--ink-3);
+}
+.usage-sync{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.usage-live{font-family:var(--font-mono);font-size:9px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
 .spend-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:8px}
 .spend-total{display:flex;flex-direction:column;line-height:1}
 .spend-total .lbl{font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:5px}
@@ -531,6 +610,7 @@ html[data-theme="dark"] .budget-fill{box-shadow:0 0 16px -2px rgba(80,190,140,.3
 .feed{display:flex;flex-direction:column;gap:0;max-height:250px;overflow-y:auto;margin:0 -4px;scrollbar-width:none}
 .feed::-webkit-scrollbar{display:none}
 .feed-item{display:grid;grid-template-columns:34px 6px 1fr;gap:6px;padding:5px 4px;border-radius:6px;align-items:start}
+.feed-item.clickable{width:100%;text-align:left;cursor:pointer;transition:background .14s}
 .feed-item:hover{background:var(--chip)}
 .feed-item time{font-family:var(--font-mono);font-size:8.5px;color:var(--ink-3);padding-top:1px;text-align:right}
 .feed-item .fd{width:4px;height:4px;border-radius:50%;margin-top:5px}
@@ -696,7 +776,7 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
   .brand-text strong{font-size:13px}
   .brand-text span{display:none}
   .kpis{display:none}
-  .search{display:none}
+  .search-wrap,.search{display:none}
   .clock{display:none}
   #btn-help{display:none}
   .account{display:none}
@@ -779,11 +859,14 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
   </div>
   <div class="kpis" id="kpis" role="group" aria-label="Live agent stats"></div>
   <div class="mobile-live" id="mobile-live" aria-label="Live agent counts"></div>
-  <label class="search" id="search-box" for="search">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
-    <input id="search" type="search" placeholder="搜索智能体" data-i18n-ph="Search agents" autocomplete="off" spellcheck="false" aria-label="搜索智能体">
-    <kbd>/</kbd>
-  </label>
+  <div class="search-wrap" id="search-wrap">
+    <label class="search" id="search-box" for="search">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
+      <input id="search" type="search" placeholder="搜索智能体" data-i18n-ph="Search agents" autocomplete="off" spellcheck="false" aria-label="搜索智能体">
+      <kbd>/</kbd>
+    </label>
+    <div class="search-drop" id="search-drop" role="listbox" hidden></div>
+  </div>
   <div class="top-actions">
     <button class="icon-btn" id="btn-theme" title="主题 (T)" data-i18n-title="Theme (T)" aria-label="Toggle light and dark theme">
       <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>
@@ -823,9 +906,9 @@ html[data-theme="dark"] kbd{background:rgba(255,255,255,.05)}
   </section>
 </aside>
 
-<aside class="panel" id="panel-right" aria-label="Context, spend and activity">
-  <section class="card" id="card-context"><div id="context-body"></div></section>
+<aside class="panel" id="panel-right" aria-label="Spend, context and activity">
   <section class="card" id="card-spend"><div id="spend-body"></div></section>
+  <section class="card" id="card-context"><div id="context-body"></div></section>
   <section class="card" id="card-activity"><div id="activity-body"></div></section>
 </aside>
 
@@ -992,6 +1075,18 @@ const fmtMoneyShort = v => '$' + v.toFixed(2);
 const fmtCost = v => (v > 0 && v < 0.01) ? '$' + v.toFixed(3) : '$' + v.toFixed(2);
 const fmtNum = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
 const fmtTokens = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
+const fmtTokenRank = n => {
+  const v = Number(n) || 0;
+  if (S.lang === 'zh') {
+    if (v >= 1e8) return (v / 1e8).toFixed(2) + '亿';
+    if (v >= 1e4) return (v / 1e4).toFixed(1) + '万';
+    return Math.round(v).toLocaleString('en-US');
+  }
+  if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+  if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+  if (v >= 1e3) return (v / 1e3).toFixed(1) + 'k';
+  return String(Math.round(v));
+};
 const fmtClock = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
 const ZH_WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const fmtDate = d => {
@@ -1282,6 +1377,12 @@ const ZH_UI = {
   'Activity': '动态',
   'Command center': '指挥中心',
   'Whole tower': '整座大厦',
+  'Agent roster': '智能体总览',
+  'Filtered view': '状态筛选',
+  'Clear filter': '清除筛选',
+  'All resting': '全部休息中',
+  'Locate': '定位',
+  'No matching agents': '没有匹配的智能体',
   'Back to tower': '返回大厦',
   'Back to floor': '返回楼层',
   'All': '全部',
@@ -1364,6 +1465,12 @@ const ZH_UI = {
 
   // spend
   'Spend': '花费',
+  'Usage overview': '使用概况',
+  'incl. cache': '含缓存口径',
+  'Today\'s tokens': '当日消耗',
+  'Estimated cost': '预估费用',
+  'API-equiv. price': '等效 API 价格',
+  'Local OpenToken unavailable': '本地 OpenToken 未就绪',
   'Today · live': '今日 · 实时',
   'By 22:00': '22:00 预测',
   'over budget': '超预算',
@@ -1875,7 +1982,14 @@ const agentBurnPerHour = a => {
   const m = modelOf(a);
   return m.rate * m.price * 0.0036;
 };
-const totalSpend = () => S.agents.reduce((s, a) => s + agentSpend(a), 0);
+const totalSpend = () => {
+  if (S.live && S.liveSpend && S.liveSpend.local) return Number(S.liveSpend.today) || 0;
+  return S.agents.reduce((s, a) => s + agentSpend(a), 0);
+};
+const totalTokensToday = () => {
+  if (S.live && S.liveSpend && S.liveSpend.local) return Number(S.liveSpend.tokensToday) || 0;
+  return S.agents.reduce((s, a) => s + (a.tokensToday || 0), 0);
+};
 const floorSpend = i => agentsOn(i).reduce((s, a) => s + agentSpend(a), 0);
 const burnNow = () => S.agents.reduce((s, a) => s + agentBurnPerHour(a), 0);
 const remainingWorkSeconds = () => {
@@ -2925,9 +3039,10 @@ function computeFit() {
     if (iy < minY) minY = iy; if (iy > maxY) maxY = iy;
   }
   const bw = maxX - minX, bh = maxY - minY;
-  const padX = 22, padY = 18;
-  const zoom = Math.max(0.2, Math.min((r.w - padX * 2) / bw, (r.h - padY * 2) / bh));
-  const x = r.x + r.w / 2 - (minX + maxX) / 2 * zoom;
+  const padLeft = S.layout.mobile ? 62 : 68;
+  const padRight = S.layout.mobile ? 14 : 22, padY = 18;
+  const zoom = Math.max(0.2, Math.min((r.w - padLeft - padRight) / bw, (r.h - padY * 2) / bh));
+  const x = r.x + padLeft + (r.w - padLeft - padRight) / 2 - (minX + maxX) / 2 * zoom;
   const y = r.y + r.h / 2 - (minY + maxY) / 2 * zoom;
   return { zoom, x, y, minX, maxX, minY, maxY };
 }
@@ -3682,13 +3797,6 @@ function drawWallDecor(i, bz, p, t, fc) {
       fillPoly([[x, 0.62, bz + 10], [x + 6, 0.62, bz + 10], [x + 6, 0.62, bz + 24], [x, 0.62, bz + 24]], rgba(fc.accent, 0.14));
     }
   }
-  // floor number on back wall
-  const q = P(PLATE_W - 20, 0.7, bz + 24);
-  cx.font = '600 8px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
-  cx.fillStyle = rgba(p.night ? '#dbe9ff' : '#5a564d', 0.55);
-  cx.textAlign = 'right';
-  cx.fillText(`0${i + 1}`, q[0] - 6, q[1]);
-  cx.textAlign = 'left';
 }
 
 function wallQuad(x0, x1, z0, z1, y = 0.66) {
@@ -3819,13 +3927,13 @@ function drawKpiWall(x0, x1, z0, z1, p, t, fc) {
     linePts([[xA, 0.72, vA], [xB, 0.72, vB]], rgba('#9fe8ff', 0.75), 1.1, 0.8);
   }
   const spend = totalSpend();
-  const q = P(x0 + 5, 0.72, z1 - 4);
+  const q = P(x0 + 6, 0.72, z0 + 3.5);
   cx.font = '600 7px JetBrains Mono, "PingFang SC", monospace';
   cx.fillStyle = rgba(p.night ? '#cfe6ff' : '#e8f2ff', 0.9);
-  cx.fillText(`$${spend.toFixed(1)} / ${CONFIG.budget}`, q[0], q[1]);
-  const q2 = P(x1 - 4, 0.72, z1 - 4);
+  cx.fillText(S.live ? `$${spend.toFixed(2)}` : `$${spend.toFixed(1)} / ${CONFIG.budget}`, q[0], q[1]);
+  const q2 = P(x1 - 5, 0.72, z0 + 3.5);
   cx.textAlign = 'right';
-  cx.fillStyle = 'rgba(150,220,200,.8)';
+  cx.fillStyle = 'rgba(150,220,200,.85)';
   cx.fillText(isZh() ? '实时' : 'LIVE', q2[0], q2[1]);
   cx.textAlign = 'left';
 }
@@ -3913,26 +4021,44 @@ function drawLed(i, bz, p, fc, t) {
 
 function drawFloorSign(i, z0, bz, p, fc) {
   const f = S.floors[i];
-  const q = P(CUT + 5, PLATE_D, z0 + SLAB * 0.5);
+  const anchor = P(0, PLATE_D - CUT, z0 + SLAB * 0.5);
   const label = lx(`0${i + 1}  ${f.name.toUpperCase()}`, `0${i + 1}  ${floorName(i)}`);
   cx.font = '600 8.5px Sora, Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
   const tw = cx.measureText(label).width;
-  const w = tw + 22, h = 13;
-  const x = q[0] - 2, y = q[1] - h / 2;
+  const w = tw + 20, h = 15;
+  const gap = S.layout.mobile ? 6 : 12;
+  const minLeft = S.layout.mobile ? 6 : (S.layout.rect.x + 4);
+  const x = Math.max(minLeft, anchor[0] - gap - w);
+  const y = anchor[1] - h / 2;
   const base = cx.globalAlpha;
-  cx.globalAlpha = base * 0.94;
-  roundRectPath(x, y, w, h, 4);
+  const active = S.view.floor === i || S.hover.floor === i;
+  // Architectural leader line connecting plaque to slab edge
+  if (x + w + 2 < anchor[0]) {
+    cx.globalAlpha = base * (active ? 0.85 : 0.42);
+    cx.strokeStyle = active ? fc.accent : (p.night ? 'rgba(170,200,240,.65)' : 'rgba(60,76,102,.45)');
+    cx.lineWidth = active ? 1.1 : 0.8;
+    cx.beginPath();
+    cx.moveTo(x + w + 1, anchor[1]);
+    cx.lineTo(anchor[0] - 2, anchor[1]);
+    cx.stroke();
+    cx.beginPath();
+    cx.arc(anchor[0] - 1, anchor[1], active ? 2.1 : 1.5, 0, Math.PI * 2);
+    cx.fillStyle = fc.accent;
+    cx.fill();
+  }
+  cx.globalAlpha = base * (active ? 0.98 : 0.9);
+  roundRectPath(x, y, w, h, 4.5);
   cx.fillStyle = p.labelBg;
   cx.fill();
-  cx.strokeStyle = rgba(fc.accent, 0.4);
-  cx.lineWidth = 0.6;
+  cx.strokeStyle = rgba(fc.accent, active ? 0.85 : 0.4);
+  cx.lineWidth = active ? 1 : 0.65;
   cx.stroke();
   cx.beginPath();
   cx.arc(x + 7, y + h / 2, 2.2, 0, Math.PI * 2);
   cx.fillStyle = fc.accent;
   cx.fill();
   cx.fillStyle = p.labelInk;
-  cx.fillText(label, x + 12, y + h - 4.2);
+  cx.fillText(label, x + 12.5, y + h - 4.7);
   cx.globalAlpha = base;
 }
 
@@ -4407,8 +4533,9 @@ function agentAlpha(a) {
   }
   if (S.filter) {
     if (S.filter === 'spend') {
-      const avg = totalSpend() / S.agents.length;
-      if (agentSpend(a) < avg) al = Math.min(al, 0.16);
+      const sum = S.agents.reduce((acc, item) => acc + agentSpend(item), 0);
+      const avg = S.agents.length ? sum / S.agents.length : 0;
+      if (avg > 0 && agentSpend(a) < avg) al = Math.min(al, 0.16);
     } else if (a.state !== S.filter) al = Math.min(al, 0.14);
   }
   if (S.view.floor != null && a.atFloor !== S.view.floor && a.atFloor > S.view.floor) al = Math.min(al, S.fade[a.atFloor] ?? 1);
@@ -5201,10 +5328,25 @@ function applyLiveSnapshot(snap) {
 async function refreshLive() {
   try {
     const res = await fetch('/api/tower/snapshot', { cache: 'no-store' });
-    if (!res.ok) throw new Error('snapshot ' + res.status);
+    if (!res.ok) {
+      if ((res.status === 404 || res.status === 405) && !S.liveReady && !S.forceLive) {
+        fallbackToSimulation();
+        return;
+      }
+      throw new Error('snapshot ' + res.status);
+    }
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!ct.includes('application/json')) {
+      if (!S.liveReady && !S.forceLive) {
+        fallbackToSimulation();
+        return;
+      }
+      throw new Error('non-json snapshot');
+    }
     const snap = await res.json();
     applyLiveSnapshot(snap);
   } catch (_) {
+    if (!S.live) return;
     const first = !S.liveError;
     S.liveError = 'offline';
     S.liveDegraded = true;
@@ -5213,6 +5355,52 @@ async function refreshLive() {
     updateClock();
     if (first && typeof BUS.toast === 'function') BUS.toast(t('Bridge offline'));
   }
+}
+
+function stopLive() {
+  if (S.liveTimer) { clearInterval(S.liveTimer); S.liveTimer = null; }
+  if (S.liveES) { try { S.liveES.close(); } catch (_) {} S.liveES = null; }
+  window.removeEventListener('online', refreshLive);
+}
+
+function fallbackToSimulation() {
+  stopLive();
+  S.live = false;
+  S.liveReady = false;
+  S.liveError = null;
+  S.liveDegraded = false;
+  S.simDemo = true;
+  initWorld();
+  computeFit();
+  applyCameraTarget(true);
+  renderUI(true);
+  updateClock();
+}
+
+async function probeBridge(timeoutMs = 1800) {
+  if (location.protocol === 'file:') return false;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch('/api/tower/health', {
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined,
+    });
+    if (!res.ok) return false;
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!ct.includes('application/json')) return false;
+    const data = await res.json();
+    return !!(data && data.ok === true && Array.isArray(data.sources));
+  } catch (_) {
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function isLoopbackHost() {
+  const h = String(location.hostname || '').toLowerCase();
+  return h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]';
 }
 
 function startLive() {
@@ -5465,20 +5653,39 @@ function initUI() {
 
   const search = $('#search');
   const searchBox = $('#search-box');
+  const searchDrop = $('#search-drop');
   if (searchBox) searchBox.addEventListener('click', () => search.focus());
-  search.addEventListener('focus', () => searchBox && searchBox.classList.add('open'));
+  search.addEventListener('focus', () => {
+    if (searchBox) searchBox.classList.add('open');
+    renderSearchDrop();
+  });
   search.addEventListener('blur', () => {
-    if (searchBox && !search.value) searchBox.classList.remove('open');
+    setTimeout(() => {
+      if (document.activeElement !== search) {
+        if (searchBox && !search.value) searchBox.classList.remove('open');
+        if (searchDrop) searchDrop.hidden = true;
+      }
+    }, 140);
   });
   search.addEventListener('input', () => {
     S.search = search.value;
     if (searchBox) searchBox.classList.toggle('open', !!search.value);
+    renderSearchDrop();
   });
   search.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const matches = searchMatches(search.value);
+      if (matches.length) {
+        e.preventDefault();
+        pickSearchAgent(matches[0].id);
+      }
+      return;
+    }
     if (e.key === 'Escape') {
       search.value = '';
       S.search = '';
       if (searchBox) searchBox.classList.remove('open');
+      if (searchDrop) searchDrop.hidden = true;
       search.blur();
     }
   });
@@ -5535,7 +5742,7 @@ function updateClock() {
   const now = new Date();
   const clock = fmtClock(now);
   const liveLabel = S.liveError ? t('Bridge offline') : S.liveDegraded ? lx('degraded', '降级') : t('live');
-  const suffix = S.live ? ` · ${liveLabel}` : '';
+  const suffix = S.live ? ` · ${liveLabel}` : ` · ${lx('demo', '演示')}`;
   const d = `${fmtDate(now)} · ${S.agents.length} ${t('agents')}${suffix}`;
   const ct = $('#clock-time'), cd = $('#clock-date');
   if (ct && ct.textContent !== clock) ct.textContent = clock;
@@ -5554,6 +5761,7 @@ function setTheme(theme, announce) {
 
 /* ─── selection ───────────────────────────────────────────── */
 function selectFloor(idx) {
+  S.filter = null;
   if (idx == null) {
     S.view.floor = null;
     S.view.agentId = null;
@@ -5568,16 +5776,173 @@ function selectFloor(idx) {
   if (S.layout.mobile) closeSheets();
   renderUI(true);
 }
-function selectAgent(id) {
+function selectAgent(id, zoomFocus = false) {
   const a = agentById(id);
   if (!a) return;
+  S.filter = null;
   S.view.agentId = id;
   S.view.floor = a.floor;
   S.replyOpen = null;
-  S.camera.agentFocus = null;
+  if (zoomFocus) {
+    S.camera.agentFocus = id;
+    S.camera.agentFocusFactor = 2.6;
+  } else {
+    S.camera.agentFocus = null;
+  }
   applyCameraTarget(false);
   if (S.layout.mobile) closeSheets();
   renderUI(true);
+}
+
+function searchMatches(raw) {
+  const q = String(raw || '').trim().toLowerCase();
+  if (!q) return [];
+  const prio = { stuck: 0, waiting: 1, working: 2, resting: 3 };
+  return S.agents
+    .filter(a => {
+      const f = S.floors[a.floor];
+      const hay = `${a.name} ${a.job} ${jobName(a)} ${f ? f.name : ''} ${floorName(a.floor)} ${modelLabel(a)} ${statusName(a.state)} ${a.state}`.toLowerCase();
+      return hay.includes(q);
+    })
+    .sort((a, b) => (prio[a.state] ?? 9) - (prio[b.state] ?? 9) || a.name.localeCompare(b.name))
+    .slice(0, 8);
+}
+
+function renderSearchDrop() {
+  const drop = $('#search-drop');
+  if (!drop) return;
+  const q = S.search.trim();
+  if (!q) {
+    drop.hidden = true;
+    return;
+  }
+  const matches = searchMatches(q);
+  if (!matches.length) {
+    drop.innerHTML = `<div class="search-empty">${t('No matching agents')}</div>`;
+    drop.hidden = false;
+    return;
+  }
+  drop.innerHTML = matches.map(a => `<button class="search-item" type="button" data-act="search-pick" data-agent="${a.id}">
+    <span class="dot ${a.state}"></span>
+    <span class="sn"><b>${esc(a.name)}</b><span>0${a.floor + 1} ${esc(floorName(a.floor))}</span></span>
+    <span class="ss ${a.state}">${statusName(a.state)}</span>
+  </button>`).join('');
+  drop.hidden = false;
+}
+
+function pickSearchAgent(id) {
+  const search = $('#search');
+  const searchBox = $('#search-box');
+  const searchDrop = $('#search-drop');
+  if (search) { search.value = ''; search.blur(); }
+  S.search = '';
+  if (searchBox) searchBox.classList.remove('open');
+  if (searchDrop) searchDrop.hidden = true;
+  selectAgent(id, true);
+}
+
+function humanizeReason(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return '';
+  const m = raw.match(/Agent usage limit(?:\s+until\s+([0-9T:.+-]+Z?))?/i);
+  if (m) {
+    if (m[1]) {
+      const d = new Date(m[1]);
+      if (!Number.isNaN(d.getTime())) {
+        const sameDay = dayStartOf(d) === dayStartOf(S.now);
+        const hm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+        const when = sameDay ? hm : (isZh() ? `${d.getMonth() + 1}月${d.getDate()}日 ${hm}` : `${d.getMonth() + 1}/${d.getDate()} ${hm}`);
+        return isZh() ? `用量额度已达上限，预计 ${when} 恢复` : `Usage limit reached · resets at ${when}`;
+      }
+    }
+    return isZh() ? '用量额度已达上限' : 'Usage limit reached';
+  }
+  const mapZh = {
+    'Agent is offline with work waiting': '智能体离线，仍有任务等待处理',
+    'Run state is unknown': '任务运行状态未知',
+    'Run is retrying': '任务正在自动重试',
+  };
+  if (isZh() && mapZh[raw]) return mapZh[raw];
+  return tr(raw);
+}
+
+function humanizeFix(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return '';
+  const mapZh = {
+    'Wait for the limit to reset, or move the work to another agent.': '等待额度重置，或将任务切换到其他智能体。',
+    'Bring the worker back online.': '请恢复对应 Worker 在线状态。',
+    'Inspect the run or cancel it.': '检查运行详情或取消本次运行。',
+  };
+  if (isZh() && mapZh[raw]) return mapZh[raw];
+  return tr(raw);
+}
+
+function humanizeFeedText(text) {
+  const s = String(text || '');
+  if (!isZh()) return s;
+  return s
+    .replace(/^card\s*·\s*/i, '卡片 · ')
+    .replace(/\s*·\s*nothing(?=\s*·|$)/gi, ' · 无新变更')
+    .replace(/\s*·\s*done(?=\s*·|$)/gi, ' · 已完成')
+    .replace(/\s*·\s*running(?=\s*·|$)/gi, ' · 运行中')
+    .replace(/\s*·\s*cancelled(?=\s*·|$)/gi, ' · 已取消')
+    .replace(/\s*·\s*failed(?=\s*·|$)/gi, ' · 失败')
+    .replace(/\s*·\s*retrying(?=\s*·|$)/gi, ' · 重试中')
+    .replace(/\s*·\s*queued(?=\s*·|$)/gi, ' · 排队中')
+    .replace(/\s*·\s*open(?=\s*·|$)/gi, ' · 待处理');
+}
+
+function toggleFilter(f) {
+  if (f === 'spend' && S.live) {
+    focusSpendCard();
+    return;
+  }
+  if (f !== 'spend') {
+    const count = S.agents.filter(a => a.state === f).length;
+    if (count === 0 && S.filter !== f) {
+      toast(lx(`No ${f} agents right now`, `当前没有${statusName(f)}的智能体`));
+      return;
+    }
+  }
+  const next = S.filter === f ? null : f;
+  S.filter = next;
+  S.replyOpen = null;
+  if (next) {
+    S.view.floor = null;
+    S.view.agentId = null;
+    if (next !== 'spend') {
+      const matches = S.agents.filter(a => a.state === next);
+      if (matches.length === 1) {
+        S.camera.agentFocus = matches[0].id;
+        S.camera.agentFocusFactor = 2.4;
+      } else {
+        S.camera.agentFocus = null;
+      }
+    } else {
+      S.camera.agentFocus = null;
+    }
+    applyCameraTarget(false);
+    if (S.layout.mobile) openSheet('context');
+  } else {
+    S.camera.agentFocus = null;
+    applyCameraTarget(false);
+  }
+  renderUI(true);
+}
+
+function focusSpendCard() {
+  if (S.layout.mobile) {
+    openSheet('spend');
+    return;
+  }
+  const card = $('#card-spend');
+  if (!card) return;
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  card.classList.remove('pulse-focus');
+  void card.offsetWidth;
+  card.classList.add('pulse-focus');
+  setTimeout(() => card.classList.remove('pulse-focus'), 1100);
 }
 
 /* ─── rendering ───────────────────────────────────────────── */
@@ -5631,42 +5996,69 @@ function renderDegraded() {
 function renderKpis() {
   const c = statusCounts();
   const spend = totalSpend();
+  const localUsage = S.live && S.liveSpend && S.liveSpend.local;
+  const spendTitle = localUsage
+    ? lx(
+      `Today: ${fmtTokenRank(localUsage.tokensWithCache)} Tokens · est. ${fmtMoneyShort(spend)}`,
+      `当日消耗 ${fmtTokenRank(localUsage.tokensWithCache)} Tokens · 预估费用 ${fmtMoneyShort(spend)}`
+    )
+    : t('Focus the biggest spenders');
   const f = S.filter;
   const html = `
-    <button class="kpi" data-filter="working" data-active="${f === 'working'}" title="${t('Filter working agents')}">
+    <button class="kpi" data-filter="working" data-active="${f === 'working'}" data-empty="${c.working === 0}" title="${t('Filter working agents')}">
       <i class="dot working"></i><b>${c.working}</b><span>${t('working')}</span>
     </button>
-    <button class="kpi" data-filter="waiting" data-active="${f === 'waiting'}" title="${t('Filter waiting agents')}">
+    <button class="kpi" data-filter="waiting" data-active="${f === 'waiting'}" data-empty="${c.waiting === 0}" title="${t('Filter waiting agents')}">
       <i class="dot waiting"></i><b>${c.waiting}</b><span>${t('waiting')}</span>
     </button>
-    <button class="kpi" data-filter="stuck" data-active="${f === 'stuck'}" title="${t('Filter stuck agents')}">
+    <button class="kpi" data-filter="stuck" data-active="${f === 'stuck'}" data-empty="${c.stuck === 0}" title="${t('Filter stuck agents')}">
       <i class="dot stuck"></i><b>${c.stuck}</b><span>${t('stuck')}</span>
     </button>
-    <button class="kpi" data-filter="resting" data-active="${f === 'resting'}" title="${t('Filter resting agents')}">
+    <button class="kpi" data-filter="resting" data-active="${f === 'resting'}" data-empty="${c.resting === 0}" title="${t('Filter resting agents')}">
       <i class="dot resting"></i><b>${c.resting}</b><span>${t('resting')}</span>
     </button>
-    <button class="kpi spend" data-filter="spend" data-active="${f === 'spend'}" title="${t('Focus the biggest spenders')}">
-      <span class="spend-ico">$</span><b>${fmtMoney(spend)}</b><span>${t('today')}</span>
+    <button class="kpi spend" data-filter="spend" data-active="${!S.live && f === 'spend'}" title="${escAttr(spendTitle)}">
+      <span class="spend-ico">$</span><b>${S.live && !localUsage ? '—' : fmtMoney(spend)}</b><span>${t('today')}</span>
     </button>`;
   setHTML($('#kpis'), html);
   setHTML($('#mobile-live'), `<span title="${t('working')}"><i class="dot working"></i>${c.working}</span><span title="${t('waiting')}"><i class="dot waiting"></i>${c.waiting}</span><span title="${t('stuck')}"><i class="dot stuck"></i>${c.stuck}</span>`);
 }
 
+function floorSubline(co, total) {
+  if (!total) return lx('Empty floor', '暂无智能体');
+  const parts = [];
+  if (co.stuck) parts.push(lx(`${co.stuck} stuck`, `${co.stuck} 卡住`));
+  if (co.waiting) parts.push(lx(`${co.waiting} waiting`, `${co.waiting} 待处理`));
+  if (co.working) parts.push(lx(`${co.working} working`, `${co.working} 工作中`));
+  if (!parts.length) return t('All resting');
+  if (co.resting) parts.push(lx(`${co.resting} resting`, `${co.resting} 休息`));
+  return parts.join(' · ');
+}
+
 function renderFloors() {
+  const activeFilter = S.filter && S.filter !== 'spend' ? S.filter : null;
   const rows = S.floors.slice().reverse().map(f => {
     const list = f.agents;
     const co = { working: 0, waiting: 0, stuck: 0, resting: 0 };
     list.forEach(a => co[a.state]++);
     const active = S.view.floor === f.index ? 'active' : '';
+    const filterMatch = activeFilter ? co[activeFilter] > 0 : null;
+    const cls = [
+      'floor-btn',
+      active,
+      filterMatch === false ? 'dimmed' : '',
+      filterMatch === true ? 'match' : '',
+      !co.working && !co.waiting && !co.stuck ? 'quiet' : '',
+    ].filter(Boolean).join(' ');
     const alerts = [
       co.waiting ? `<span class="mini-alert wait">${co.waiting}${lx('Q', '待')}</span>` : '',
       co.stuck ? `<span class="mini-alert stuck">${co.stuck}${lx('!', '卡')}</span>` : '',
     ].join('');
-    return `<button class="floor-btn ${active}" data-act="floor" data-floor="${f.index}">
+    return `<button class="${cls}" data-act="floor" data-floor="${f.index}">
       <span class="floor-rail" style="background:${f.accent}"></span>
       <span class="floor-name">
         <b>${floorName(f.index)} <span class="floor-num">0${f.index + 1}</span></b>
-        <span>${co.working} ${t('working')} · ${co.waiting} ${t('waiting')}${co.stuck ? ' · ' + co.stuck + ' ' + t('stuck') : ''}</span>
+        <span>${floorSubline(co, list.length)}</span>
       </span>
       <span class="floor-count">
         <span class="n">${list.length}</span>
@@ -5706,19 +6098,19 @@ function renderWaiting() {
     const fixer = a.stuck.fixerId ? agentById(a.stuck.fixerId) : null;
     const mins = Math.max(1, Math.round((S.now - s.since) / 60000));
     parts.push(`<article class="wait-card stuck">
-      <div class="wait-head">
+      <button class="wait-head wait-focus" type="button" data-act="focus-agent" data-agent="${a.id}" title="${t('Locate')}">
         <span class="dot stuck"></span>
         <span class="who"><b>${esc(a.name)}</b><span>${esc(floorName(a.floor))} · ${lx(`floor 0${a.floor + 1}`, `0${a.floor + 1} 层`)}</span></span>
         <span class="badge red">${s.fixing ? t('Fixing') : t('Stuck')}</span>
         <span class="t">${lx(`${mins}m`, `${mins} 分`)}</span>
-      </div>
-      <div class="why"><div class="k">${t('Why stuck')}</div><p>${esc(tr(s.reason))}</p></div>
-      <div class="fix-hint"><b>${t('Fix:')}</b> ${esc(tr(s.fix))}</div>
+      </button>
+      <div class="why"><div class="k">${t('Why stuck')}</div><p>${esc(humanizeReason(s.reason))}</p></div>
+      <div class="fix-hint"><b>${t('Fix:')}</b> ${esc(humanizeFix(s.fix))}</div>
       <div class="card-actions">
         ${S.live
           ? (a.task && liveCan(a.source, 'cancel-run')
             ? `<button class="btn danger" data-act="live-cancel" data-agent="${a.id}">${t('Cancel run')}</button>`
-            : `<span class="live-note">${t('Read-only')}</span>`)
+            : `<button class="btn" data-act="focus-agent" data-agent="${a.id}">${t('Locate')}</button>`)
           : (s.fixing
             ? `<button class="btn" disabled><span class="spin"></span>${fixer ? esc(fixer.name) + ' ' + t('en route') : t('en route')}</button>`
             : `<button class="btn danger" data-act="fix" data-agent="${a.id}">${t('Fix')}</button>`)}
@@ -5735,12 +6127,12 @@ function renderWaiting() {
     const canResolve = liveCan(q.source, 'resolve-card');
     const hasActions = canAnswer || canApprove || canResolve;
     parts.push(`<article class="wait-card q" data-qid="${q.id}">
-      <div class="wait-head">
+      <button class="wait-head wait-focus" type="button" data-act="focus-agent" data-agent="${a.id}" title="${t('Locate')}">
         <span class="dot waiting"></span>
         <span class="who"><b>${esc(a.name)}</b><span>${esc(floorName(a.floor))} · ${lx(`floor 0${a.floor + 1}`, `0${a.floor + 1} 层`)}</span></span>
         <span class="badge amber">${t('Waiting')}</span>
         <span class="t">${mins < 1 ? t('now') : lx(`${mins}m`, `${mins} 分`)}</span>
-      </div>
+      </button>
       <p class="qtext">${esc(tr(q.text))}</p>
       ${S.live ? `
         ${canAnswer ? `<div class="live-options">${(q.replies || []).map((r, i) => `<button class="suggestion" data-act="live-answer" data-card="${q.id}" data-choice="${i}">${esc(tr(r))}</button>`).join('')}</div>` : ''}
@@ -5848,41 +6240,57 @@ function renderContext() {
   setHTML($('#context-body'), html);
 }
 
+function rosterSubtitle(a) {
+  if (a.state === 'stuck' && a.stuck) return humanizeReason(a.stuck.reason);
+  if (a.question) return tr(a.question.text);
+  if (a.task && a.state === 'working') return tr(a.task.title);
+  return `${jobName(a)} · ${modelShortLabel(a)}`;
+}
+
 function buildingContext() {
   const c = statusCounts();
   const liveCount = S.liveSources.filter(s => s.state === 'live').length;
   const liveText = S.live
     ? (S.liveError ? t('Bridge offline') : lx(`${liveCount}/${S.liveSources.length} sources live`, `${liveCount}/${S.liveSources.length} 数据源在线`))
     : lx('live', '实时');
-  const tiles = S.floors.slice().reverse().map(f => {
-    const co = { working: 0, waiting: 0, stuck: 0, resting: 0 };
-    f.agents.forEach(a => co[a.state]++);
-    const st = floorStatus(f.index);
-    const col = STATUS[st].color;
-    const total = f.agents.length || 1;
-    const segs = ['working', 'waiting', 'stuck', 'resting'].map(k =>
-      co[k] ? `<i style="width:${co[k] / total * 100}%;background:${STATUS[k].color}"></i>` : ''
-    ).join('');
-    return `<button class="tower-tile" data-act="floor" data-floor="${f.index}">
-      <span class="top"><span class="dot" style="background:${col}"></span><span class="nm">${floorName(f.index)}</span><span class="fl">0${f.index + 1}</span></span>
-      <span class="bottom">${lx(`${co.working}w · ${co.waiting}q${co.stuck ? ` · ${co.stuck}!` : ''} · ${co.resting}r`, `${co.working}工 · ${co.waiting}待${co.stuck ? ` · ${co.stuck}卡` : ''} · ${co.resting}休`)}</span>
-      <span class="bar">${segs}</span>
-    </button>`;
-  }).join('');
+  const activeFilter = S.filter && S.filter !== 'spend' ? S.filter : null;
+  const prio = { stuck: 0, waiting: 1, working: 2, resting: 3 };
+  let list = S.agents.slice();
+  if (activeFilter) {
+    list = list.filter(a => a.state === activeFilter);
+  }
+  list.sort((a, b) => (prio[a.state] ?? 9) - (prio[b.state] ?? 9) || a.floor - b.floor || a.name.localeCompare(b.name));
+
+  const rows = list.length
+    ? list.map(a => `<button class="roster-row ${a.state}" data-act="focus-agent" data-agent="${a.id}">
+        <span class="dot ${a.state}"></span>
+        <span class="rm">
+          <span class="rt"><b>${esc(a.name)}</b><em class="rf">0${a.floor + 1} ${esc(floorName(a.floor))}</em></span>
+          <span class="rs">${esc(rosterSubtitle(a))}</span>
+        </span>
+        <span class="st ${a.state}">${statusName(a.state)}</span>
+      </button>`).join('')
+    : `<div class="roster-empty">${t('No matching agents')}</div>`;
+
+  const headDot = activeFilter
+    ? STATUS[activeFilter].color
+    : (c.stuck ? 'var(--stuck)' : c.waiting ? 'var(--waiting)' : 'var(--working)');
+  const titleText = activeFilter
+    ? `${statusName(activeFilter)} (${list.length})`
+    : t('Agent roster');
+  const subText = activeFilter
+    ? lx(`Click any agent to locate in tower`, `点击任意智能体即可在大厦中定位`)
+    : lx(`${S.agents.length} agents · ${liveText}`, `${S.agents.length} 个智能体 · ${liveText}`);
+
   return `<div class="ctx-head">
       <div class="tt">
-        <span class="ctx-eyebrow">${t('Command center')}</span>
-        <span class="ctx-title">${t('Whole tower')} <span class="dot" style="background:${c.stuck ? 'var(--stuck)' : c.waiting ? 'var(--waiting)' : 'var(--working)'}"></span></span>
-        <span class="ctx-sub">${lx(`${S.agents.length} agents · ${S.floors.length} floors · ${liveText}`, `${S.agents.length} 个智能体 · ${S.floors.length} 层 · ${liveText}`)}</span>
+        <span class="ctx-eyebrow">${activeFilter ? t('Filtered view') : t('Command center')}</span>
+        <span class="ctx-title">${esc(titleText)} <span class="dot" style="background:${headDot}"></span></span>
+        <span class="ctx-sub">${esc(subText)}</span>
       </div>
+      ${activeFilter ? `<button class="mini-link clear-filter" data-act="clear-filter">${t('Clear filter')}</button>` : ''}
     </div>
-    <div class="tower-grid">${tiles}</div>
-    <div class="summary-strip">
-      <span class="it"><span class="dot working"></span>${c.working} ${t('working')}</span>
-      <span class="it"><span class="dot waiting"></span>${c.waiting} ${t('waiting')}</span>
-      <span class="it"><span class="dot stuck"></span>${c.stuck} ${t('stuck')}</span>
-      <span class="it"><span class="dot resting"></span>${c.resting} ${t('resting')}</span>
-    </div>`;
+    <div class="roster-list">${rows}</div>`;
 }
 
 function floorContext(i) {
@@ -5973,7 +6381,47 @@ function agentContext(a) {
 }
 
 /* ─── spend ───────────────────────────────────────────────── */
+function localDateLabel() {
+  const d = new Date(S.now);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
 function renderSpend() {
+  const cardEl = $('#card-spend');
+  if (S.live) {
+    if (cardEl) cardEl.classList.add('usage-card');
+    const local = S.liveSpend && S.liveSpend.local ? S.liveSpend.local : null;
+    const dateStr = (local && local.date) || localDateLabel();
+    const tokensText = local ? fmtTokenRank(local.tokensWithCache) : '—';
+    const costText = local ? fmtMoneyShort(local.estimatedCostUsd || 0) : '—';
+    const syncAt = local ? (local.lastSyncAt || local.scannedAt || 0) : 0;
+    const syncAgo = syncAt ? fmtAgo(syncAt, S.now) : '';
+    const syncText = syncAt
+      ? lx(`Last synced ${syncAgo === 'now' ? 'just now' : syncAgo}`, `最近同步 ${syncAgo}`)
+      : t('Local OpenToken unavailable');
+    const html = `<div class="card-head usage-head">
+        <h2>${t('Usage overview')}</h2>
+        <span class="card-hint">${esc(dateStr)} · ${t('incl. cache')}</span>
+      </div>
+      <div class="usage-grid">
+        <div class="usage-tile">
+          <span class="usage-lbl">${t('Today\'s tokens')}</span>
+          <div class="usage-val"><b>${esc(tokensText)}</b>${local ? '<em>Tokens</em>' : ''}</div>
+        </div>
+        <div class="usage-tile">
+          <span class="usage-lbl">${t('Estimated cost')}</span>
+          <div class="usage-val"><b>${esc(costText)}</b></div>
+          <span class="usage-hint">${t('API-equiv. price')}</span>
+        </div>
+      </div>
+      <div class="usage-foot">
+        <span class="usage-sync"><span class="dot ${local ? 'working' : 'resting'}"></span>${esc(syncText)}</span>
+        <span class="usage-live">${t('live')}</span>
+      </div>`;
+    setHTML($('#spend-body'), html);
+    return;
+  }
+  if (cardEl) cardEl.classList.remove('usage-card');
   const total = totalSpend();
   const budget = CONFIG.budget;
   const pct = total / budget * 100;
@@ -6045,7 +6493,15 @@ function renderActivity() {
   const items = S.feed.filter(f => !scoped || !scopeAllowed || f.floor === sf);
   const rows = items.slice(0, 40).map(f => {
     const floor = S.floors[f.floor];
-    const text = feedBody(f);
+    const text = humanizeFeedText(feedBody(f));
+    const canJump = !!(f.agentId && agentById(f.agentId));
+    if (canJump) {
+      return `<button class="feed-item clickable" type="button" data-act="focus-agent" data-agent="${f.agentId}">
+        <time>${fmtTimeShort(f.at)}</time>
+        <span class="fd" style="background:${floor ? floor.accent : 'var(--ink-3)'}"></span>
+        <p><b>${esc(f.agentName)}</b> ${esc(text)}</p>
+      </button>`;
+    }
     return `<div class="feed-item">
       <time>${fmtTimeShort(f.at)}</time>
       <span class="fd" style="background:${floor ? floor.accent : 'var(--ink-3)'}"></span>
@@ -6401,15 +6857,26 @@ function answerSummary() {
   const c = statusCounts();
   const spend = totalSpend();
   const proj = projectedSpend();
+  const local = S.live && S.liveSpend && S.liveSpend.local;
   const qs = openQuestions();
   const ss = stuckAgents();
   let html;
   if (isZh()) {
-    html = `<b>${c.working} 个</b>智能体工作中 · <b>${c.waiting}</b> 个待你处理 · <b>${c.stuck}</b> 个卡住 · ${c.resting} 个休息中。<br>今日花费 <span class="num">${fmtMoneyShort(spend)}</span> / $${CONFIG.budget}，预计 22:00 达到 <span class="num">${fmtMoneyShort(proj)}</span>。`;
+    const spendLine = S.live
+      ? (local
+        ? `当日消耗 <span class="num">${fmtTokenRank(local.tokensWithCache)}</span> Tokens（含缓存口径），预估费用 <span class="num">${fmtMoneyShort(local.estimatedCostUsd || 0)}</span>。`
+        : '本地 Token 统计暂未就绪。')
+      : `今日花费 <span class="num">${fmtMoneyShort(spend)}</span> / $${CONFIG.budget}，预计 22:00 达到 <span class="num">${fmtMoneyShort(proj)}</span>。`;
+    html = `<b>${c.working} 个</b>智能体工作中 · <b>${c.waiting}</b> 个待你处理 · <b>${c.stuck}</b> 个卡住 · ${c.resting} 个休息中。<br>${spendLine}`;
     if (qs.length) html += `<br>等你处理：${qs.map(a => `<b>${esc(a.name)}</b>`).join('、')}。`;
     if (ss.length) html += `<br>卡住：${ss.slice(0, 2).map(a => `<b>${esc(a.name)}</b> — ${esc(tr(a.stuck.reason))}`).join('；')}。`;
   } else {
-    html = `<b>${c.working} agents</b> working · <b>${c.waiting}</b> waiting on you · <b>${c.stuck}</b> stuck · ${c.resting} resting.<br>Spend <span class="num">${fmtMoneyShort(spend)}</span> of $${CONFIG.budget}, projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.`;
+    const spendLine = S.live
+      ? (local
+        ? `Today: <span class="num">${fmtTokenRank(local.tokensWithCache)}</span> tokens (incl. cache), est. <span class="num">${fmtMoneyShort(local.estimatedCostUsd || 0)}</span>.`
+        : 'Local token usage is unavailable.')
+      : `Spend <span class="num">${fmtMoneyShort(spend)}</span> of $${CONFIG.budget}, projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.`;
+    html = `<b>${c.working} agents</b> working · <b>${c.waiting}</b> waiting on you · <b>${c.stuck}</b> stuck · ${c.resting} resting.<br>${spendLine}`;
     if (qs.length) html += `<br>Waiting: ${qs.map(a => `<b>${esc(a.name)}</b>`).join(', ')}.`;
     if (ss.length) html += `<br>Stuck: ${ss.slice(0, 2).map(a => `<b>${esc(a.name)}</b> — ${esc(a.stuck.reason)}`).join('; ')}.`;
   }
@@ -6458,6 +6925,21 @@ function answerFailed() {
 }
 
 function answerSpend(floorIdx) {
+  if (S.live) {
+    const local = S.liveSpend && S.liveSpend.local;
+    if (!local) {
+      return {
+        html: isZh() ? '本地 OpenToken 统计暂未就绪。' : 'Local OpenToken usage is currently unavailable.',
+        actions: [],
+      };
+    }
+    return {
+      html: isZh()
+        ? `今日（${esc(local.date || localDateLabel())} · 含缓存口径）当日消耗 <span class="num">${fmtTokenRank(local.tokensWithCache)}</span> Tokens，预估费用 <span class="num">${fmtMoneyShort(local.estimatedCostUsd || 0)}</span>（等效 API 价格）。`
+        : `Today (${esc(local.date || localDateLabel())} · incl. cache): <span class="num">${fmtTokenRank(local.tokensWithCache)}</span> Tokens, estimated cost <span class="num">${fmtMoneyShort(local.estimatedCostUsd || 0)}</span> (API-equiv. price).`,
+      actions: [],
+    };
+  }
   const total = totalSpend();
   const proj = projectedSpend();
   const burn = burnNow();
@@ -6610,14 +7092,27 @@ function chipPrompt(prompt) {
 function onDocClick(e) {
   const filterBtn = e.target.closest('[data-filter]');
   if (filterBtn) {
-    const f = filterBtn.dataset.filter;
-    S.filter = S.filter === f ? null : f;
-    renderKpis();
+    toggleFilter(filterBtn.dataset.filter);
     return;
   }
   const btn = e.target.closest('[data-act]');
   if (!btn) return;
   const act = btn.dataset.act;
+  if (act === 'clear-filter') {
+    S.filter = null;
+    S.camera.agentFocus = null;
+    applyCameraTarget(false);
+    renderUI(true);
+    return;
+  }
+  if (act === 'search-pick') {
+    pickSearchAgent(btn.dataset.agent);
+    return;
+  }
+  if (act === 'focus-agent') {
+    selectAgent(btn.dataset.agent, true);
+    return;
+  }
   if (act === 'live-answer') {
     const found = findLiveQuestion(btn.dataset.card);
     if (!found) return;
@@ -6734,6 +7229,7 @@ function onKeyDown(e) {
     if (S.replyOpen) { S.replyOpen = null; renderWaiting(); return; }
     if (S.layout.mobile && document.body.classList.contains('sheet-open')) { closeSheets(); return; }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (S.filter) { S.filter = null; S.camera.agentFocus = null; applyCameraTarget(false); renderUI(true); return; }
     if (S.view.floor != null) { selectFloor(null); return; }
     return;
   }
@@ -6881,13 +7377,33 @@ function boot() {
   const theme = saved || (prefers ? 'dark' : 'light');
   S.theme = theme;
   document.documentElement.dataset.theme = theme;
-  const simMode = new URLSearchParams(location.search).get('sim') === '1';
+  const params = new URLSearchParams(location.search);
+  const forceSim = params.get('sim') === '1' || location.protocol === 'file:';
+  const forceLive = params.get('live') === '1';
+  S.forceLive = forceLive;
+  const startInLive = !forceSim && (forceLive || isLoopbackHost());
   initWorld();
-  if (!simMode) initLiveWorld();
+  if (startInLive) initLiveWorld();
+  else S.simDemo = true;
   initScene();
   initUI();
   startLoop();
-  if (!simMode) startLive();
+  if (startInLive) {
+    startLive();
+  } else if (!forceSim) {
+    // Remote deployment (e.g. Vercel): run simulation immediately with zero flash,
+    // and silently upgrade to live mode if a Tower Bridge is mounted on this origin.
+    probeBridge(1800).then(ok => {
+      if (!ok || S.live) return;
+      S.simDemo = false;
+      initLiveWorld();
+      computeFit();
+      applyCameraTarget(true);
+      renderUI(true);
+      updateClock();
+      startLive();
+    });
+  }
 }
 
 boot();

@@ -57,20 +57,39 @@ function initUI() {
 
   const search = $('#search');
   const searchBox = $('#search-box');
+  const searchDrop = $('#search-drop');
   if (searchBox) searchBox.addEventListener('click', () => search.focus());
-  search.addEventListener('focus', () => searchBox && searchBox.classList.add('open'));
+  search.addEventListener('focus', () => {
+    if (searchBox) searchBox.classList.add('open');
+    renderSearchDrop();
+  });
   search.addEventListener('blur', () => {
-    if (searchBox && !search.value) searchBox.classList.remove('open');
+    setTimeout(() => {
+      if (document.activeElement !== search) {
+        if (searchBox && !search.value) searchBox.classList.remove('open');
+        if (searchDrop) searchDrop.hidden = true;
+      }
+    }, 140);
   });
   search.addEventListener('input', () => {
     S.search = search.value;
     if (searchBox) searchBox.classList.toggle('open', !!search.value);
+    renderSearchDrop();
   });
   search.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const matches = searchMatches(search.value);
+      if (matches.length) {
+        e.preventDefault();
+        pickSearchAgent(matches[0].id);
+      }
+      return;
+    }
     if (e.key === 'Escape') {
       search.value = '';
       S.search = '';
       if (searchBox) searchBox.classList.remove('open');
+      if (searchDrop) searchDrop.hidden = true;
       search.blur();
     }
   });
@@ -127,7 +146,7 @@ function updateClock() {
   const now = new Date();
   const clock = fmtClock(now);
   const liveLabel = S.liveError ? t('Bridge offline') : S.liveDegraded ? lx('degraded', '降级') : t('live');
-  const suffix = S.live ? ` · ${liveLabel}` : '';
+  const suffix = S.live ? ` · ${liveLabel}` : ` · ${lx('demo', '演示')}`;
   const d = `${fmtDate(now)} · ${S.agents.length} ${t('agents')}${suffix}`;
   const ct = $('#clock-time'), cd = $('#clock-date');
   if (ct && ct.textContent !== clock) ct.textContent = clock;
@@ -146,6 +165,7 @@ function setTheme(theme, announce) {
 
 /* ─── selection ───────────────────────────────────────────── */
 function selectFloor(idx) {
+  S.filter = null;
   if (idx == null) {
     S.view.floor = null;
     S.view.agentId = null;
@@ -160,16 +180,173 @@ function selectFloor(idx) {
   if (S.layout.mobile) closeSheets();
   renderUI(true);
 }
-function selectAgent(id) {
+function selectAgent(id, zoomFocus = false) {
   const a = agentById(id);
   if (!a) return;
+  S.filter = null;
   S.view.agentId = id;
   S.view.floor = a.floor;
   S.replyOpen = null;
-  S.camera.agentFocus = null;
+  if (zoomFocus) {
+    S.camera.agentFocus = id;
+    S.camera.agentFocusFactor = 2.6;
+  } else {
+    S.camera.agentFocus = null;
+  }
   applyCameraTarget(false);
   if (S.layout.mobile) closeSheets();
   renderUI(true);
+}
+
+function searchMatches(raw) {
+  const q = String(raw || '').trim().toLowerCase();
+  if (!q) return [];
+  const prio = { stuck: 0, waiting: 1, working: 2, resting: 3 };
+  return S.agents
+    .filter(a => {
+      const f = S.floors[a.floor];
+      const hay = `${a.name} ${a.job} ${jobName(a)} ${f ? f.name : ''} ${floorName(a.floor)} ${modelLabel(a)} ${statusName(a.state)} ${a.state}`.toLowerCase();
+      return hay.includes(q);
+    })
+    .sort((a, b) => (prio[a.state] ?? 9) - (prio[b.state] ?? 9) || a.name.localeCompare(b.name))
+    .slice(0, 8);
+}
+
+function renderSearchDrop() {
+  const drop = $('#search-drop');
+  if (!drop) return;
+  const q = S.search.trim();
+  if (!q) {
+    drop.hidden = true;
+    return;
+  }
+  const matches = searchMatches(q);
+  if (!matches.length) {
+    drop.innerHTML = `<div class="search-empty">${t('No matching agents')}</div>`;
+    drop.hidden = false;
+    return;
+  }
+  drop.innerHTML = matches.map(a => `<button class="search-item" type="button" data-act="search-pick" data-agent="${a.id}">
+    <span class="dot ${a.state}"></span>
+    <span class="sn"><b>${esc(a.name)}</b><span>0${a.floor + 1} ${esc(floorName(a.floor))}</span></span>
+    <span class="ss ${a.state}">${statusName(a.state)}</span>
+  </button>`).join('');
+  drop.hidden = false;
+}
+
+function pickSearchAgent(id) {
+  const search = $('#search');
+  const searchBox = $('#search-box');
+  const searchDrop = $('#search-drop');
+  if (search) { search.value = ''; search.blur(); }
+  S.search = '';
+  if (searchBox) searchBox.classList.remove('open');
+  if (searchDrop) searchDrop.hidden = true;
+  selectAgent(id, true);
+}
+
+function humanizeReason(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return '';
+  const m = raw.match(/Agent usage limit(?:\s+until\s+([0-9T:.+-]+Z?))?/i);
+  if (m) {
+    if (m[1]) {
+      const d = new Date(m[1]);
+      if (!Number.isNaN(d.getTime())) {
+        const sameDay = dayStartOf(d) === dayStartOf(S.now);
+        const hm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+        const when = sameDay ? hm : (isZh() ? `${d.getMonth() + 1}月${d.getDate()}日 ${hm}` : `${d.getMonth() + 1}/${d.getDate()} ${hm}`);
+        return isZh() ? `用量额度已达上限，预计 ${when} 恢复` : `Usage limit reached · resets at ${when}`;
+      }
+    }
+    return isZh() ? '用量额度已达上限' : 'Usage limit reached';
+  }
+  const mapZh = {
+    'Agent is offline with work waiting': '智能体离线，仍有任务等待处理',
+    'Run state is unknown': '任务运行状态未知',
+    'Run is retrying': '任务正在自动重试',
+  };
+  if (isZh() && mapZh[raw]) return mapZh[raw];
+  return tr(raw);
+}
+
+function humanizeFix(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return '';
+  const mapZh = {
+    'Wait for the limit to reset, or move the work to another agent.': '等待额度重置，或将任务切换到其他智能体。',
+    'Bring the worker back online.': '请恢复对应 Worker 在线状态。',
+    'Inspect the run or cancel it.': '检查运行详情或取消本次运行。',
+  };
+  if (isZh() && mapZh[raw]) return mapZh[raw];
+  return tr(raw);
+}
+
+function humanizeFeedText(text) {
+  const s = String(text || '');
+  if (!isZh()) return s;
+  return s
+    .replace(/^card\s*·\s*/i, '卡片 · ')
+    .replace(/\s*·\s*nothing(?=\s*·|$)/gi, ' · 无新变更')
+    .replace(/\s*·\s*done(?=\s*·|$)/gi, ' · 已完成')
+    .replace(/\s*·\s*running(?=\s*·|$)/gi, ' · 运行中')
+    .replace(/\s*·\s*cancelled(?=\s*·|$)/gi, ' · 已取消')
+    .replace(/\s*·\s*failed(?=\s*·|$)/gi, ' · 失败')
+    .replace(/\s*·\s*retrying(?=\s*·|$)/gi, ' · 重试中')
+    .replace(/\s*·\s*queued(?=\s*·|$)/gi, ' · 排队中')
+    .replace(/\s*·\s*open(?=\s*·|$)/gi, ' · 待处理');
+}
+
+function toggleFilter(f) {
+  if (f === 'spend' && S.live) {
+    focusSpendCard();
+    return;
+  }
+  if (f !== 'spend') {
+    const count = S.agents.filter(a => a.state === f).length;
+    if (count === 0 && S.filter !== f) {
+      toast(lx(`No ${f} agents right now`, `当前没有${statusName(f)}的智能体`));
+      return;
+    }
+  }
+  const next = S.filter === f ? null : f;
+  S.filter = next;
+  S.replyOpen = null;
+  if (next) {
+    S.view.floor = null;
+    S.view.agentId = null;
+    if (next !== 'spend') {
+      const matches = S.agents.filter(a => a.state === next);
+      if (matches.length === 1) {
+        S.camera.agentFocus = matches[0].id;
+        S.camera.agentFocusFactor = 2.4;
+      } else {
+        S.camera.agentFocus = null;
+      }
+    } else {
+      S.camera.agentFocus = null;
+    }
+    applyCameraTarget(false);
+    if (S.layout.mobile) openSheet('context');
+  } else {
+    S.camera.agentFocus = null;
+    applyCameraTarget(false);
+  }
+  renderUI(true);
+}
+
+function focusSpendCard() {
+  if (S.layout.mobile) {
+    openSheet('spend');
+    return;
+  }
+  const card = $('#card-spend');
+  if (!card) return;
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  card.classList.remove('pulse-focus');
+  void card.offsetWidth;
+  card.classList.add('pulse-focus');
+  setTimeout(() => card.classList.remove('pulse-focus'), 1100);
 }
 
 /* ─── rendering ───────────────────────────────────────────── */
@@ -223,42 +400,69 @@ function renderDegraded() {
 function renderKpis() {
   const c = statusCounts();
   const spend = totalSpend();
+  const localUsage = S.live && S.liveSpend && S.liveSpend.local;
+  const spendTitle = localUsage
+    ? lx(
+      `Today: ${fmtTokenRank(localUsage.tokensWithCache)} Tokens · est. ${fmtMoneyShort(spend)}`,
+      `当日消耗 ${fmtTokenRank(localUsage.tokensWithCache)} Tokens · 预估费用 ${fmtMoneyShort(spend)}`
+    )
+    : t('Focus the biggest spenders');
   const f = S.filter;
   const html = `
-    <button class="kpi" data-filter="working" data-active="${f === 'working'}" title="${t('Filter working agents')}">
+    <button class="kpi" data-filter="working" data-active="${f === 'working'}" data-empty="${c.working === 0}" title="${t('Filter working agents')}">
       <i class="dot working"></i><b>${c.working}</b><span>${t('working')}</span>
     </button>
-    <button class="kpi" data-filter="waiting" data-active="${f === 'waiting'}" title="${t('Filter waiting agents')}">
+    <button class="kpi" data-filter="waiting" data-active="${f === 'waiting'}" data-empty="${c.waiting === 0}" title="${t('Filter waiting agents')}">
       <i class="dot waiting"></i><b>${c.waiting}</b><span>${t('waiting')}</span>
     </button>
-    <button class="kpi" data-filter="stuck" data-active="${f === 'stuck'}" title="${t('Filter stuck agents')}">
+    <button class="kpi" data-filter="stuck" data-active="${f === 'stuck'}" data-empty="${c.stuck === 0}" title="${t('Filter stuck agents')}">
       <i class="dot stuck"></i><b>${c.stuck}</b><span>${t('stuck')}</span>
     </button>
-    <button class="kpi" data-filter="resting" data-active="${f === 'resting'}" title="${t('Filter resting agents')}">
+    <button class="kpi" data-filter="resting" data-active="${f === 'resting'}" data-empty="${c.resting === 0}" title="${t('Filter resting agents')}">
       <i class="dot resting"></i><b>${c.resting}</b><span>${t('resting')}</span>
     </button>
-    <button class="kpi spend" data-filter="spend" data-active="${f === 'spend'}" title="${t('Focus the biggest spenders')}">
-      <span class="spend-ico">$</span><b>${fmtMoney(spend)}</b><span>${t('today')}</span>
+    <button class="kpi spend" data-filter="spend" data-active="${!S.live && f === 'spend'}" title="${escAttr(spendTitle)}">
+      <span class="spend-ico">$</span><b>${S.live && !localUsage ? '—' : fmtMoney(spend)}</b><span>${t('today')}</span>
     </button>`;
   setHTML($('#kpis'), html);
   setHTML($('#mobile-live'), `<span title="${t('working')}"><i class="dot working"></i>${c.working}</span><span title="${t('waiting')}"><i class="dot waiting"></i>${c.waiting}</span><span title="${t('stuck')}"><i class="dot stuck"></i>${c.stuck}</span>`);
 }
 
+function floorSubline(co, total) {
+  if (!total) return lx('Empty floor', '暂无智能体');
+  const parts = [];
+  if (co.stuck) parts.push(lx(`${co.stuck} stuck`, `${co.stuck} 卡住`));
+  if (co.waiting) parts.push(lx(`${co.waiting} waiting`, `${co.waiting} 待处理`));
+  if (co.working) parts.push(lx(`${co.working} working`, `${co.working} 工作中`));
+  if (!parts.length) return t('All resting');
+  if (co.resting) parts.push(lx(`${co.resting} resting`, `${co.resting} 休息`));
+  return parts.join(' · ');
+}
+
 function renderFloors() {
+  const activeFilter = S.filter && S.filter !== 'spend' ? S.filter : null;
   const rows = S.floors.slice().reverse().map(f => {
     const list = f.agents;
     const co = { working: 0, waiting: 0, stuck: 0, resting: 0 };
     list.forEach(a => co[a.state]++);
     const active = S.view.floor === f.index ? 'active' : '';
+    const filterMatch = activeFilter ? co[activeFilter] > 0 : null;
+    const cls = [
+      'floor-btn',
+      active,
+      filterMatch === false ? 'dimmed' : '',
+      filterMatch === true ? 'match' : '',
+      !co.working && !co.waiting && !co.stuck ? 'quiet' : '',
+    ].filter(Boolean).join(' ');
     const alerts = [
       co.waiting ? `<span class="mini-alert wait">${co.waiting}${lx('Q', '待')}</span>` : '',
       co.stuck ? `<span class="mini-alert stuck">${co.stuck}${lx('!', '卡')}</span>` : '',
     ].join('');
-    return `<button class="floor-btn ${active}" data-act="floor" data-floor="${f.index}">
+    return `<button class="${cls}" data-act="floor" data-floor="${f.index}">
       <span class="floor-rail" style="background:${f.accent}"></span>
       <span class="floor-name">
         <b>${floorName(f.index)} <span class="floor-num">0${f.index + 1}</span></b>
-        <span>${co.working} ${t('working')} · ${co.waiting} ${t('waiting')}${co.stuck ? ' · ' + co.stuck + ' ' + t('stuck') : ''}</span>
+        <span>${floorSubline(co, list.length)}</span>
       </span>
       <span class="floor-count">
         <span class="n">${list.length}</span>
@@ -298,19 +502,19 @@ function renderWaiting() {
     const fixer = a.stuck.fixerId ? agentById(a.stuck.fixerId) : null;
     const mins = Math.max(1, Math.round((S.now - s.since) / 60000));
     parts.push(`<article class="wait-card stuck">
-      <div class="wait-head">
+      <button class="wait-head wait-focus" type="button" data-act="focus-agent" data-agent="${a.id}" title="${t('Locate')}">
         <span class="dot stuck"></span>
         <span class="who"><b>${esc(a.name)}</b><span>${esc(floorName(a.floor))} · ${lx(`floor 0${a.floor + 1}`, `0${a.floor + 1} 层`)}</span></span>
         <span class="badge red">${s.fixing ? t('Fixing') : t('Stuck')}</span>
         <span class="t">${lx(`${mins}m`, `${mins} 分`)}</span>
-      </div>
-      <div class="why"><div class="k">${t('Why stuck')}</div><p>${esc(tr(s.reason))}</p></div>
-      <div class="fix-hint"><b>${t('Fix:')}</b> ${esc(tr(s.fix))}</div>
+      </button>
+      <div class="why"><div class="k">${t('Why stuck')}</div><p>${esc(humanizeReason(s.reason))}</p></div>
+      <div class="fix-hint"><b>${t('Fix:')}</b> ${esc(humanizeFix(s.fix))}</div>
       <div class="card-actions">
         ${S.live
           ? (a.task && liveCan(a.source, 'cancel-run')
             ? `<button class="btn danger" data-act="live-cancel" data-agent="${a.id}">${t('Cancel run')}</button>`
-            : `<span class="live-note">${t('Read-only')}</span>`)
+            : `<button class="btn" data-act="focus-agent" data-agent="${a.id}">${t('Locate')}</button>`)
           : (s.fixing
             ? `<button class="btn" disabled><span class="spin"></span>${fixer ? esc(fixer.name) + ' ' + t('en route') : t('en route')}</button>`
             : `<button class="btn danger" data-act="fix" data-agent="${a.id}">${t('Fix')}</button>`)}
@@ -327,12 +531,12 @@ function renderWaiting() {
     const canResolve = liveCan(q.source, 'resolve-card');
     const hasActions = canAnswer || canApprove || canResolve;
     parts.push(`<article class="wait-card q" data-qid="${q.id}">
-      <div class="wait-head">
+      <button class="wait-head wait-focus" type="button" data-act="focus-agent" data-agent="${a.id}" title="${t('Locate')}">
         <span class="dot waiting"></span>
         <span class="who"><b>${esc(a.name)}</b><span>${esc(floorName(a.floor))} · ${lx(`floor 0${a.floor + 1}`, `0${a.floor + 1} 层`)}</span></span>
         <span class="badge amber">${t('Waiting')}</span>
         <span class="t">${mins < 1 ? t('now') : lx(`${mins}m`, `${mins} 分`)}</span>
-      </div>
+      </button>
       <p class="qtext">${esc(tr(q.text))}</p>
       ${S.live ? `
         ${canAnswer ? `<div class="live-options">${(q.replies || []).map((r, i) => `<button class="suggestion" data-act="live-answer" data-card="${q.id}" data-choice="${i}">${esc(tr(r))}</button>`).join('')}</div>` : ''}
@@ -440,41 +644,57 @@ function renderContext() {
   setHTML($('#context-body'), html);
 }
 
+function rosterSubtitle(a) {
+  if (a.state === 'stuck' && a.stuck) return humanizeReason(a.stuck.reason);
+  if (a.question) return tr(a.question.text);
+  if (a.task && a.state === 'working') return tr(a.task.title);
+  return `${jobName(a)} · ${modelShortLabel(a)}`;
+}
+
 function buildingContext() {
   const c = statusCounts();
   const liveCount = S.liveSources.filter(s => s.state === 'live').length;
   const liveText = S.live
     ? (S.liveError ? t('Bridge offline') : lx(`${liveCount}/${S.liveSources.length} sources live`, `${liveCount}/${S.liveSources.length} 数据源在线`))
     : lx('live', '实时');
-  const tiles = S.floors.slice().reverse().map(f => {
-    const co = { working: 0, waiting: 0, stuck: 0, resting: 0 };
-    f.agents.forEach(a => co[a.state]++);
-    const st = floorStatus(f.index);
-    const col = STATUS[st].color;
-    const total = f.agents.length || 1;
-    const segs = ['working', 'waiting', 'stuck', 'resting'].map(k =>
-      co[k] ? `<i style="width:${co[k] / total * 100}%;background:${STATUS[k].color}"></i>` : ''
-    ).join('');
-    return `<button class="tower-tile" data-act="floor" data-floor="${f.index}">
-      <span class="top"><span class="dot" style="background:${col}"></span><span class="nm">${floorName(f.index)}</span><span class="fl">0${f.index + 1}</span></span>
-      <span class="bottom">${lx(`${co.working}w · ${co.waiting}q${co.stuck ? ` · ${co.stuck}!` : ''} · ${co.resting}r`, `${co.working}工 · ${co.waiting}待${co.stuck ? ` · ${co.stuck}卡` : ''} · ${co.resting}休`)}</span>
-      <span class="bar">${segs}</span>
-    </button>`;
-  }).join('');
+  const activeFilter = S.filter && S.filter !== 'spend' ? S.filter : null;
+  const prio = { stuck: 0, waiting: 1, working: 2, resting: 3 };
+  let list = S.agents.slice();
+  if (activeFilter) {
+    list = list.filter(a => a.state === activeFilter);
+  }
+  list.sort((a, b) => (prio[a.state] ?? 9) - (prio[b.state] ?? 9) || a.floor - b.floor || a.name.localeCompare(b.name));
+
+  const rows = list.length
+    ? list.map(a => `<button class="roster-row ${a.state}" data-act="focus-agent" data-agent="${a.id}">
+        <span class="dot ${a.state}"></span>
+        <span class="rm">
+          <span class="rt"><b>${esc(a.name)}</b><em class="rf">0${a.floor + 1} ${esc(floorName(a.floor))}</em></span>
+          <span class="rs">${esc(rosterSubtitle(a))}</span>
+        </span>
+        <span class="st ${a.state}">${statusName(a.state)}</span>
+      </button>`).join('')
+    : `<div class="roster-empty">${t('No matching agents')}</div>`;
+
+  const headDot = activeFilter
+    ? STATUS[activeFilter].color
+    : (c.stuck ? 'var(--stuck)' : c.waiting ? 'var(--waiting)' : 'var(--working)');
+  const titleText = activeFilter
+    ? `${statusName(activeFilter)} (${list.length})`
+    : t('Agent roster');
+  const subText = activeFilter
+    ? lx(`Click any agent to locate in tower`, `点击任意智能体即可在大厦中定位`)
+    : lx(`${S.agents.length} agents · ${liveText}`, `${S.agents.length} 个智能体 · ${liveText}`);
+
   return `<div class="ctx-head">
       <div class="tt">
-        <span class="ctx-eyebrow">${t('Command center')}</span>
-        <span class="ctx-title">${t('Whole tower')} <span class="dot" style="background:${c.stuck ? 'var(--stuck)' : c.waiting ? 'var(--waiting)' : 'var(--working)'}"></span></span>
-        <span class="ctx-sub">${lx(`${S.agents.length} agents · ${S.floors.length} floors · ${liveText}`, `${S.agents.length} 个智能体 · ${S.floors.length} 层 · ${liveText}`)}</span>
+        <span class="ctx-eyebrow">${activeFilter ? t('Filtered view') : t('Command center')}</span>
+        <span class="ctx-title">${esc(titleText)} <span class="dot" style="background:${headDot}"></span></span>
+        <span class="ctx-sub">${esc(subText)}</span>
       </div>
+      ${activeFilter ? `<button class="mini-link clear-filter" data-act="clear-filter">${t('Clear filter')}</button>` : ''}
     </div>
-    <div class="tower-grid">${tiles}</div>
-    <div class="summary-strip">
-      <span class="it"><span class="dot working"></span>${c.working} ${t('working')}</span>
-      <span class="it"><span class="dot waiting"></span>${c.waiting} ${t('waiting')}</span>
-      <span class="it"><span class="dot stuck"></span>${c.stuck} ${t('stuck')}</span>
-      <span class="it"><span class="dot resting"></span>${c.resting} ${t('resting')}</span>
-    </div>`;
+    <div class="roster-list">${rows}</div>`;
 }
 
 function floorContext(i) {
@@ -565,7 +785,47 @@ function agentContext(a) {
 }
 
 /* ─── spend ───────────────────────────────────────────────── */
+function localDateLabel() {
+  const d = new Date(S.now);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
 function renderSpend() {
+  const cardEl = $('#card-spend');
+  if (S.live) {
+    if (cardEl) cardEl.classList.add('usage-card');
+    const local = S.liveSpend && S.liveSpend.local ? S.liveSpend.local : null;
+    const dateStr = (local && local.date) || localDateLabel();
+    const tokensText = local ? fmtTokenRank(local.tokensWithCache) : '—';
+    const costText = local ? fmtMoneyShort(local.estimatedCostUsd || 0) : '—';
+    const syncAt = local ? (local.lastSyncAt || local.scannedAt || 0) : 0;
+    const syncAgo = syncAt ? fmtAgo(syncAt, S.now) : '';
+    const syncText = syncAt
+      ? lx(`Last synced ${syncAgo === 'now' ? 'just now' : syncAgo}`, `最近同步 ${syncAgo}`)
+      : t('Local OpenToken unavailable');
+    const html = `<div class="card-head usage-head">
+        <h2>${t('Usage overview')}</h2>
+        <span class="card-hint">${esc(dateStr)} · ${t('incl. cache')}</span>
+      </div>
+      <div class="usage-grid">
+        <div class="usage-tile">
+          <span class="usage-lbl">${t('Today\'s tokens')}</span>
+          <div class="usage-val"><b>${esc(tokensText)}</b>${local ? '<em>Tokens</em>' : ''}</div>
+        </div>
+        <div class="usage-tile">
+          <span class="usage-lbl">${t('Estimated cost')}</span>
+          <div class="usage-val"><b>${esc(costText)}</b></div>
+          <span class="usage-hint">${t('API-equiv. price')}</span>
+        </div>
+      </div>
+      <div class="usage-foot">
+        <span class="usage-sync"><span class="dot ${local ? 'working' : 'resting'}"></span>${esc(syncText)}</span>
+        <span class="usage-live">${t('live')}</span>
+      </div>`;
+    setHTML($('#spend-body'), html);
+    return;
+  }
+  if (cardEl) cardEl.classList.remove('usage-card');
   const total = totalSpend();
   const budget = CONFIG.budget;
   const pct = total / budget * 100;
@@ -637,7 +897,15 @@ function renderActivity() {
   const items = S.feed.filter(f => !scoped || !scopeAllowed || f.floor === sf);
   const rows = items.slice(0, 40).map(f => {
     const floor = S.floors[f.floor];
-    const text = feedBody(f);
+    const text = humanizeFeedText(feedBody(f));
+    const canJump = !!(f.agentId && agentById(f.agentId));
+    if (canJump) {
+      return `<button class="feed-item clickable" type="button" data-act="focus-agent" data-agent="${f.agentId}">
+        <time>${fmtTimeShort(f.at)}</time>
+        <span class="fd" style="background:${floor ? floor.accent : 'var(--ink-3)'}"></span>
+        <p><b>${esc(f.agentName)}</b> ${esc(text)}</p>
+      </button>`;
+    }
     return `<div class="feed-item">
       <time>${fmtTimeShort(f.at)}</time>
       <span class="fd" style="background:${floor ? floor.accent : 'var(--ink-3)'}"></span>
@@ -993,15 +1261,26 @@ function answerSummary() {
   const c = statusCounts();
   const spend = totalSpend();
   const proj = projectedSpend();
+  const local = S.live && S.liveSpend && S.liveSpend.local;
   const qs = openQuestions();
   const ss = stuckAgents();
   let html;
   if (isZh()) {
-    html = `<b>${c.working} 个</b>智能体工作中 · <b>${c.waiting}</b> 个待你处理 · <b>${c.stuck}</b> 个卡住 · ${c.resting} 个休息中。<br>今日花费 <span class="num">${fmtMoneyShort(spend)}</span> / $${CONFIG.budget}，预计 22:00 达到 <span class="num">${fmtMoneyShort(proj)}</span>。`;
+    const spendLine = S.live
+      ? (local
+        ? `当日消耗 <span class="num">${fmtTokenRank(local.tokensWithCache)}</span> Tokens（含缓存口径），预估费用 <span class="num">${fmtMoneyShort(local.estimatedCostUsd || 0)}</span>。`
+        : '本地 Token 统计暂未就绪。')
+      : `今日花费 <span class="num">${fmtMoneyShort(spend)}</span> / $${CONFIG.budget}，预计 22:00 达到 <span class="num">${fmtMoneyShort(proj)}</span>。`;
+    html = `<b>${c.working} 个</b>智能体工作中 · <b>${c.waiting}</b> 个待你处理 · <b>${c.stuck}</b> 个卡住 · ${c.resting} 个休息中。<br>${spendLine}`;
     if (qs.length) html += `<br>等你处理：${qs.map(a => `<b>${esc(a.name)}</b>`).join('、')}。`;
     if (ss.length) html += `<br>卡住：${ss.slice(0, 2).map(a => `<b>${esc(a.name)}</b> — ${esc(tr(a.stuck.reason))}`).join('；')}。`;
   } else {
-    html = `<b>${c.working} agents</b> working · <b>${c.waiting}</b> waiting on you · <b>${c.stuck}</b> stuck · ${c.resting} resting.<br>Spend <span class="num">${fmtMoneyShort(spend)}</span> of $${CONFIG.budget}, projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.`;
+    const spendLine = S.live
+      ? (local
+        ? `Today: <span class="num">${fmtTokenRank(local.tokensWithCache)}</span> tokens (incl. cache), est. <span class="num">${fmtMoneyShort(local.estimatedCostUsd || 0)}</span>.`
+        : 'Local token usage is unavailable.')
+      : `Spend <span class="num">${fmtMoneyShort(spend)}</span> of $${CONFIG.budget}, projected <span class="num">${fmtMoneyShort(proj)}</span> by 22:00.`;
+    html = `<b>${c.working} agents</b> working · <b>${c.waiting}</b> waiting on you · <b>${c.stuck}</b> stuck · ${c.resting} resting.<br>${spendLine}`;
     if (qs.length) html += `<br>Waiting: ${qs.map(a => `<b>${esc(a.name)}</b>`).join(', ')}.`;
     if (ss.length) html += `<br>Stuck: ${ss.slice(0, 2).map(a => `<b>${esc(a.name)}</b> — ${esc(a.stuck.reason)}`).join('; ')}.`;
   }
@@ -1050,6 +1329,21 @@ function answerFailed() {
 }
 
 function answerSpend(floorIdx) {
+  if (S.live) {
+    const local = S.liveSpend && S.liveSpend.local;
+    if (!local) {
+      return {
+        html: isZh() ? '本地 OpenToken 统计暂未就绪。' : 'Local OpenToken usage is currently unavailable.',
+        actions: [],
+      };
+    }
+    return {
+      html: isZh()
+        ? `今日（${esc(local.date || localDateLabel())} · 含缓存口径）当日消耗 <span class="num">${fmtTokenRank(local.tokensWithCache)}</span> Tokens，预估费用 <span class="num">${fmtMoneyShort(local.estimatedCostUsd || 0)}</span>（等效 API 价格）。`
+        : `Today (${esc(local.date || localDateLabel())} · incl. cache): <span class="num">${fmtTokenRank(local.tokensWithCache)}</span> Tokens, estimated cost <span class="num">${fmtMoneyShort(local.estimatedCostUsd || 0)}</span> (API-equiv. price).`,
+      actions: [],
+    };
+  }
   const total = totalSpend();
   const proj = projectedSpend();
   const burn = burnNow();
@@ -1202,14 +1496,27 @@ function chipPrompt(prompt) {
 function onDocClick(e) {
   const filterBtn = e.target.closest('[data-filter]');
   if (filterBtn) {
-    const f = filterBtn.dataset.filter;
-    S.filter = S.filter === f ? null : f;
-    renderKpis();
+    toggleFilter(filterBtn.dataset.filter);
     return;
   }
   const btn = e.target.closest('[data-act]');
   if (!btn) return;
   const act = btn.dataset.act;
+  if (act === 'clear-filter') {
+    S.filter = null;
+    S.camera.agentFocus = null;
+    applyCameraTarget(false);
+    renderUI(true);
+    return;
+  }
+  if (act === 'search-pick') {
+    pickSearchAgent(btn.dataset.agent);
+    return;
+  }
+  if (act === 'focus-agent') {
+    selectAgent(btn.dataset.agent, true);
+    return;
+  }
   if (act === 'live-answer') {
     const found = findLiveQuestion(btn.dataset.card);
     if (!found) return;
@@ -1326,6 +1633,7 @@ function onKeyDown(e) {
     if (S.replyOpen) { S.replyOpen = null; renderWaiting(); return; }
     if (S.layout.mobile && document.body.classList.contains('sheet-open')) { closeSheets(); return; }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (S.filter) { S.filter = null; S.camera.agentFocus = null; applyCameraTarget(false); renderUI(true); return; }
     if (S.view.floor != null) { selectFloor(null); return; }
     return;
   }
@@ -1473,13 +1781,33 @@ function boot() {
   const theme = saved || (prefers ? 'dark' : 'light');
   S.theme = theme;
   document.documentElement.dataset.theme = theme;
-  const simMode = new URLSearchParams(location.search).get('sim') === '1';
+  const params = new URLSearchParams(location.search);
+  const forceSim = params.get('sim') === '1' || location.protocol === 'file:';
+  const forceLive = params.get('live') === '1';
+  S.forceLive = forceLive;
+  const startInLive = !forceSim && (forceLive || isLoopbackHost());
   initWorld();
-  if (!simMode) initLiveWorld();
+  if (startInLive) initLiveWorld();
+  else S.simDemo = true;
   initScene();
   initUI();
   startLoop();
-  if (!simMode) startLive();
+  if (startInLive) {
+    startLive();
+  } else if (!forceSim) {
+    // Remote deployment (e.g. Vercel): run simulation immediately with zero flash,
+    // and silently upgrade to live mode if a Tower Bridge is mounted on this origin.
+    probeBridge(1800).then(ok => {
+      if (!ok || S.live) return;
+      S.simDemo = false;
+      initLiveWorld();
+      computeFit();
+      applyCameraTarget(true);
+      renderUI(true);
+      updateClock();
+      startLive();
+    });
+  }
 }
 
 boot();
