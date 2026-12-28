@@ -159,7 +159,13 @@ function toggleTheme() {
 function setTheme(theme, announce) {
   S.theme = theme;
   document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem('gbt-theme', theme); } catch (_) {}
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  document.documentElement.classList.toggle('light', theme === 'light');
+  try {
+    localStorage.setItem('theme', theme);
+    localStorage.setItem('cf_theme', theme);
+    localStorage.setItem('gbt-theme', theme);
+  } catch (_) {}
   if (announce) toast(theme === 'dark' ? lx('Night lights on', '夜间灯光已开') : lx('Daylight on', '日间模式已开'));
 }
 
@@ -1773,14 +1779,20 @@ function startLoop() {
 
 /* ─── package boot ────────────────────────────────────────── */
 function boot() {
-  const saved = (() => { try { return localStorage.getItem('gbt-theme'); } catch (_) { return null; } })();
+  const saved = (() => {
+    try {
+      return localStorage.getItem('theme') || localStorage.getItem('cf_theme') || localStorage.getItem('gbt-theme');
+    } catch (_) { return null; }
+  })();
   const savedLang = (() => { try { return localStorage.getItem(LANG_KEY); } catch (_) { return null; } })();
   S.lang = savedLang === 'en' ? 'en' : 'zh';
   document.documentElement.lang = S.lang === 'zh' ? 'zh-CN' : 'en';
   const prefers = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const theme = saved || (prefers ? 'dark' : 'light');
+  const theme = saved === 'dark' || (!saved && prefers) ? 'dark' : 'light';
   S.theme = theme;
   document.documentElement.dataset.theme = theme;
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  document.documentElement.classList.toggle('light', theme === 'light');
   const params = new URLSearchParams(location.search);
   const forceSim = params.get('sim') === '1' || location.protocol === 'file:';
   const forceLive = params.get('live') === '1';

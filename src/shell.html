@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AI Agents Tower · 智能体指挥中心</title>
 <meta name="description" content="一个实时运转的智能体团队指挥中心，以等距玻璃大厦呈现。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131a28'/%3E%3Cpath d='M16 6 26 12l-10 6L6 12z' fill='%23cfd9ff'/%3E%3Cpath d='M6 17l10 6 10-6M6 22l10 6 10-6' stroke='%23cfd9ff' stroke-width='1.6' fill='none' opacity='.6'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="/*__FAVICON_DARK__*/" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/*__FAVICON_LIGHT__*/" media="(prefers-color-scheme: light)">
+<link rel="apple-touch-icon" href="/*__FAVICON_LIGHT__*/">
+<script>(function(){try{var s=localStorage.getItem("theme")||localStorage.getItem("cf_theme")||localStorage.getItem("gbt-theme");var d=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var t=s==="dark"||(!s&&d)?"dark":"light";var r=document.documentElement;r.setAttribute("data-theme",t);r.classList.toggle("dark",t==="dark");r.classList.toggle("light",t==="light");}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -118,7 +121,7 @@
       <div class="tt"><strong id="chat-title">问问大厦</strong><span id="chat-sub">来自实时模拟的回答</span></div>
     </div>
     <span class="chat-status" id="chat-status">—</span>
-    <button class="icon-btn" id="chat-close" aria-label="Close chat" title="关闭 (Esc)" data-i18n-title="Close (Esc)">✕</button>
+    <button class="icon-btn" id="chat-close" aria-label="Close chat" title="关闭 (Esc)" data-i18n-title="Close (Esc)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </header>
   <div class="chat-body" id="chat-body"></div>
   <div class="chat-chips" id="chat-chips"></div>
@@ -134,7 +137,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-label="键盘快捷键">
     <div class="modal-head">
       <div><h3 data-i18n="Keyboard shortcuts">键盘快捷键</h3><div class="sub" data-i18n="Move around the tower without lifting your hands.">不离开键盘，也能逛完整座大厦。</div></div>
-      <button class="icon-btn" id="shortcuts-close" aria-label="关闭" data-i18n-title="Close (Esc)">✕</button>
+      <button class="icon-btn" id="shortcuts-close" aria-label="关闭" data-i18n-title="Close (Esc)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="shortcut-grid">
       <div class="shortcut-row"><span data-i18n="Go to floor">前往楼层</span><span class="keys"><kbd>1</kbd><kbd>2</kbd><span class="muted">…</span><kbd>6</kbd></span></div>
@@ -155,6 +158,12 @@
     <div class="shortcut-foot"><span data-i18n="Click a floor or robot to inspect it.">点击楼层或机器人查看详情。</span><span data-i18n="Drag to pan · scroll to zoom · double-click to refit">拖动平移 · 滚轮缩放 · 双击复位</span></div>
   </div>
 </div>
+
+<footer class="feifei-footer" aria-label="Brand attribution">
+  <span>© 2026 <a href="https://www.vance.xin" target="_blank" rel="noopener">飞飞的AI实验室</a></span>
+  <span class="sep">·</span>
+  <a href="https://www.vance.xin/projects/" target="_blank" rel="noopener" data-i18n="More products">更多产品</a>
+</footer>
 
 <div id="toasts" aria-live="polite"></div>
 

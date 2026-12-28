@@ -41,6 +41,7 @@ const JOB_ZH = {
 const ZH_UI = {
   // shell / chrome
   'Agent command center': '智能体指挥中心',
+  'More products': '更多产品',
   'Search agents': '搜索智能体',
   'Ask': '提问',
   'Connected workspace': '已连接工作区',

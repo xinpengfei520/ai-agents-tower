@@ -36,35 +36,35 @@ const darken = (h, t) => mixHex(h, '#000000', t);
 
 const PALS = {
   light: {
-    skyA: '#dce8f2', skyB: '#f7f2e8', horizon: 'rgba(255,240,220,.65)',
-    plaza: '#e8e1d3', plazaSide: '#d8d0c0', grid: 'rgba(60,66,64,.055)',
-    grass: '#cfd9bc', grassEdge: '#bfcba9',
-    road: '#c9c6be', roadEdge: '#b7b3aa', roadLine: 'rgba(255,255,255,.82)',
-    slabTop: '#f7f3ea', slabSide: '#d6cec0', slabSide2: '#c8bfae', slabEdge: 'rgba(60,62,58,.16)',
-    wall: '#efe8da', wallSide: '#e4dccb', wallEdge: 'rgba(80,72,58,.13)',
-    glass: 'rgba(235,248,255,.085)', glassEdge: 'rgba(105,155,180,.34)', glassRef: 'rgba(255,255,255,.33)',
-    wood: '#c8a679', woodDark: '#a5855f', desk: '#e6d6ba', deskEdge: '#cdb897',
-    metal: '#8c929d', darkMetal: '#3b414c', screen: '#18212c',
-    paper: '#faf7ef', plant: '#6f9f6c', plantDark: '#5a895c', pot: '#b68863',
-    sofa: '#c7b49b', cushion: '#d8c6ad',
-    shadow: 'rgba(30,42,58,.13)', strong: 'rgba(26,36,52,.22)',
-    text: '#1b2432', labelBg: 'rgba(20,28,42,.82)', labelInk: '#f4f7fc',
+    skyA: '#faf9f7', skyB: '#f2ede5', horizon: 'rgba(255,247,237,.7)',
+    plaza: '#ede8df', plazaSide: '#ddd6ca', grid: 'rgba(41,37,36,.048)',
+    grass: '#d4dac3', grassEdge: '#c5cda9',
+    road: '#d0cbc3', roadEdge: '#bfb9b0', roadLine: 'rgba(255,255,255,.84)',
+    slabTop: '#fbf9f5', slabSide: '#dcd5c9', slabSide2: '#cfc7b9', slabEdge: 'rgba(41,37,36,.14)',
+    wall: '#f4f0e8', wallSide: '#e9e3d7', wallEdge: 'rgba(68,64,60,.12)',
+    glass: 'rgba(255,252,248,.1)', glassEdge: 'rgba(120,113,108,.3)', glassRef: 'rgba(255,255,255,.34)',
+    wood: '#c8a679', woodDark: '#a5855f', desk: '#e7dac2', deskEdge: '#d0bfa1',
+    metal: '#8c867f', darkMetal: '#44403c', screen: '#1c1a19',
+    paper: '#faf9f7', plant: '#6f9f6c', plantDark: '#5a895c', pot: '#b68863',
+    sofa: '#c9b7a0', cushion: '#dac9b2',
+    shadow: 'rgba(41,37,36,.12)', strong: 'rgba(41,37,36,.2)',
+    text: '#292524', labelBg: 'rgba(41,37,36,.88)', labelInk: '#faf9f7',
     night: false,
   },
   dark: {
-    skyA: '#050a13', skyB: '#0c1625', horizon: 'rgba(40,80,120,.18)',
-    plaza: '#0d1623', plazaSide: '#09111c', grid: 'rgba(120,165,220,.055)',
-    grass: '#112018', grassEdge: '#16291f',
-    road: '#0a131f', roadEdge: '#0e1927', roadLine: 'rgba(120,160,200,.25)',
-    slabTop: '#1c2738', slabSide: '#0a111d', slabSide2: '#0c1522', slabEdge: 'rgba(150,190,240,.12)',
-    wall: '#162132', wallSide: '#101928', wallEdge: 'rgba(150,190,240,.1)',
-    glass: 'rgba(120,180,255,.055)', glassEdge: 'rgba(130,190,255,.16)', glassRef: 'rgba(170,215,255,.08)',
-    wood: '#39302b', woodDark: '#2a231f', desk: '#242e3e', deskEdge: '#19222f',
-    metal: '#465163', darkMetal: '#181f2c', screen: '#060c15',
-    paper: '#b9c6d8', plant: '#2c5a44', plantDark: '#224b37', pot: '#45372e',
-    sofa: '#2a3344', cushion: '#354054',
-    shadow: 'rgba(0,0,0,.42)', strong: 'rgba(0,0,0,.6)',
-    text: '#e7eef9', labelBg: 'rgba(10,17,28,.86)', labelInk: '#e9f1ff',
+    skyA: '#141312', skyB: '#191817', horizon: 'rgba(231,229,228,.04)',
+    plaza: '#1b1a19', plazaSide: '#141312', grid: 'rgba(231,229,228,.045)',
+    grass: '#1e211b', grassEdge: '#242921',
+    road: '#171615', roadEdge: '#22201f', roadLine: 'rgba(214,211,209,.2)',
+    slabTop: '#242221', slabSide: '#161514', slabSide2: '#1a1918', slabEdge: 'rgba(231,229,228,.12)',
+    wall: '#201e1d', wallSide: '#191817', wallEdge: 'rgba(231,229,228,.1)',
+    glass: 'rgba(231,229,228,.04)', glassEdge: 'rgba(214,211,209,.15)', glassRef: 'rgba(255,247,237,.06)',
+    wood: '#3a332e', woodDark: '#2b2521', desk: '#2c2927', deskEdge: '#201e1c',
+    metal: '#57534e', darkMetal: '#1e1c1b', screen: '#121110',
+    paper: '#d6d3d1', plant: '#2f5743', plantDark: '#254736', pot: '#453932',
+    sofa: '#312e2c', cushion: '#3c3835',
+    shadow: 'rgba(0,0,0,.44)', strong: 'rgba(0,0,0,.62)',
+    text: '#e7e5e4', labelBg: 'rgba(28,26,25,.92)', labelInk: '#e7e5e4',
     night: true,
   },
 };
@@ -589,12 +589,12 @@ function drawSky(p, t) {
   const centerY = SC.h * 0.48;
   const rg = cx.createRadialGradient(centerX, centerY, 10, centerX, centerY, Math.max(SC.w, SC.h) * 0.55);
   if (p.night) {
-    rg.addColorStop(0, 'rgba(50,96,150,.22)');
-    rg.addColorStop(0.45, 'rgba(22,50,86,.12)');
+    rg.addColorStop(0, 'rgba(231,229,228,.038)');
+    rg.addColorStop(0.45, 'rgba(168,162,158,.018)');
     rg.addColorStop(1, 'rgba(0,0,0,0)');
   } else {
-    rg.addColorStop(0, 'rgba(255,250,240,.75)');
-    rg.addColorStop(0.5, 'rgba(255,248,236,.22)');
+    rg.addColorStop(0, 'rgba(255,250,244,.75)');
+    rg.addColorStop(0.5, 'rgba(255,247,237,.24)');
     rg.addColorStop(1, 'rgba(255,255,255,0)');
   }
   cx.fillStyle = rg;
@@ -604,21 +604,21 @@ function drawSky(p, t) {
     for (const s of SC.stars) {
       const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 1.4 + s.p));
       cx.globalAlpha = 0.25 + tw * 0.55;
-      cx.fillStyle = '#cfe2ff';
+      cx.fillStyle = '#e7e5e4';
       cx.beginPath();
       cx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       cx.fill();
     }
     cx.globalAlpha = 1;
-    glow(SC.w * 0.79, SC.h * 0.14, 120, 'sky', 0.18);
+    glow(SC.w * 0.79, SC.h * 0.14, 100, 'warm', 0.1);
     cx.beginPath();
     cx.arc(SC.w * 0.79, SC.h * 0.14, 22, 0, Math.PI * 2);
-    cx.fillStyle = '#e9f1ff';
+    cx.fillStyle = '#f5ece0';
     cx.fill();
-    cx.globalAlpha = 0.12;
+    cx.globalAlpha = 0.14;
     cx.beginPath();
     cx.arc(SC.w * 0.79 + 6, SC.h * 0.14 - 3, 22, 0, Math.PI * 2);
-    cx.fillStyle = '#0b1526';
+    cx.fillStyle = '#171514';
     cx.fill();
     cx.globalAlpha = 1;
   } else {
@@ -1945,16 +1945,16 @@ function drawElevator(p, t) {
   const x = LIFT_X - 8.5, y = LIFT_Y - 7;
   const w = 17, d = 14;
   const top = 5 * PITCH + WALL_H + 12;
-  const frame = p.night ? 'rgba(120,185,255,.55)' : 'rgba(78,104,124,.55)';
-  const frameSoft = p.night ? 'rgba(120,185,255,.22)' : 'rgba(78,104,124,.2)';
+  const frame = p.night ? 'rgba(214,211,209,.36)' : 'rgba(120,113,108,.45)';
+  const frameSoft = p.night ? 'rgba(214,211,209,.16)' : 'rgba(120,113,108,.18)';
 
   // plinth
-  drawBox(x - 2, y - 2, 0, w + 4, d + 4, 3, p.night ? '#1b2a40' : '#d8d1c4', p.night ? '#0d1624' : '#bdb4a5', p.night ? '#111c2e' : '#c8c0b1', frameSoft);
+  drawBox(x - 2, y - 2, 0, w + 4, d + 4, 3, p.night ? '#2c2826' : '#ddd6ca', p.night ? '#1c1a19' : '#c5bdb0', p.night ? '#23201e' : '#cfc7b9', frameSoft);
 
   // shaft
   cx.save();
   cx.globalAlpha = 0.9;
-  drawBox(x, y, 3, w, d, top - 3, p.night ? 'rgba(90,150,220,.035)' : 'rgba(235,248,255,.13)', p.night ? 'rgba(90,150,220,.06)' : 'rgba(255,255,255,.18)', p.night ? 'rgba(90,150,220,.05)' : 'rgba(255,255,255,.15)', frameSoft);
+  drawBox(x, y, 3, w, d, top - 3, p.night ? 'rgba(231,229,228,.03)' : 'rgba(255,252,248,.14)', p.night ? 'rgba(231,229,228,.05)' : 'rgba(255,255,255,.18)', p.night ? 'rgba(231,229,228,.04)' : 'rgba(255,255,255,.14)', frameSoft);
   cx.restore();
 
   // corner rails
@@ -1966,14 +1966,14 @@ function drawElevator(p, t) {
     linePts([[a[0], a[1], 0], [a[0], a[1], top]], frame, 1.8, 0.85);
   }
   // front vertical accent
-  linePts([[x + w, y + d - 2, 0], [x + w, y + d - 2, top]], p.night ? 'rgba(130,210,255,.35)' : 'rgba(90,130,150,.28)', 0.9, 0.8);
+  linePts([[x + w, y + d - 2, 0], [x + w, y + d - 2, top]], p.night ? 'rgba(249,115,22,.32)' : 'rgba(225,120,44,.28)', 0.9, 0.8);
 
   // top cap
   const cap = chamferPts(x - 1, y - 1, w + 2, d + 2, 2.5);
-  fillPoly(cap.map(([a, b]) => [a, b, top]), p.night ? '#1d2c44' : '#e9e3d7');
+  fillPoly(cap.map(([a, b]) => [a, b, top]), p.night ? '#2c2826' : '#eae4d9');
   linePts(cap.map(([a, b]) => [a, b, top]), frame, 1, 0.8);
-  drawBox(x + 4, y + 4, top, 8, 5, 3, p.night ? '#263a55' : '#d4ccbe', p.night ? '#152236' : '#bdb4a5', p.night ? '#192942' : '#c9c1b1', frameSoft);
-  if (p.night) glow(P(LIFT_X, LIFT_Y, top)[0], P(LIFT_X, LIFT_Y, top)[1], 30, 'sky', 0.14);
+  drawBox(x + 4, y + 4, top, 8, 5, 3, p.night ? '#36312e' : '#d8d0c3', p.night ? '#211e1c' : '#c2b9ab', p.night ? '#282422' : '#ccc3b4', frameSoft);
+  if (p.night) glow(P(LIFT_X, LIFT_Y, top)[0], P(LIFT_X, LIFT_Y, top)[1], 28, 'amber', 0.14);
 
   // floor stops
   for (let i = 0; i < 6; i++) {
@@ -1981,9 +1981,9 @@ function drawElevator(p, t) {
     const q = P(x + w + 0.8, y + d - 3.5, z + 1);
     const active = Math.round(lift.floor) === i;
     cx.beginPath(); cx.arc(q[0], q[1], active ? 2.4 : 1.6, 0, Math.PI * 2);
-    cx.fillStyle = active ? '#7ce0b1' : rgba(p.night ? '#8fb7e6' : '#7a8fa0', 0.65);
+    cx.fillStyle = active ? '#f97316' : rgba(p.night ? '#a8a29e' : '#78716c', 0.65);
     cx.fill();
-    if (p.night) glow(q[0], q[1], active ? 20 : 7, active ? 'green' : 'sky', active ? 0.45 : 0.18);
+    if (p.night) glow(q[0], q[1], active ? 20 : 7, active ? 'amber' : 'warm', active ? 0.42 : 0.14);
     linePts([[x + w, y + d, z], [x + w + 0.6, y + d, z]], frame, 1, 0.75);
   }
 
@@ -2127,9 +2127,9 @@ function drawOverlays(p, t) {
     cx.font = '500 10.5px Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
     const w = cx.measureText(label).width + 20;
     const x = clamp(SC.w / 2 - w / 2, 12, SC.w - w - 12);
-    const y = SC.h - 30;
+    const y = SC.h - 46;
     roundRectPath(x, y, w, 22, 7);
-    cx.fillStyle = p.night ? 'rgba(12,20,32,.94)' : 'rgba(20,28,42,.9)';
+    cx.fillStyle = p.night ? 'rgba(28,26,25,.95)' : 'rgba(41,37,36,.92)';
     cx.fill();
     cx.strokeStyle = rgba(f.accent, 0.5);
     cx.lineWidth = 1;
