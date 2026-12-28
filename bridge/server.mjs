@@ -254,6 +254,8 @@ const ALLOWED_ORIGINS = new Set([
   'http://localhost:4173',
   'http://127.0.0.1:4174',
   'http://localhost:4174',
+  ...(Array.isArray(CONFIG.allowedOrigins) ? CONFIG.allowedOrigins : []),
+  ...String(process.env.TOWER_ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
 ]);
 
 function isLoopbackOrigin(origin) {
@@ -269,7 +271,15 @@ function isLoopbackOrigin(origin) {
 function cors(req) {
   const origin = req.headers.origin;
   const allowed = origin && (ALLOWED_ORIGINS.has(origin) || isLoopbackOrigin(origin));
-  return allowed ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {};
+  if (!allowed) return {};
+  const extra = {
+    'Access-Control-Allow-Origin': origin,
+    Vary: 'Origin',
+  };
+  if (req.headers['access-control-request-private-network'] === 'true' || !isLoopbackOrigin(origin)) {
+    extra['Access-Control-Allow-Private-Network'] = 'true';
+  }
+  return extra;
 }
 
 function actionOriginAllowed(req) {

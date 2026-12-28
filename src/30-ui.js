@@ -1784,8 +1784,10 @@ function boot() {
   const params = new URLSearchParams(location.search);
   const forceSim = params.get('sim') === '1' || location.protocol === 'file:';
   const forceLive = params.get('live') === '1';
+  const explicitBridge = sanitizeBridgeBase(params.get('bridge'));
   S.forceLive = forceLive;
-  const startInLive = !forceSim && (forceLive || isLoopbackHost());
+  S.bridgeBase = explicitBridge || '';
+  const startInLive = !forceSim && (forceLive || !!explicitBridge || isLoopbackHost());
   initWorld();
   if (startInLive) initLiveWorld();
   else S.simDemo = true;
@@ -1796,9 +1798,10 @@ function boot() {
     startLive();
   } else if (!forceSim) {
     // Remote deployment (e.g. Vercel): run simulation immediately with zero flash,
-    // and silently upgrade to live mode if a Tower Bridge is mounted on this origin.
-    probeBridge(1800).then(ok => {
-      if (!ok || S.live) return;
+    // and silently upgrade to live mode if a same-origin or local loopback Bridge is available.
+    probeBridge(1800).then(base => {
+      if (base == null || S.live) return;
+      S.bridgeBase = base;
       S.simDemo = false;
       initLiveWorld();
       computeFit();

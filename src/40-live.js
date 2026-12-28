@@ -262,9 +262,26 @@ function applyLiveSnapshot(snap) {
   }
 }
 
+function bridgeUrl(pathname) {
+  return (S.bridgeBase || '') + pathname;
+}
+
+function sanitizeBridgeBase(raw) {
+  const s = String(raw || '').trim().replace(/\/+$/, '');
+  if (!s) return '';
+  try {
+    const u = new URL(s);
+    const loopback = u.hostname === '127.0.0.1' || u.hostname === 'localhost' || u.hostname === '::1' || u.hostname === '[::1]';
+    if (u.protocol === 'https:' || (u.protocol === 'http:' && loopback)) {
+      return u.origin;
+    }
+  } catch (_) {}
+  return '';
+}
+
 async function refreshLive() {
   try {
-    const res = await fetch('/api/tower/snapshot', { cache: 'no-store' });
+    const res = await fetch(bridgeUrl('/api/tower/snapshot'), { cache: 'no-store' });
     if (!res.ok) {
       if ((res.status === 404 || res.status === 405) && !S.liveReady && !S.forceLive) {
         fallbackToSimulation();
@@ -314,12 +331,11 @@ function fallbackToSimulation() {
   updateClock();
 }
 
-async function probeBridge(timeoutMs = 1800) {
-  if (location.protocol === 'file:') return false;
+async function probeBridgeOrigin(base, timeoutMs = 1500) {
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
   try {
-    const res = await fetch('/api/tower/health', {
+    const res = await fetch((base || '') + '/api/tower/health', {
       cache: 'no-store',
       signal: ctrl ? ctrl.signal : undefined,
     });
@@ -335,6 +351,21 @@ async function probeBridge(timeoutMs = 1800) {
   }
 }
 
+async function probeBridge(timeoutMs = 1800) {
+  if (location.protocol === 'file:') return null;
+  const params = new URLSearchParams(location.search);
+  const explicit = sanitizeBridgeBase(params.get('bridge'));
+  const candidates = [];
+  if (explicit) candidates.push(explicit);
+  candidates.push('');
+  if (!isLoopbackHost()) candidates.push('http://127.0.0.1:4174');
+  const unique = Array.from(new Set(candidates));
+  for (const base of unique) {
+    if (await probeBridgeOrigin(base, timeoutMs)) return base;
+  }
+  return null;
+}
+
 function isLoopbackHost() {
   const h = String(location.hostname || '').toLowerCase();
   return h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]';
@@ -346,7 +377,7 @@ function startLive() {
   S.liveTimer = setInterval(refreshLive, 5000);
   if (typeof EventSource !== 'undefined') {
     try {
-      const es = new EventSource('/api/tower/stream');
+      const es = new EventSource(bridgeUrl('/api/tower/stream'));
       es.onmessage = event => {
         try { applyLiveSnapshot(JSON.parse(event.data)); } catch (_) {}
       };
@@ -407,7 +438,7 @@ function liveAction(action, payload) {
   const key = (typeof crypto !== 'undefined' && crypto.randomUUID)
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-  return fetch('/api/tower/actions/' + action, {
+  return fetch(bridgeUrl('/api/tower/actions/' + action), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': key },
     body: JSON.stringify({ ...payload, idempotencyKey: key }),

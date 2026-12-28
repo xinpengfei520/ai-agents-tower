@@ -10,6 +10,10 @@ export function loadConfig(root) {
     buildings: Array.isArray(local?.buildings)
       ? local.buildings
       : (Array.isArray(base.buildings) ? base.buildings : []),
+    allowedOrigins: Array.from(new Set([
+      ...(Array.isArray(base.allowedOrigins) ? base.allowedOrigins : []),
+      ...(Array.isArray(local?.allowedOrigins) ? local.allowedOrigins : []),
+    ])),
     sources: {
       ...(base.sources || {}),
       ...(local?.sources || {}),
