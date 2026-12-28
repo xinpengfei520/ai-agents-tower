@@ -1,331 +1,309 @@
-# AI Agents Tower / 智能体指挥中心
+# AI Agents Tower
 
-一个用等距玻璃大厦呈现的 **Agent 实时指挥中心**。  
-默认中文，右上角 `EN / 中` 可切换语言。
+**An isometric glass-tower visual command center for live AI agents — zero-dependency Canvas 2D UI, pluggable Bridge connectors, and instant simulation demo mode.**
 
-它不是另一个 Agent 执行引擎，而是一个 **可视化控制面**：
+**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-- Agent 继续在各自的服务里运行
-- Tower Bridge 负责读取状态、归一化数据、转发审批动作
-- 前端只负责展示和交互，不执行 Agent 业务
+[![Platform](https://img.shields.io/badge/Platform-Web%20%2F%20Node%2022%2B-3DDC84.svg)](https://github.com/xinpengfei520/ai-agents-tower)
+[![Stack](https://img.shields.io/badge/Stack-Canvas%202D%20%2B%20Vanilla%20JS-4D5FE0.svg)](https://github.com/xinpengfei520/ai-agents-tower)
+[![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-2FAE83.svg)](https://github.com/xinpengfei520/ai-agents-tower)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-```text
-执行层（各自独立，继续运行）
-  agent-autoloop hub / worker  ── 飞书 / 桌面通知
-  Hermes gateway / profiles    ── 飞书 / 微信
-              │
-              │ 只读状态 + 授权动作
-              ▼
-集成层  Tower Bridge
-  适配器 / 统一模型 / 动作路由 / 幂等 / 审计
-              │
-              │ snapshot + SSE + actions
-              ▼
-展示层  index.html
-  等距大厦 / 面板 / 对话 / 审批入口
+[![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/ai-agents-tower.svg?style=social)](https://github.com/xinpengfei520/ai-agents-tower/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/xinpengfei520/ai-agents-tower.svg?style=social)](https://github.com/xinpengfei520/ai-agents-tower/network/members)
+[![GitHub issues](https://img.shields.io/github/issues/xinpengfei520/ai-agents-tower.svg)](https://github.com/xinpengfei520/ai-agents-tower/issues)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/xinpengfei520/ai-agents-tower/pulls)
+
+<p align="center">
+  <img src="docs/images/architecture.webp" alt="AI Agents Tower architecture" width="100%" />
+</p>
+
+<p align="center">
+  <sub>Layered visual control plane: single-file Canvas 2D UI, local Tower Bridge, pluggable connectors, and live agent services.</sub>
+</p>
+
+---
+
+## Table of contents
+
+- [Why this project](#why-this-project)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Usage](#usage)
+- [One-click prompts](#one-click-prompts)
+- [API reference](#api-reference)
+- [Project structure](#project-structure)
+- [Compatibility and known limitations](#compatibility-and-known-limitations)
+- [FAQ](#faq)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [Author](#author)
+- [License](#license)
+- [Acknowledgements](#acknowledgements)
+- [Star History](#star-history)
+
+## Why this project
+
+Running multiple AI coding and automation agents across [agent-autoloop](https://github.com/KKKKhazix/agent-autoloop), [Hermes Agent](https://github.com/NousResearch/hermes-agent), and local CLI tools quickly fragments visibility across terminals, IM bots, and dashboards. **AI Agents Tower** provides a calm, spatial, zero-dependency visual control plane: agents continue running in their own native services and channels, while a lightweight local Bridge normalizes state, enforces capability boundaries, and forwards approved actions to a single self-contained `index.html`.
+
+## Features
+
+- ✅ **Zero-dependency single-file frontend** — Built from modular `src/` files into one standalone `index.html` using native Canvas 2D, inline CSS/JS, and zero frameworks or `npm install` packages.
+- ✅ **Pluggable multi-connector Bridge** — Integrates [agent-autoloop](https://github.com/KKKKhazix/agent-autoloop) (agents, runs, approval cards, rules, live actions), [Hermes Agent](https://github.com/NousResearch/hermes-agent) (read-only multi-profile SQLite session/token telemetry), and local `opentoken` daily token/cost stats.
+- ✅ **Auto live / simulation detection** — Connects automatically to the local Bridge on loopback (`127.0.0.1:4174`) and seamlessly boots into a 22-agent interactive simulation demo on static hosts such as Vercel with zero flicker.
+- ✅ **Capability-driven actions & visual feedback** — UI action buttons (`answer-card`, `approve`, `resolve-card`, `cancel-run`, `rule-action`) are gated by connector capabilities; clicking applies immediately, zooms to the target robot, shows a speech bubble, deduplicates via idempotency keys, and writes per-source audit logs.
+- ✅ **Spatial & command UX** — External architectural floor callouts, priority-sorted agent roster, topbar status filters synchronized across panels and canvas, instant search quick-jump, daily token usage overview (including cache & API-equivalent USD cost), bilingual Chinese/English UI, and light/dark themes.
+- ✅ **Degraded mode & strict security boundaries** — Credentials stay server-side in the local loopback Bridge only; Hermes databases open read-only; if a source goes offline, the last snapshot is retained while write controls pause automatically.
+
+## Architecture
+
+```mermaid
+graph TB
+    UI["Presentation Layer (index.html)<br/>Isometric Canvas 2D · Agent Roster · Usage Overview · Local Q&A"]
+    Bridge["Tower Bridge (bridge/server.mjs)<br/>Snapshot Merge · SSE Stream · Action Router · Idempotency · Audit"]
+    C1["autoloop Connector<br/>read + actions"]
+    C2["Hermes Connector<br/>read-only"]
+    C3["OpenToken Connector<br/>read-only usage"]
+    S1["agent-autoloop Hub<br/>Feishu / Desktop"]
+    S2["Hermes Agent<br/>Gateway + state.db"]
+    S3["Local opentoken CLI<br/>Daily Tokens + Pricing"]
+
+    UI <-->|"HTTP / SSE + Actions"| Bridge
+    Bridge --> C1
+    Bridge --> C2
+    Bridge --> C3
+    C1 <--> S1
+    C2 --> S2
+    C3 --> S3
 ```
 
-## 当前能力
+AI Agents Tower is strictly a **visualization and control surface**, never the execution engine or source of truth. Stopping the browser or Bridge never stops running agents or their native IM channels. For full data contracts and security rules, see [docs/integration.md](docs/integration.md) and [AGENTS.md](AGENTS.md).
 
-- **多 connector 架构**
-  - `autoloop`：Agent、run、card、规则、动态、花费；也是唯一写入/审批来源
-  - `hermes`：profile、session、model、token、估算成本（只读）
-  - `opentoken`：复用本机 `opentoken` 统计当日消耗（含缓存口径）与等效 API 预估费用（只读）
-- **实时刷新**：Bridge 轮询 + SSE，前端自动更新
-- **自动模式探测**：本地运行 Bridge 时自动展示真实智能体与本机用量；部署到 Vercel 等纯静态线上环境（无 Bridge）时，自动进入交互式仿真演示模式
-- **能力驱动 UI**
-  - connector 声明 `read / answer-card / approve / resolve-card / cancel-run / rule-action`
-  - 前端只显示当前来源支持的按钮；不支持就隐藏
-- **autoloop 审批与授权**
-  - 回答 / 批准 / 结案卡片
-  - 取消运行
-  - 暂停 / 恢复 / 立即运行规则
-- **动作反馈**
-  - 点击即生效，不再弹出原生确认框
-  - 自动定位到对应楼层和 Agent，放大特写
-  - 机器人头顶显示动作气泡
-  - 动作按来源写入独立审计日志
-- **多楼栋配置**
-  - `bridge/config.json` 声明 buildings
-  - `bridge/mapping.json` 声明 Agent / profile 的楼层和楼栋
-- **仿真预览**
-  - `?sim=1` 打开原来的内置模拟，不连接真实服务
+## Requirements
 
-所有项目/任务都建议统一转成 **agent-autoloop** 的 rule/run/card；Claude Code、Codex、Grok、Antigravity、Pi、OpenClaw 等 Agent 由 autoloop 自己配置和适配。Tower Bridge 只消费 autoloop 的 agent inventory，不再直接扫描本机 CLI。
+| Item | Requirement |
+| --- | --- |
+| Live Bridge runtime | Node.js **22+** (uses built-in `node:sqlite`, no `npm install`) |
+| Simulation / Vercel demo | Any modern desktop or mobile browser |
+| [agent-autoloop](https://github.com/KKKKhazix/agent-autoloop) (optional) | `~/.agent-autoloop/config.json` with hub `url` + owner key (or env vars) |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) (optional) | Local gateway (`127.0.0.1:56914`) and/or profile `state.db` files |
+| OpenToken CLI (optional) | `~/.opentoken/launcher/opentoken` or `~/.local/bin/opentoken` |
 
-Hermes 目前仍是 **只读**；保留它用于 session、token、cost 和 profile 健康观测。它的审批和对话仍走自己的飞书/微信通道。Agent 聊天是基于实时快照的本地问答，不会向 Hermes 发送消息。`chat` 能力预留在 connector 接口中，但当前没有来源启用真实发送。
+## Installation
 
-如果 autoloop 离线，Tower 会进入降级模式：保留最后一次快照、顶部显示降级提示、autoloop 动作暂停；恢复后自动恢复。Hermes 只读数据仍可继续显示。
+### Option 1: Deploy simulation demo to Vercel
 
-## 快速启动
+This repository ships with [vercel.json](vercel.json) and [.vercelignore](.vercelignore):
 
-要求：
+1. Fork or import `xinpengfei520/ai-agents-tower` at [vercel.com/new](https://vercel.com/new).
+2. Keep the default settings (`vercel.json` runs `node build.mjs && mkdir -p dist && cp index.html dist/index.html` and serves `dist`).
+3. Open your deployed URL — it automatically boots into the interactive simulation demo with no Bridge required.
 
-- Node.js **22+**（Bridge 使用 `node:sqlite`）
-- 本机运行 Hermes gateway（默认 `127.0.0.1:56914`）
-- `~/.agent-autoloop/config.json` 中存在 `url` 和 owner key
-- Hermes 的 profile `state.db` 存在
+### Option 2: Build from source (local live mode)
+
+```bash
+git clone https://github.com/xinpengfei520/ai-agents-tower.git
+cd ai-agents-tower
+node build.mjs
+```
+
+No `npm install` step is needed.
+
+## Quick start
+
+Start the local Tower Bridge (Node 22+):
 
 ```bash
 node build.mjs
 node --no-warnings bridge/server.mjs
 ```
 
-打开：
+Then open:
 
-**http://127.0.0.1:4174/**
+- **Live mode**: `http://127.0.0.1:4174/`
+- **Simulation mode**: `http://127.0.0.1:4174/?sim=1`
+- **Bridge health**: `http://127.0.0.1:4174/api/tower/health`
 
-`--no-warnings` 只是隐藏 `node:sqlite` 的实验性提示，不影响功能。
+`--no-warnings` simply hides Node's experimental `node:sqlite` notice.
 
-### 仿真模式 / 部署到 Vercel
-
-```bash
-open 'http://127.0.0.1:4174/?sim=1'
-```
-
-或者用普通静态服务器：
+To preview the static simulation without running the Bridge:
 
 ```bash
 python3 -m http.server 4173 --bind 127.0.0.1
-open 'http://127.0.0.1:4173/'
+# Open http://127.0.0.1:4173/ (auto-falls back to simulation mode)
 ```
 
-无 Bridge 时会自动回退到仿真演示模式，不会读取任何真实服务，也不会执行真实动作。
+## Usage
 
-**Vercel 部署（推荐通过 GitHub 关联自动部署）**：
+### Local configuration overrides
 
-仓库内置了 `vercel.json`，导入 GitHub 仓库到 Vercel 后保持默认设置即可（自动执行 `node build.mjs` 并将单文件 `index.html` 输出到 `dist/`）。线上域名无 Bridge 时会自动展示仿真演示模式；若通过反向代理在同域名挂载了 Bridge（`/api/tower/health` 返回 `{ "ok": true }`），页面会自动切换为实时模式。
+Default templates live in [bridge/config.json](bridge/config.json) and [bridge/mapping.json](bridge/mapping.json). To customize your own machine's profiles, buildings, or floor mappings without dirtying git, create gitignored local override files:
 
-## 架构定位
+- `bridge/config.local.json`
+- `bridge/mapping.local.json`
 
-| 层 | 组件 | 作用 | 关掉之后 |
-|---|---|---|---|
-| 执行层 | agent-autoloop、Hermes、飞书/微信通道 | 真正跑 Agent、处理业务、原生审批 | 业务停止 |
-| 控制层 | Tower Bridge | 读状态、归一化、转动作、审计 | Agent 继续跑；塔失去统一视图和塔内动作 |
-| 展示层 | `index.html` | 可视化、筛选、对话、审批入口 | Agent 继续跑；可继续用飞书/CLI 处理 |
+`bridge/core/config.mjs` automatically merges local overrides on top of the base JSON files.
 
-**执行层是业务必需的；Bridge 和前端是可选的统一控制面。**
+### Environment variables
 
-## 数据来源
+| Variable | Default | Description |
+| --- | --- | --- |
+| `TOWER_PORT` | `4174` | Bridge HTTP port |
+| `TOWER_HOST` | `127.0.0.1` | Bind host (loopback recommended) |
+| `TOWER_REFRESH_MS` | `5000` | Connector polling & SSE refresh interval (ms) |
+| `AUTOLOOP_URL` | From `~/.agent-autoloop/config.json` | Override `agent-autoloop` hub URL |
+| `AUTOLOOP_OWNER_KEY` | From `~/.agent-autoloop/config.json` | Override `agent-autoloop` owner key |
 
-### agent-autoloop
+### Keyboard shortcuts
 
-Bridge 读取生产 hub：
+Press `?` in the app to view all shortcuts: `1`–`6` jump to floors, `0` whole tower, `[` / `]` step floors, `←` / `→` cycle agents, `W` next waiting, `S` next stuck, `/` search, `C` chat, `T` toggle light/dark theme, `Esc` clear filter or back.
 
-- `GET /v1/state`：全量快照
-- `GET /v1/stream?after=<seq>`：SSE 增量
-- 动作接口转发到 hub 的 card / run / rule API
+## One-click prompts
 
-> 本地 `~/.agent-autoloop/hub.db` 是本地投影，可能过期；Bridge 不使用它作为实时数据源。  
-> 本地 `rules.json` 也可能不是生产全量规则；以 hub `/v1/state` 为准。
+Want to recreate or customize a tower like this from scratch with your own AI coding agent? We maintain polished, up-to-date **English** and **Chinese** one-click recreation prompts (updated to match the current UI layout, external floor callouts, topbar filter sync, search dropdown, usage overview card, and Bridge auto-fallback) in [docs/prompts.md](docs/prompts.md):
 
-### Hermes
+- [English Prompt](docs/prompts.md#english-prompt) — Full copy-paste prompt in English
+- [中文提示词](docs/prompts.md#中文提示词) — Full copy-paste prompt in Simplified Chinese
 
-Bridge 读取：
+## API reference
 
-- `GET http://127.0.0.1:56914/api/status`
-- 默认 profile：`~/.hermes/state.db`
-- 其他 profile：`~/.hermes/profiles/<name>/state.db`
+### Bridge HTTP & SSE endpoints
 
-Hermes 数据库以 **只读** 方式打开，不写入。当前识别这些 profile：
+| Method & Path | Description |
+| --- | --- |
+| `GET /api/tower/snapshot` | Merged canonical snapshot (buildings, sources, agents, tasks, questions, routines, events, finished, spend, stats) |
+| `GET /api/tower/stream` | Server-Sent Events stream pushing updated snapshots |
+| `GET /api/tower/health` | Health summary with per-source states, capabilities, and degraded flags |
+| `POST /api/tower/actions/answer-card` | Answer an open card (`source`, `cardId`, `choice` or `text`, `idempotencyKey`) |
+| `POST /api/tower/actions/approve-card` | Approve a card using its recommended option (`source`, `cardId`, `idempotencyKey`) |
+| `POST /api/tower/actions/resolve-card` | Close a card with a reason (`source`, `cardId`, `reason`, `idempotencyKey`) |
+| `POST /api/tower/actions/cancel-run` | Cancel an active run (`source`, `runId`, `idempotencyKey`) |
+| `POST /api/tower/actions/rule-action` | Control a rule (`source`, `rule`, `action`: `pause` \| `resume` \| `run`, `idempotencyKey`) |
 
-- `default`
-- `audio-transcribe`
-- `content-capture`
-- `content-rewrite`
+### Connector capability matrix
 
-活跃判断使用“session 未结束 + 最后一条消息在 15 分钟内”，不是 `started_at`。Bridge 默认每 5 秒轮询一次，所以状态是准实时，不是事件推送。
+| Connector | `read` | `answer-card` | `approve` | `resolve-card` | `cancel-run` | `rule-action` | `chat` |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `autoloop` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| `hermes` | ✓ | — | — | — | — | — | — |
+| `opentoken` | ✓ | — | — | — | — | — | — |
 
-### Agent inventory
+To add a new agent service, drop a module in `bridge/connectors/<type>.mjs` exporting `createConnector({ id, config, mapping })` and register it in `bridge/config.json` (or `bridge/config.local.json`). No frontend edits are needed.
 
-Agent 的发现和适配统一归 **agent-autoloop**：
-
-- Claude Code、Codex、Grok、Antigravity、Pi Agent、OpenClaw 等由 autoloop 配置
-- Tower Bridge 只读 `/v1/state.agents`，不直接扫描或执行本机 CLI
-- 本机安装检测、自动建楼、一键配置属于 autoloop / 安装器层
-- 新增 Agent 不需要改前端；只需要 autoloop 配置和映射
-
-这样 Bridge 不直接面对各种本地 CLI，减少协议差异和凭证暴露面。
-
-## 真实动作
-
-Bridge 提供：
-
-```http
-POST /api/tower/actions/answer-card
-POST /api/tower/actions/approve-card
-POST /api/tower/actions/resolve-card
-POST /api/tower/actions/cancel-run
-POST /api/tower/actions/rule-action
-GET  /api/tower/snapshot
-GET  /api/tower/stream
-GET  /api/tower/health
-```
-
-动作特性：
-
-- 请求带 `source`；Bridge 按 connector 能力校验，不支持直接 403
-- 前端点击即生效，无原生确认弹框
-- 自动定位到目标 Agent、放大、显示气泡
-- 每个动作带 `idempotencyKey`，Bridge 做 5 分钟幂等缓存
-- 动作元数据按来源写入 `~/.ai-agents-tower/audit/<source>.jsonl`
-  - 不记录密钥
-  - 不记录卡片正文
-- 只接受 loopback 来源
-- 动作成功后立即刷新快照
-- 源服务返回 `changed:false` 时，前端提示“已在别处处理”
-
-多入口审批时，**源服务是最终真相**：
-
-- 飞书先回答，塔里再点，autoloop 以第一次回答为准
-- 塔里先回答，飞书卡片由 autoloop 自己更新
-- 塔是最终一致的，不是审批状态的唯一真相源
-
-## 目录结构
+## Project structure
 
 ```text
-.
+ai-agents-tower/
 ├── bridge/
-│   ├── server.mjs          # HTTP / SSE / 动作路由 / 快照合并
-│   ├── config.json         # buildings、sources、connector 配置
-│   ├── mapping.json        # Agent / profile → 楼层 / 楼栋映射
-│   ├── core/               # config、merge、audit、通用工具
-│   └── connectors/         # autoloop、hermes 独立适配器
+│   ├── server.mjs               # Loopback HTTP / SSE / action router
+│   ├── config.json              # Default buildings & connector settings
+│   ├── mapping.json             # Default agent/profile → floor mapping
+│   ├── core/                    # Config merge, snapshot merge, audit, utilities
+│   └── connectors/              # autoloop, hermes, opentoken adapters
 ├── src/
-│   ├── 00-core.js          # CONFIG、状态、工具
-│   ├── 05-i18n.js          # 中英文
-│   ├── 10-sim.js           # 模拟逻辑；实时模式下跳过
-│   ├── 20-scene.js         # Canvas 等距场景、相机、机器人、气泡
-│   ├── 30-ui.js            # 面板、卡片、动作、聊天、快捷键
-│   ├── 40-live.js          # 实时快照接入、动作反馈
-│   ├── shell.html          # 页面骨架
-│   └── style.css           # 主题与响应式
+│   ├── 00-core.js               # Config, state, formatters, utilities
+│   ├── 05-i18n.js               # Chinese (default) & English translations
+│   ├── 10-sim.js                # Simulation engine (skipped in live mode)
+│   ├── 20-scene.js              # Canvas 2D isometric tower, robots, callouts
+│   ├── 30-ui.js                 # Panels, filters, search, usage card, chat
+│   ├── 40-live.js               # Live snapshot sync, auto-detection, actions
+│   ├── shell.html               # HTML shell template
+│   └── style.css                # Glassmorphic light/dark responsive styles
 ├── docs/
-│   ├── integration.md      # 接入架构、契约、安全边界
-│   └── vision.md           # 入职、会议室、楼层增长、多楼园区
-├── build.mjs               # 把 src 拼成单文件 index.html
-├── index.html              # 构建产物；不要直接改
-└── README.md
+│   ├── integration.md           # Integration architecture, contracts & security
+│   ├── vision.md                # Spatial roadmap (onboarding, meetings, campus)
+│   ├── prompts.md               # One-click recreation prompts (EN & ZH)
+│   └── images/                  # Documentation visuals
+├── AGENTS.md                    # Single source of truth for AI coding agents
+├── CLAUDE.md                    # Pointer referencing AGENTS.md
+├── build.mjs                    # Builds src/* into standalone index.html
+├── index.html                   # Generated single-file app (do not edit directly)
+├── vercel.json                  # Vercel static build configuration
+└── LICENSE                      # MIT License
 ```
 
-## 配置
+## Compatibility and known limitations
 
-### Bridge 环境变量
+| Area | Status |
+| --- | --- |
+| Node.js runtime | Requires **Node 22+** for built-in `node:sqlite` (Bridge only; static frontend has no runtime requirement) |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | Read-only today; Hermes approvals and messaging remain in native Feishu/WeChat channels |
+| `opentoken` usage card | Reflects local machine real-time usage (including cache) using TokenRank's official API pricing table; offline fallback included |
+| In-app chat | Local Q&A over the live/simulated snapshot (`chat` connector capability is reserved and not yet enabled) |
+| Multi-building campus | Buildings are normalized in config and snapshots; the Canvas scene renders a single tower today |
+| Automated tests | No automated test suite yet; validation uses `node build.mjs`, `node --check`, and Playwright verification |
 
-| 变量 | 默认值 | 说明 |
-|---|---|---|
-| `TOWER_PORT` | `4174` | Bridge 端口 |
-| `TOWER_HOST` | `127.0.0.1` | 只建议绑定 loopback |
-| `TOWER_REFRESH_MS` | `5000` | 数据源刷新间隔 |
-| `AUTOLOOP_URL` | config 中的 `url` | 覆盖 autoloop hub 地址 |
-| `AUTOLOOP_OWNER_KEY` | config 中的 owner | 覆盖 owner key |
+## FAQ
 
-### Connector 配置
+<details>
+<summary><b>Why does the Vercel deployment show simulated agents instead of my local agents?</b></summary>
 
-`bridge/config.json` 声明：
+Vercel hosts only the static `index.html` frontend and cannot access local SQLite databases (`~/.hermes/**/state.db`) or local CLIs on your laptop. When no Bridge is detected on the origin, AI Agents Tower automatically boots into the 22-agent simulation demo. Run `node --no-warnings bridge/server.mjs` locally at `http://127.0.0.1:4174/` to connect your live agents.
+</details>
 
-- `buildings`：楼栋 / 机器列表
-- `sources`：启用哪些 connector，以及每个来源的独立配置
-- Agent 发现由 autoloop 自己配置；Bridge 不扫描本机 CLI
+<details>
+<summary><b>How do I change the Bridge port if 4174 is already in use?</b></summary>
 
-`bridge/mapping.json` 声明 Agent / profile 的楼层与楼栋；如需保留本机个人配置且不提交到仓库，可创建 `bridge/config.local.json` 和 `bridge/mapping.local.json`（已加入 `.gitignore`，启动时自动合并覆盖）：
-
-```json
-{
-  "autoloop": {
-    "claude": "code",
-    "antigravity": "research"
-  },
-  "hermes": {
-    "default": "hq"
-  },
-  "agentBuildings": {
-    "autoloop:claude": "mac-local",
-    "hermes:default": "mac-local"
-  }
-}
-```
-
-未映射的 Agent 会落到当前最空的兼容部门楼层；来源的 `building` 默认来自 `config.json`，单个 Agent 可用 `agentBuildings` 覆盖。新增来源/Agent 不需要改前端。
-
-### 能力矩阵
-
-| connector | read | answer-card | approve | resolve-card | cancel-run | rule-action | chat |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| autoloop | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| hermes | ✓ | — | — | — | — | — | — |
-
-前端根据来源能力显示/隐藏按钮。控制器不会调用未声明能力。
-
-### 新增一个 Agent 服务
-
-1. 新建 `bridge/connectors/<type>.mjs`，导出 `createConnector({ id, config, mapping })`
-2. 返回 `{ id, label, capabilities, building, snapshot(), action() }`
-3. 在 `bridge/config.json` 的 `sources` 增加一项，`type` 指向该模块
-4. 在 `bridge/mapping.json` 配置 Agent / profile 的楼层、楼栋
-5. 重启 Bridge；前端不需要改
-
-connector 的 `snapshot()` 必须返回统一模型；`action()` 只实现自己声明过的能力。凭据由 connector 自己读取，不要放进前端。
-
-## 开发
-
-源码是拆分的，构建后得到单文件页面：
+Start the Bridge with `TOWER_PORT`:
 
 ```bash
-node build.mjs
+TOWER_PORT=4180 node --no-warnings bridge/server.mjs
 ```
+</details>
 
-- 改 `src/*` 后重新构建
-- 改 `bridge/server.mjs` 后重启 Bridge
-- 直接改 `index.html` 会在下一次构建时被覆盖
-- 不要再引入框架或构建依赖；前端仍然是单文件、Canvas 2D、仅 Google Fonts
+<details>
+<summary><b>Why do I see an experimental warning from <code>node:sqlite</code>?</b></summary>
 
-打开：
+Node 22 emits a harmless experimental warning for `node:sqlite`. Pass `--no-warnings` (`node --no-warnings bridge/server.mjs`) to suppress it.
+</details>
 
-- 实时：`http://127.0.0.1:4174/`
-- 仿真：`http://127.0.0.1:4174/?sim=1`
+<details>
+<summary><b>Where are action audit logs stored?</b></summary>
 
-## 安全边界
+Metadata for live actions (never secrets or card body text) is appended per source to `~/.ai-agents-tower/audit/<source>.jsonl`.
+</details>
 
-- Bridge 是唯一持有各来源凭据的进程
-- 密钥不进入 HTML、localStorage、浏览器请求或 git
-- Hermes 数据库只读；不写源数据库
-- Bridge 只绑定 loopback；动作只接受 loopback 来源
-- 动作有幂等缓存和审计日志
-- 不要把 `~/.agent-autoloop/config.json`、`.env`、`auth.json` 或任何密钥提交到仓库
+## Roadmap
 
-## 当前限制 / 下一步
+- [ ] Multi-building campus view across local machines and remote servers (see [docs/vision.md](docs/vision.md))
+- [ ] Spatial onboarding ceremonies, meeting rooms, and dynamic floor growth
+- [ ] Connector `chat` capability for sending live instructions directly from the tower
+- [ ] Optional authenticated remote tunnel guide for mobile live access
 
-- Hermes 仍是只读；Hermes 审批和消息发送尚未接入
-- 所有任务/审批建议统一走 autoloop；Hermes 只做只读观测
-- 本机 CLI 安装检测、自动建楼、一键配置属于 autoloop / 安装器层
-- `chat` 能力预留但未启用；当前聊天是本地快照问答
-- 多楼栋数据已经进入快照和配置，但前端仍是单楼视图
-- autoloop 离线时进入降级模式；最后一次快照保留、动作暂停
-- 入职仪式、会议室、楼层增长、离职流程在 [docs/vision.md](docs/vision.md)
+## Contributing
 
-更完整的架构和契约见：
+Contributions are welcome:
 
-- [Live integration architecture](docs/integration.md)
-- [Spatial vision](docs/vision.md)
+1. Fork the repository.
+2. Create a branch: `git checkout -b feat/my-feature`.
+3. Follow the project invariants in [AGENTS.md](AGENTS.md), run `node build.mjs`, and verify with `node --check .build-check.js`.
+4. Commit with [Conventional Commits](https://www.conventionalcommits.org/) and open a pull request describing what you tested.
 
-## 常见问题
+## Author
 
-**页面显示“桥接服务离线”**  
-检查 `http://127.0.0.1:4174/api/tower/health` 是否可访问，以及 Bridge 进程是否还在。
-
-**autoloop 显示 offline / 401**  
-检查 `~/.agent-autoloop/config.json` 的 `url` 和 owner key，或设置 `AUTOLOOP_URL` / `AUTOLOOP_OWNER_KEY`。
-
-**Hermes 显示 offline**  
-检查 `127.0.0.1:56914/api/status` 和对应 profile 的 `state.db` 是否存在。
-
-**Node 报 `node:sqlite` 实验性警告**  
-用 `node --no-warnings bridge/server.mjs` 启动。
-
-**端口被占用**  
-用 `TOWER_PORT=4180 node --no-warnings bridge/server.mjs` 换个端口。
+**Feifei** ([@xinpengfei520](https://github.com/xinpengfei520))
 
 ## License
 
-MIT — 见 [LICENSE](LICENSE)。
+```text
+MIT License — Copyright (c) 2026 Feifei
+```
+
+See [LICENSE](LICENSE) for the full text.
+
+## Acknowledgements
+
+- [agent-autoloop](https://github.com/KKKKhazix/agent-autoloop) — Upstream automation hub and approval control plane powering live agent inventory, runs, cards, and rules.
+- [Hermes Agent](https://github.com/NousResearch/hermes-agent) — Upstream multi-profile agent framework powering read-only session and token observability.
+- Everyone who reported issues, tested workflows, and contributed ideas.
+
+---
+
+If this project helps you, please consider giving it a ⭐.
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=xinpengfei520/ai-agents-tower&type=Date)](https://star-history.com/#xinpengfei520/ai-agents-tower&Date)
